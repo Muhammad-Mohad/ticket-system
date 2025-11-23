@@ -3,7 +3,7 @@ package com.example.demo.model;
 import java.sql.*;
 
 public class Database {
-    private static final String URL = "jdbc:sqlite:tickets.db";
+    private static final String URL = "jdbc:sqlite:data.db";
 
     public static Connection connect() {
         Connection conn = null;
