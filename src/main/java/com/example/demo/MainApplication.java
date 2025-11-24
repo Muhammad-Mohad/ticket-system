@@ -24,8 +24,10 @@ public class MainApplication extends Application {
         com.example.demo.controller.LoginController controller = loader.getController();
         controller.setPrimaryStage(primaryStage);
 
-        Scene scene = new Scene(root, 400, 300);
-        primaryStage.setTitle("Ticket Management System - Login");
+        Scene scene = new Scene(root, 1200, 800);
+        primaryStage.setTitle("SkyBook Airlines - Flight Booking System");
+        primaryStage.setMinWidth(1000);
+        primaryStage.setMinHeight(700);
         primaryStage.setScene(scene);
         primaryStage.show();
     }

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.BookingConfirmationController" styleClass="dashboard-container">
+    <stylesheets>
+        <String fx:value="@styles.css" />
+    </stylesheets>
+    
+    <!-- Header -->
+    <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="20">
+        <Text text="✈️ SkyBook Airlines" styleClass="header-title" />
+        <Region HBox.hgrow="ALWAYS" />
+    </HBox>
+    
+    <!-- Main Content -->
+    <VBox spacing="30" alignment="CENTER">
+        <padding>
+            <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+        </padding>
+        <!-- Success Icon -->
+        <VBox spacing="20" alignment="CENTER" styleClass="search-card" prefWidth="600">
+            <Text text="✓" style="-fx-font-size: 72px; -fx-fill: #38a169; -fx-font-weight: bold;" />
+            <Text text="Booking Confirmed!" styleClass="title-text" />
+            <Text text="Your flight has been successfully booked" styleClass="subtitle-text" />
+            
+            <Separator styleClass="divider" prefWidth="500" />
+            
+            <!-- Booking Details -->
+            <VBox spacing="20" alignment="CENTER_LEFT" prefWidth="500">
+                <Label fx:id="confirmationNumberLabel" styleClass="section-title" />
+                
+                <GridPane hgap="20" vgap="15">
+                    <columnConstraints>
+                        <ColumnConstraints prefWidth="200" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    
+                    <Label text="Flight:" style="-fx-font-weight: bold; -fx-text-fill: #4a5568;" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <Label fx:id="flightInfoLabel" style="-fx-text-fill: #2d3748;" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    
+                    <Label text="Passenger:" style="-fx-font-weight: bold; -fx-text-fill: #4a5568;" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <Label fx:id="passengerInfoLabel" style="-fx-text-fill: #2d3748;" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    
+                    <Label text="Seat:" style="-fx-font-weight: bold; -fx-text-fill: #4a5568;" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                    <Label fx:id="seatInfoLabel" style="-fx-text-fill: #2d3748;" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                    
+                    <Label text="Total Price:" style="-fx-font-weight: bold; -fx-text-fill: #4a5568;" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                    <Label fx:id="priceLabel" styleClass="flight-price" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                    
+                    <Label text="Booking Date:" style="-fx-font-weight: bold; -fx-text-fill: #4a5568;" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                    <Label fx:id="bookingDateLabel" style="-fx-text-fill: #2d3748;" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                </GridPane>
+            </VBox>
+            
+            <Separator styleClass="divider" prefWidth="500" />
+            
+            <!-- Action Buttons -->
+            <HBox spacing="15" alignment="CENTER">
+                <Button text="View My Bookings" styleClass="primary-button" onAction="#handleViewBookings" />
+                <Button text="Back to Dashboard" styleClass="secondary-button" onAction="#handleBackToDashboard" />
+            </HBox>
+        </VBox>
+    </VBox>
+</VBox>
+
