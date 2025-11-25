@@ -1,48 +1,77 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.String?>
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.text.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.paint.*?>
+<?import javafx.geometry.*?>
 
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.LoginController">
-    <stylesheets>
-        <String fx:value="@styles.css" />
-    </stylesheets>
-    
-    <!-- Background Container -->
-    <VBox alignment="CENTER" spacing="0" styleClass="login-container">
-        <StackPane prefHeight="800.0" prefWidth="1200.0">
-            <VBox alignment="CENTER" spacing="0">
-                <!-- Login Card -->
-                <VBox alignment="CENTER" spacing="30" styleClass="login-card" prefWidth="450">
-                    <VBox alignment="CENTER" spacing="10">
-                        <Text text="✈️" style="-fx-font-size: 48px;" />
-                        <Text text="SkyBook Airlines" styleClass="title-text" />
-                        <Text text="Your journey begins here" styleClass="subtitle-text" />
-                    </VBox>
-                    
-                    <VBox spacing="20" prefWidth="350">
-                        <VBox spacing="8">
-                            <Label text="Username" styleClass="input-label" />
-                            <TextField fx:id="usernameField" styleClass="input-field" promptText="Enter your username" />
-                        </VBox>
-                        
-                        <VBox spacing="8">
-                            <Label text="Password" styleClass="input-label" />
-                            <PasswordField fx:id="passwordField" styleClass="input-field" promptText="Enter your password" />
-                        </VBox>
-                    </VBox>
-                    
-                    <VBox spacing="15" alignment="CENTER" prefWidth="350">
-                        <Button fx:id="loginButton" text="Login" styleClass="primary-button" prefWidth="350" defaultButton="true" onAction="#handleLogin" />
-                        <Button fx:id="registerButton" text="Create New Account" styleClass="secondary-button" prefWidth="350" onAction="#handleRegister" />
-                    </VBox>
-                    
-                    <Label fx:id="messageLabel" styleClass="error-label" textAlignment="CENTER" wrapText="true" maxWidth="350" />
+<!-- EXACT UI LIKE THE PROVIDED IMAGE (BLUE LEFT PANEL + WHITE RIGHT FORM PANEL) -->
+
+<AnchorPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.LoginController" prefWidth="1200" prefHeight="700">
+
+    <!-- LEFT BLUE PANEL -->
+    <StackPane prefWidth="600" prefHeight="700" AnchorPane.leftAnchor="0" AnchorPane.topAnchor="0">
+        <Rectangle width="600" height="700" arcWidth="40" arcHeight="40">
+            <fill>
+                <LinearGradient startX="0" startY="0" endX="1" endY="1">
+                    <stops>
+                        <Stop offset="0" color="#42A5F5" />
+                        <Stop offset="1" color="#1E88E5" />
+                    </stops>
+                </LinearGradient>
+            </fill>
+        </Rectangle>
+
+        <!-- Wavy decorative shapes -->
+        <Circle radius="200" centerX="150" centerY="100" fill="#ffffff22" />
+        <Circle radius="260" centerX="400" centerY="350" fill="#ffffff15" />
+
+        <!-- BRANDING -->
+        <VBox alignment="CENTER" spacing="15">
+            <Text text="B" style="-fx-font-size: 80px; -fx-font-weight: bold; -fx-fill: white;" />
+            <Text text="BLUEBACK" style="-fx-font-size: 22px; -fx-fill: white;" />
+        </VBox>
+
+    </StackPane>
+
+
+    <!-- RIGHT WHITE LOGIN CARD -->
+    <StackPane prefWidth="600" prefHeight="700" AnchorPane.rightAnchor="0" AnchorPane.topAnchor="0">
+        <VBox alignment="CENTER" spacing="25" prefWidth="450" style="-fx-background-color: white; -fx-padding: 40; -fx-background-radius: 25; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 30, 0, 0, 5);">
+
+            <!-- WELCOME TEXT -->
+            <VBox alignment="CENTER" spacing="5">
+                <Text text="Welcome" style="-fx-font-size: 32px; -fx-fill: #1e88e5; -fx-font-weight: bold;" />
+                <Text text="Login in to your account to continue" style="-fx-font-size: 14px; -fx-fill: #555;" />
+            </VBox>
+
+            <!-- INPUT FIELDS -->
+            <VBox spacing="15" prefWidth="350">
+                <VBox spacing="5">
+                    <TextField fx:id="usernameField" promptText="Email" style="-fx-background-color: #E3F2FD; -fx-background-radius: 10; -fx-padding: 12;" />
+                </VBox>
+                <VBox spacing="5">
+                    <PasswordField fx:id="passwordField" promptText="Password" style="-fx-background-color: #E3F2FD; -fx-background-radius: 10; -fx-padding: 12;" />
+                    <Hyperlink text="Forgot your password?" style="-fx-font-size: 12px;" />
                 </VBox>
             </VBox>
-        </StackPane>
-    </VBox>
-</StackPane>
+
+            <!-- BUTTON -->
+            <Button text="LOG IN" fx:id="loginButton" onAction="#handleLogin" prefWidth="350"
+                    style="-fx-background-color: linear-gradient(to right, #2196F3, #1976D2); -fx-text-fill: white; -fx-font-size: 15px; -fx-padding: 12 0; -fx-background-radius: 10;" />
+
+            <!-- SIGN UP -->
+            <Text>
+                <Text text="Don't have an account? " style="-fx-fill: #555;" />
+                <Text text="Sign Up" style="-fx-fill: #1e88e5; -fx-underline: true;" />
+            </Text>
+
+            <!-- ERROR LABEL -->
+            <Label fx:id="messageLabel" textFill="red" wrapText="true" maxWidth="350" />
+
+        </VBox>
+    </StackPane>
+
+</AnchorPane>
