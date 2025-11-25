@@ -1,0 +1,295 @@
+/* Global Styles for Airplane Booking System */
+.root {
+    -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    -fx-base: #ffffff;
+    -fx-background: #f5f7fa;
+}
+
+/* Login & Register Screen Styles */
+.login-container {
+    -fx-background-color: linear-gradient(to bottom right, #667eea 0%, #764ba2 100%);
+    -fx-padding: 0;
+}
+
+.login-card {
+    -fx-background-color: white;
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 20, 0, 0, 5);
+    -fx-padding: 40;
+}
+
+.title-text {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3748;
+    -fx-alignment: center;
+}
+
+.subtitle-text {
+    -fx-font-size: 16px;
+    -fx-text-fill: #718096;
+    -fx-alignment: center;
+}
+
+.input-field {
+    -fx-background-color: #f7fafc;
+    -fx-background-radius: 8;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 8;
+    -fx-border-width: 1.5;
+    -fx-padding: 12;
+    -fx-font-size: 14px;
+    -fx-pref-height: 45;
+}
+
+.input-field:focused {
+    -fx-border-color: #667eea;
+    -fx-background-color: white;
+    -fx-effect: dropshadow(three-pass-box, rgba(102, 126, 234, 0.3), 10, 0, 0, 0);
+}
+
+.primary-button {
+    -fx-background-color: linear-gradient(to right, #667eea 0%, #764ba2 100%);
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 30;
+    -fx-pref-height: 45;
+    -fx-cursor: hand;
+}
+
+.primary-button:hover {
+    -fx-effect: dropshadow(three-pass-box, rgba(102, 126, 234, 0.4), 15, 0, 0, 0);
+    -fx-translate-y: -2;
+}
+
+.primary-button:pressed {
+    -fx-translate-y: 0;
+}
+
+.secondary-button {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #667eea;
+    -fx-border-radius: 8;
+    -fx-border-width: 2;
+    -fx-text-fill: #667eea;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 30;
+    -fx-pref-height: 45;
+    -fx-cursor: hand;
+}
+
+.secondary-button:hover {
+    -fx-background-color: #f7fafc;
+    -fx-effect: dropshadow(three-pass-box, rgba(102, 126, 234, 0.2), 10, 0, 0, 0);
+}
+
+.error-label {
+    -fx-text-fill: #e53e3e;
+    -fx-font-size: 13px;
+    -fx-alignment: center;
+}
+
+.success-label {
+    -fx-text-fill: #38a169;
+    -fx-font-size: 13px;
+    -fx-alignment: center;
+}
+
+/* Dashboard Styles */
+.dashboard-container {
+    -fx-background-color: #f5f7fa;
+}
+
+.header-bar {
+    -fx-background-color: white;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.05), 5, 0, 0, 2);
+    -fx-padding: 15 30;
+}
+
+.header-title {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3748;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #4a5568;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 10 20;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+}
+
+.nav-button:hover {
+    -fx-background-color: #edf2f7;
+    -fx-text-fill: #667eea;
+}
+
+.nav-button.active {
+    -fx-background-color: #667eea;
+    -fx-text-fill: white;
+}
+
+.search-card {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 15, 0, 0, 3);
+    -fx-padding: 30;
+}
+
+.search-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3748;
+}
+
+.input-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #4a5568;
+}
+
+/* Flight Card Styles */
+.flight-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 2);
+    -fx-padding: 20;
+    -fx-cursor: hand;
+}
+
+.flight-card:hover {
+    -fx-effect: dropshadow(three-pass-box, rgba(102, 126, 234, 0.2), 15, 0, 0, 3);
+    -fx-translate-y: -3;
+}
+
+.flight-time {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3748;
+}
+
+.flight-airport {
+    -fx-font-size: 14px;
+    -fx-text-fill: #718096;
+}
+
+.flight-price {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #667eea;
+}
+
+.flight-duration {
+    -fx-font-size: 13px;
+    -fx-text-fill: #a0aec0;
+}
+
+/* Booking Card Styles */
+.booking-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.08), 10, 0, 0, 2);
+    -fx-padding: 25;
+}
+
+.status-badge {
+    -fx-background-radius: 20;
+    -fx-padding: 5 15;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.status-confirmed {
+    -fx-background-color: #c6f6d5;
+    -fx-text-fill: #22543d;
+}
+
+.status-pending {
+    -fx-background-color: #fed7d7;
+    -fx-text-fill: #742a2a;
+}
+
+.status-cancelled {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #4a5568;
+}
+
+/* Seat Selection Styles */
+.seat-grid {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-padding: 20;
+}
+
+.seat-button {
+    -fx-background-color: #e2e8f0;
+    -fx-background-radius: 5;
+    -fx-text-fill: #4a5568;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-pref-width: 40;
+    -fx-pref-height: 40;
+    -fx-cursor: hand;
+}
+
+.seat-button:hover {
+    -fx-background-color: #cbd5e0;
+}
+
+.seat-button.selected {
+    -fx-background-color: #667eea;
+    -fx-text-fill: white;
+}
+
+.seat-button.occupied {
+    -fx-background-color: #fed7d7;
+    -fx-text-fill: #742a2a;
+    -fx-cursor: default;
+}
+
+.seat-button.occupied:hover {
+    -fx-background-color: #fed7d7;
+}
+
+/* Form Styles */
+.form-container {
+    -fx-background-color: white;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 15, 0, 0, 3);
+    -fx-padding: 30;
+}
+
+.section-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2d3748;
+}
+
+.divider {
+    -fx-background-color: #e2e8f0;
+    -fx-pref-height: 1;
+}
+
+/* Utility Classes */
+.spacer {
+    -fx-pref-height: 20;
+}
+
+.icon-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #4a5568;
+    -fx-cursor: hand;
+    -fx-background-radius: 8;
+}
+
+.icon-button:hover {
+    -fx-background-color: #edf2f7;
+}
+

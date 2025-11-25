@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.DashboardController" styleClass="dashboard-container">
+    <stylesheets>
+        <String fx:value="@styles.css" />
+    </stylesheets>
+    
+    <!-- Header -->
+    <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="20">
+        <Text text="✈️" style="-fx-font-size: 32px;" />
+        <Label fx:id="welcomeLabel" styleClass="header-title" text="Welcome to SkyBook Airlines" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button fx:id="myBookingsButton" text="My Bookings" styleClass="nav-button" onAction="#handleMyBookings" />
+        <Button fx:id="logoutButton" text="Logout" styleClass="secondary-button" onAction="#handleLogout" />
+    </HBox>
+    
+    <!-- Main Content -->
+    <VBox spacing="30">
+        <padding>
+            <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+        </padding>
+        <!-- Search Card -->
+        <VBox styleClass="search-card" spacing="25">
+            <Text text="🔍 Search for Flights" styleClass="search-title" />
+            
+            <GridPane hgap="15" vgap="20">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" prefWidth="200" />
+                    <ColumnConstraints hgrow="ALWAYS" prefWidth="200" />
+                    <ColumnConstraints hgrow="ALWAYS" prefWidth="200" />
+                    <ColumnConstraints hgrow="NEVER" prefWidth="150" />
+                </columnConstraints>
+                
+                <Label text="From" styleClass="input-label" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                <TextField fx:id="originField" styleClass="input-field" promptText="e.g., New York" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                
+                <Label text="To" styleClass="input-label" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                <TextField fx:id="destinationField" styleClass="input-field" promptText="e.g., Los Angeles" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                
+                <Label text="Departure Date" styleClass="input-label" GridPane.columnIndex="2" GridPane.rowIndex="0" />
+                <DatePicker fx:id="datePicker" styleClass="input-field" GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                
+                <Button fx:id="searchButton" text="Search Flights" styleClass="primary-button" onAction="#handleSearchFlights" GridPane.columnIndex="3" GridPane.rowIndex="1" GridPane.valignment="BOTTOM" />
+            </GridPane>
+            
+            <Label fx:id="searchMessageLabel" text="" textAlignment="CENTER" wrapText="true" />
+        </VBox>
+        
+        <!-- Quick Links -->
+        <HBox spacing="20" alignment="CENTER">
+            <VBox spacing="10" alignment="CENTER" styleClass="search-card" prefWidth="280" prefHeight="150">
+                <Text text="🌍" style="-fx-font-size: 48px;" />
+                <Text text="Explore Destinations" styleClass="section-title" />
+                <Text text="Discover amazing places to visit" style="-fx-font-size: 13px; -fx-text-fill: #718096;" />
+            </VBox>
+            
+            <VBox spacing="10" alignment="CENTER" styleClass="search-card" prefWidth="280" prefHeight="150">
+                <Text text="🎫" style="-fx-font-size: 48px;" />
+                <Text text="My Bookings" styleClass="section-title" />
+                <Text text="View and manage your bookings" style="-fx-font-size: 13px; -fx-text-fill: #718096;" />
+                <Button text="View Bookings" styleClass="primary-button" onAction="#handleMyBookings" />
+            </VBox>
+            
+            <VBox spacing="10" alignment="CENTER" styleClass="search-card" prefWidth="280" prefHeight="150">
+                <Text text="⭐" style="-fx-font-size: 48px;" />
+                <Text text="Special Offers" styleClass="section-title" />
+                <Text text="Check out our latest deals" style="-fx-font-size: 13px; -fx-text-fill: #718096;" />
+            </VBox>
+        </HBox>
+        
+        <!-- Recent Flights Container -->
+        <VBox spacing="15">
+            <Text text="Featured Flights" styleClass="section-title" />
+            <VBox fx:id="flightsContainer" spacing="15" />
+        </VBox>
+    </VBox>
+</VBox>
+

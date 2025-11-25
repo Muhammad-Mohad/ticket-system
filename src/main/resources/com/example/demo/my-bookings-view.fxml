@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.MyBookingsController" styleClass="dashboard-container">
+    <stylesheets>
+        <String fx:value="@styles.css" />
+    </stylesheets>
+    
+    <!-- Header -->
+    <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="20">
+        <Button fx:id="backButton" text="← Back to Dashboard" styleClass="secondary-button" onAction="#handleBack" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label fx:id="welcomeLabel" styleClass="header-title" text="My Bookings" />
+    </HBox>
+    
+    <!-- Main Content -->
+    <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER">
+        <VBox spacing="20">
+            <padding>
+                <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+            </padding>
+            <Label fx:id="noBookingsLabel" styleClass="subtitle-text" visible="false" />
+            <VBox fx:id="bookingsContainer" spacing="15" />
+        </VBox>
+    </ScrollPane>
+</VBox>
+
