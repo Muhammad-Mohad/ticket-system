@@ -111,6 +111,7 @@ public class LoginController {
             controller.setPrimaryStage(primaryStage);
             
             Scene scene = new Scene(root, 1200, 800); 
+            
             primaryStage.setScene(scene);
             primaryStage.setTitle("SkyBook Airlines - Dashboard");
         } catch (IOException e) {
