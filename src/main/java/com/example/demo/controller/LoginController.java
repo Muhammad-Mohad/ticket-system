@@ -110,11 +110,11 @@ public class LoginController {
             controller.setUser(user);
             controller.setPrimaryStage(primaryStage);
             
-            Scene scene = new Scene(root, 1200, 800);
+            Scene scene = new Scene(root, 1200, 800); 
             primaryStage.setScene(scene);
             primaryStage.setTitle("SkyBook Airlines - Dashboard");
         } catch (IOException e) {
-            e.printStackTrace();
+            e.printStackTrace();  
             messageLabel.getStyleClass().removeAll("success-label");
             messageLabel.getStyleClass().add("error-label");
             messageLabel.setText("Error loading dashboard. Please try again.");
