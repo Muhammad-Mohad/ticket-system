@@ -17,6 +17,7 @@ import java.time.format.DateTimeFormatter;
 public class DashboardController {
 
     @FXML private Label welcomeLabel;
+    @FXML private Label sidebarUserLabel;
     @FXML private Button searchFlightsButton;
     @FXML private Button myBookingsButton;
     @FXML private Button logoutButton;
@@ -54,8 +55,28 @@ public class DashboardController {
     public void updateWelcomeMessage() {
         if (currentUser != null) {
             welcomeLabel.setText("Welcome back, " + currentUser.getUsername() + "! ✈️");
+            sidebarUserLabel.setText(currentUser.getUsername());
         }
         loadRecentFlights();
+    }
+
+    @FXML
+    private void handleDashboard() {
+        // Already on dashboard, do nothing
+    }
+
+    @FXML
+    private void handleSpecialOffers() {
+        // Placeholder for special offers
+        searchMessageLabel.setText("Special offers coming soon!");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleSupport() {
+        // Placeholder for support
+        searchMessageLabel.setText("Contact support at support@aerovoyage.com");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
     }
 
     @FXML
@@ -82,15 +103,22 @@ public class DashboardController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/flight-search-view.fxml"));
             Parent root = loader.load();
-            
+
             FlightSearchController controller = loader.getController();
             controller.setUser(currentUser);
             controller.setPrimaryStage(primaryStage);
             controller.searchFlights(origin, destination, dateStr);
-            
+
             Scene scene = new Scene(root, 1200, 800);
+            // Add flight search CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/flight-search-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Search Results");
+            primaryStage.setTitle("AeroVoyage - Search Results");
         } catch (IOException e) {
             e.printStackTrace();
             searchMessageLabel.setText("Error loading search results");
@@ -104,15 +132,22 @@ public class DashboardController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/my-bookings-view.fxml"));
             Parent root = loader.load();
-            
+
             MyBookingsController controller = loader.getController();
             controller.setUser(currentUser);
             controller.setPrimaryStage(primaryStage);
             controller.loadBookings();
-            
+
             Scene scene = new Scene(root, 1200, 800);
+            // Add my bookings CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/my-bookings-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - My Bookings");
+            primaryStage.setTitle("AeroVoyage - My Bookings");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -123,13 +158,13 @@ public class DashboardController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/login-view.fxml"));
             Parent root = loader.load();
-            
+
             LoginController controller = loader.getController();
             controller.setPrimaryStage(primaryStage);
-            
+
             Scene scene = new Scene(root, 1200, 800);
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Login");
+            primaryStage.setTitle("AeroVoyage - Login");
         } catch (IOException e) {
             e.printStackTrace();
         }

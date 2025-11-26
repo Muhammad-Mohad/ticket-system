@@ -140,8 +140,15 @@ public class FlightSearchController {
             controller.setFlight(flight);
 
             Scene scene = new Scene(root, 1200, 800);
+            // Add booking CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/booking-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Book Flight");
+            primaryStage.setTitle("AeroVoyage - Book Flight");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -159,8 +166,15 @@ public class FlightSearchController {
             controller.updateWelcomeMessage();
 
             Scene scene = new Scene(root, 1200, 800);
+            // Add dashboard CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Dashboard");
+            primaryStage.setTitle("AeroVoyage - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }

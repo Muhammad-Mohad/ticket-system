@@ -114,8 +114,16 @@ public class LoginController {
             if (stage != null) {
                 controller.setPrimaryStage(stage);
                 Scene scene = new Scene(root, 1200, 800);
+                // Add dashboard CSS - clear first to avoid conflicts
+                scene.getStylesheets().clear();
+                String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
+                if (css != null && !css.isEmpty()) {
+                    scene.getStylesheets().add(css);
+                    // Also add to root node as backup
+                    root.getStylesheets().add(css);
+                }
                 stage.setScene(scene);
-                stage.setTitle("SkyBook Airlines - Dashboard");
+                stage.setTitle("AeroVoyage - Dashboard");
             } else {
                 showError("Error: Cannot load dashboard");
             }
@@ -165,7 +173,7 @@ public class LoginController {
             // Create new scene and set it
             Scene signupScene = new Scene(signupRoot, 1200, 700);
             stage.setScene(signupScene);
-            stage.setTitle("Sign Up - Blueback");
+            stage.setTitle("AeroVoyage - Sign Up");
 
         } catch (IOException e) {
             e.printStackTrace();

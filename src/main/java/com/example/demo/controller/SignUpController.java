@@ -83,7 +83,7 @@ public class SignUpController {
 
                 Scene scene = new Scene(root, 1200, 700);
                 stage.setScene(scene);
-                stage.setTitle("Login - Blueback");
+                stage.setTitle("AeroVoyage - Login");
             } else {
                 messageLabel.setText("Error: Cannot load login page");
             }

@@ -200,8 +200,15 @@ public class BookingController {
             controller.setBooking(booking);
 
             Scene scene = new Scene(root, 1200, 800);
+            // Add booking confirmation CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/booking-confirmation-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Booking Confirmation");
+            primaryStage.setTitle("AeroVoyage - Booking Confirmation");
         } catch (IOException e) {
             e.printStackTrace();
             showAlert("Error", "Failed to load confirmation page.");
@@ -220,8 +227,15 @@ public class BookingController {
             controller.updateWelcomeMessage();
 
             Scene scene = new Scene(root, 1200, 800);
+            // Add dashboard CSS - clear first to avoid conflicts
+            scene.getStylesheets().clear();
+            String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
+            if (css != null && !css.isEmpty()) {
+                scene.getStylesheets().add(css);
+                root.getStylesheets().add(css);
+            }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Dashboard");
+            primaryStage.setTitle("AeroVoyage - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }

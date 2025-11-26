@@ -1,0 +1,123 @@
+/* AeroVoyage - Professional Signup Page Styles */
+
+.root {
+    -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+}
+
+.signup-container {
+    -fx-background-color: #0a1929;
+}
+
+.signup-left-panel {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #667eea 0%, #764ba2 100%);
+}
+
+.signup-right-panel {
+    -fx-background-color: #ffffff;
+}
+
+.signup-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 28;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 35, 0, 0, 8);
+    -fx-padding: 55;
+    -fx-border-color: #f1f5f9;
+    -fx-border-width: 1;
+    -fx-border-radius: 28;
+}
+
+.signup-title {
+    -fx-font-size: 38px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e3a8a;
+    -fx-letter-spacing: -1px;
+}
+
+.signup-subtitle {
+    -fx-font-size: 16px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: 400;
+}
+
+.signup-input-field {
+    -fx-background-color: #f8fafc;
+    -fx-background-radius: 14;
+    -fx-border-color: #e2e8f0;
+    -fx-border-radius: 14;
+    -fx-border-width: 2;
+    -fx-padding: 16;
+    -fx-font-size: 15px;
+    -fx-pref-height: 52;
+    -fx-effect: null;
+}
+
+.signup-input-field:focused {
+    -fx-border-color: #667eea;
+    -fx-background-color: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 15, 0, 0, 0);
+}
+
+.signup-primary-button {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
+    -fx-background-radius: 14;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 16 0;
+    -fx-pref-height: 52;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.4), 15, 0, 0, 3);
+}
+
+.signup-primary-button:hover {
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.6), 22, 0, 0, 5);
+    -fx-translate-y: -2;
+    -fx-scale-x: 1.02;
+    -fx-scale-y: 1.02;
+}
+
+.signup-primary-button:pressed {
+    -fx-translate-y: 0;
+    -fx-scale-x: 1.0;
+    -fx-scale-y: 1.0;
+}
+
+.signup-link {
+    -fx-text-fill: #667eea;
+    -fx-font-size: 14px;
+    -fx-underline: true;
+    -fx-cursor: hand;
+    -fx-font-weight: 500;
+}
+
+.signup-link:hover {
+    -fx-text-fill: #764ba2;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.2), 6, 0, 0, 0);
+}
+
+.signup-message-label {
+    -fx-font-size: 13px;
+    -fx-wrap-text: true;
+    -fx-max-width: 380;
+    -fx-font-weight: 500;
+}
+
+.brand-logo {
+    -fx-font-size: 110px;
+    -fx-font-weight: bold;
+    -fx-fill: white;
+}
+
+.brand-name {
+    -fx-font-size: 32px;
+    -fx-fill: white;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 1px;
+}
+
+.brand-tagline {
+    -fx-font-size: 17px;
+    -fx-fill: rgba(255, 255, 255, 0.95);
+    -fx-font-weight: 400;
+    -fx-letter-spacing: 0.5px;
+}

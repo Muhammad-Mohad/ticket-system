@@ -1,34 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.String?>
-<?import javafx.geometry.*?>
-<?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.control.*?>
 <?import javafx.scene.text.*?>
-
+<?import javafx.geometry.*?>
 <?import java.net.URL?>
-<VBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.FlightSearchController" styleClass="dashboard-container">
-    <stylesheets>
-        <URL value="@styles.css" />
-    </stylesheets>
-    
-    <!-- Header -->
-    <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="20">
-        <Button fx:id="backButton" text="← Back" styleClass="secondary-button" onAction="#handleBack" />
-        <Region HBox.hgrow="ALWAYS" />
-        <Text text="✈️ SkyBook Airlines" styleClass="header-title" />
-    </HBox>
-    
-    <!-- Main Content -->
-    <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER">
-        <VBox spacing="20">
-            <padding>
-                <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
-            </padding>
-            <Label fx:id="searchInfoLabel" styleClass="search-title" />
-            
-            <VBox fx:id="flightsContainer" spacing="15" />
-        </VBox>
-    </ScrollPane>
-</VBox>
 
+<HBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="com.example.demo.controller.FlightSearchController" 
+      styleClass="flight-search-container">
+    <stylesheets>
+        <URL value="@flight-search-styles.css" />
+    </stylesheets>
+
+    <!-- SIDEBAR -->
+    <VBox styleClass="sidebar" prefWidth="280" maxWidth="280">
+        <VBox styleClass="sidebar-header" spacing="5">
+            <Text text="✈ AeroVoyage" styleClass="sidebar-logo" />
+            <Text text="PREMIUM AIR TRAVEL" styleClass="sidebar-tagline" />
+        </VBox>
+        <VBox styleClass="sidebar-menu" spacing="3">
+            <Button text="  🏠 Dashboard" styleClass="sidebar-menu-item" />
+            <Button text="  🔍 Search Flights" styleClass="sidebar-menu-item active" />
+            <Button text="  🎫 My Bookings" styleClass="sidebar-menu-item" />
+        </VBox>
+        <Region VBox.vgrow="ALWAYS" />
+    </VBox>
+
+    <!-- MAIN CONTENT -->
+    <VBox HBox.hgrow="ALWAYS">
+        <VBox styleClass="content-header" spacing="5">
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Button fx:id="backButton" text="← Back" styleClass="back-button" onAction="#handleBack" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Text text="✈ AeroVoyage" styleClass="sidebar-logo" style="-fx-font-size: 24px;" />
+            </HBox>
+        </VBox>
+
+        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: #f8fafc;">
+            <VBox spacing="25">
+                <padding>
+                    <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+                </padding>
+                <Label fx:id="searchInfoLabel" styleClass="search-info-label" />
+                <VBox fx:id="flightsContainer" spacing="20" />
+            </VBox>
+        </ScrollPane>
+    </VBox>
+</HBox>

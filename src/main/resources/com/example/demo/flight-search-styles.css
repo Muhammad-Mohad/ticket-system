@@ -1,0 +1,188 @@
+/* AeroVoyage - Professional Flight Search Styles */
+
+.root {
+    -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    -fx-background-color: #f8fafc;
+}
+
+.flight-search-container {
+    -fx-background-color: #f8fafc;
+}
+
+/* ========== SIDEBAR ========== */
+.sidebar {
+    -fx-background-color: linear-gradient(from 0% 0% to 0% 100%, #1e293b 0%, #0f172a 100%);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 2, 0);
+    -fx-pref-width: 280;
+    -fx-min-width: 280;
+    -fx-max-width: 280;
+}
+
+.sidebar-header {
+    -fx-padding: 35 25;
+    -fx-background-color: rgba(102, 126, 234, 0.15);
+    -fx-border-color: rgba(102, 126, 234, 0.3);
+    -fx-border-width: 0 0 1 0;
+}
+
+.sidebar-logo {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+    -fx-letter-spacing: 0.5px;
+}
+
+.sidebar-tagline {
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(255, 255, 255, 0.75);
+    -fx-letter-spacing: 2px;
+    -fx-font-weight: 500;
+}
+
+.sidebar-menu {
+    -fx-padding: 25 0;
+    -fx-spacing: 8;
+}
+
+.sidebar-menu-item {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-padding: 16 25;
+    -fx-text-fill: rgba(255, 255, 255, 0.85);
+    -fx-font-size: 15px;
+    -fx-font-weight: 500;
+    -fx-cursor: hand;
+    -fx-alignment: center-left;
+}
+
+.sidebar-menu-item:hover {
+    -fx-background-color: rgba(102, 126, 234, 0.25);
+    -fx-text-fill: #ffffff;
+    -fx-translate-x: 5;
+}
+
+.sidebar-menu-item.active {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
+    -fx-text-fill: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 12, 0, 0, 2);
+    -fx-font-weight: 600;
+}
+
+/* ========== CONTENT HEADER ========== */
+.content-header {
+    -fx-background-color: #ffffff;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 12, 0, 0, 2);
+    -fx-padding: 30 45;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ========== SEARCH INFO LABEL ========== */
+.search-info-label {
+    -fx-font-size: 22px;
+    -fx-font-weight: 600;
+    -fx-text-fill: #1e293b;
+    -fx-padding: 0 0 20 0;
+}
+
+/* ========== FLIGHT CARD ========== */
+.flight-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 20, 0, 0, 4);
+    -fx-padding: 35;
+    -fx-cursor: hand;
+    -fx-border-color: #f1f5f9;
+    -fx-border-width: 1;
+    -fx-border-radius: 20;
+}
+
+.flight-card:hover {
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.25), 28, 0, 0, 6);
+    -fx-translate-y: -4;
+    -fx-border-color: #667eea;
+    -fx-scale-x: 1.01;
+    -fx-scale-y: 1.01;
+}
+
+.flight-time {
+    -fx-font-size: 36px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e293b;
+    -fx-letter-spacing: -1px;
+}
+
+.flight-airport {
+    -fx-font-size: 16px;
+    -fx-text-fill: #64748b;
+    -fx-font-weight: 500;
+    -fx-padding: 5 0 0 0;
+}
+
+.flight-price {
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #667eea;
+    -fx-letter-spacing: -1px;
+}
+
+.flight-duration {
+    -fx-font-size: 14px;
+    -fx-text-fill: #94a3b8;
+    -fx-font-weight: 500;
+}
+
+/* ========== BACK BUTTON ========== */
+.back-button {
+    -fx-background-color: #f1f5f9;
+    -fx-background-radius: 12;
+    -fx-text-fill: #475569;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12 24;
+    -fx-cursor: hand;
+    -fx-effect: null;
+}
+
+.back-button:hover {
+    -fx-background-color: #e2e8f0;
+    -fx-text-fill: #1e293b;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);
+    -fx-translate-y: -1;
+}
+
+.back-button:pressed {
+    -fx-translate-y: 0;
+}
+
+/* ========== BOOK BUTTON ========== */
+.book-button {
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 12 28;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 10, 0, 0, 2);
+}
+
+.book-button:hover {
+    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 15, 0, 0, 3);
+    -fx-translate-y: -2;
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
+}
+
+.book-button:pressed {
+    -fx-translate-y: 0;
+    -fx-scale-x: 1.0;
+    -fx-scale-y: 1.0;
+}
+
+/* ========== ERROR LABEL ========== */
+.error-label {
+    -fx-text-fill: #ef4444;
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+}

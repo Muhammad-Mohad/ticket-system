@@ -25,7 +25,7 @@ public class MainApplication extends Application {
         controller.setPrimaryStage(primaryStage);
 
         Scene scene = new Scene(root, 1200, 800);
-        primaryStage.setTitle("SkyBook Airlines - Flight Booking System");
+        primaryStage.setTitle("AeroVoyage - Premium Air Travel");
         primaryStage.setMinWidth(1000);
         primaryStage.setMinHeight(700);
         primaryStage.setScene(scene);
