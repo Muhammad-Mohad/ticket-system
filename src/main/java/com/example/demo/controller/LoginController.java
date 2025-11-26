@@ -13,11 +13,16 @@ import java.io.IOException;
 
 public class LoginController {
 
-    @FXML private TextField usernameField;
-    @FXML private PasswordField passwordField;
-    @FXML private Button loginButton;
-    @FXML private Button registerButton;
-    @FXML private Label messageLabel;
+    @FXML
+    private TextField usernameField;
+    @FXML
+    private PasswordField passwordField;
+    @FXML
+    private Button loginButton;
+    @FXML
+    private Button registerButton;
+    @FXML
+    private Label messageLabel;
 
     private AuthService authService;
     private Stage primaryStage;
@@ -109,19 +114,21 @@ public class LoginController {
             DashboardController controller = loader.getController();
             controller.setUser(user);
 
-            // Get the stage safely - don't rely on primaryStage field
             Stage stage = getStage();
             if (stage != null) {
                 controller.setPrimaryStage(stage);
+
                 Scene scene = new Scene(root, 1200, 800);
-                // Add dashboard CSS - clear first to avoid conflicts
-                scene.getStylesheets().clear();
-                String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
-                if (css != null && !css.isEmpty()) {
+
+                // Load CSS safely
+                String cssPath = "/com/example/demo/dashboard-styles.css";
+                try {
+                    String css = getClass().getResource(cssPath).toExternalForm();
                     scene.getStylesheets().add(css);
-                    // Also add to root node as backup
-                    root.getStylesheets().add(css);
+                } catch (NullPointerException ex) {
+                    System.out.println("CSS file not found: " + cssPath);
                 }
+
                 stage.setScene(scene);
                 stage.setTitle("AeroVoyage - Dashboard");
             } else {
