@@ -105,19 +105,71 @@ public class LoginController {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/dashboard-view.fxml"));
             Parent root = loader.load();
-            
+
             DashboardController controller = loader.getController();
             controller.setUser(user);
-            controller.setPrimaryStage(primaryStage);
-            
-            Scene scene = new Scene(root, 1200, 800);
-            primaryStage.setScene(scene);
-            primaryStage.setTitle("SkyBook Airlines - Dashboard");
+
+            // Get the stage safely - don't rely on primaryStage field
+            Stage stage = getStage();
+            if (stage != null) {
+                controller.setPrimaryStage(stage);
+                Scene scene = new Scene(root, 1200, 800);
+                stage.setScene(scene);
+                stage.setTitle("SkyBook Airlines - Dashboard");
+            } else {
+                showError("Error: Cannot load dashboard");
+            }
         } catch (IOException e) {
             e.printStackTrace();
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Error loading dashboard. Please try again.");
+            showError("Error loading dashboard. Please try again.");
+        }
+    }
+
+    // Add this helper method to LoginController
+    private Stage getStage() {
+        if (primaryStage != null) {
+            return primaryStage;
+        } else if (usernameField != null && usernameField.getScene() != null) {
+            return (Stage) usernameField.getScene().getWindow();
+        }
+        return null;
+    }
+
+    // Also add these helper methods for cleaner code
+    private void showError(String message) {
+        messageLabel.getStyleClass().removeAll("success-label");
+        messageLabel.getStyleClass().add("error-label");
+        messageLabel.setText(message);
+    }
+
+    private void showSuccess(String message) {
+        messageLabel.getStyleClass().removeAll("error-label");
+        messageLabel.getStyleClass().add("success-label");
+        messageLabel.setText(message);
+    }
+
+    @FXML
+    private void handleSignUpClick() {
+        try {
+            // Load the signup FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/signup-view.fxml"));
+            Parent signupRoot = loader.load();
+
+            // Get the current stage using the primaryStage field
+            Stage stage = (primaryStage != null) ? primaryStage : (Stage) usernameField.getScene().getWindow();
+
+            // Pass the stage to the signup controller
+            SignUpController signUpController = loader.getController();
+            signUpController.setPrimaryStage(stage);
+
+            // Create new scene and set it
+            Scene signupScene = new Scene(signupRoot, 1200, 700);
+            stage.setScene(signupScene);
+            stage.setTitle("Sign Up - Blueback");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            messageLabel.setText("Error loading signup page");
         }
     }
 }

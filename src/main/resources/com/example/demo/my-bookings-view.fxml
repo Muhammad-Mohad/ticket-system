@@ -6,9 +6,10 @@
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.*?>
 
-<VBox xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.MyBookingsController" styleClass="dashboard-container">
+<?import java.net.URL?>
+<VBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.MyBookingsController" styleClass="dashboard-container">
     <stylesheets>
-        <String fx:value="@styles.css" />
+        <URL value="@styles.css" />
     </stylesheets>
     
     <!-- Header -->
