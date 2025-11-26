@@ -6,14 +6,16 @@ import java.sql.*;
 
 public class AuthService {
 
-    public User login(String username, String password) {
-        String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+    public User login(String usernameOrEmail, String password) {
+        // Try login with username first, then email
+        String sql = "SELECT * FROM users WHERE (username = ? OR email = ?) AND password = ?";
 
         try (Connection conn = Database.connect();
              PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
-            pstmt.setString(1, username);
-            pstmt.setString(2, password);
+            pstmt.setString(1, usernameOrEmail);
+            pstmt.setString(2, usernameOrEmail);
+            pstmt.setString(3, password);
             ResultSet rs = pstmt.executeQuery();
 
             if (rs.next()) {
@@ -26,7 +28,8 @@ public class AuthService {
                 );
             }
         } catch (SQLException e) {
-            System.out.println(e.getMessage());
+            System.out.println("Login error: " + e.getMessage());
+            e.printStackTrace();
         }
         return null;
     }
