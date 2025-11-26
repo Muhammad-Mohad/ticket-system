@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<?import java.net.URL?>
+<VBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.demo.controller.BookingController" styleClass="dashboard-container">
+    <stylesheets>
+        <URL value="@styles.css" />
+    </stylesheets>
+    
+    <!-- Header -->
+    <HBox styleClass="header-bar" alignment="CENTER_LEFT" spacing="20">
+        <Button fx:id="backButton" text="← Back" styleClass="secondary-button" onAction="#handleBack" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Text text="✈️ Book Your Flight" styleClass="header-title" />
+    </HBox>
+    
+    <!-- Main Content -->
+    <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED">
+        <VBox spacing="30">
+            <padding>
+                <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
+            </padding>
+            <!-- Flight Info -->
+            <VBox styleClass="search-card" spacing="15">
+                <Text text="Flight Details" styleClass="section-title" />
+                <Label fx:id="flightInfoLabel" style="-fx-font-size: 16px; -fx-text-fill: #2d3748;" />
+            </VBox>
+            
+            <!-- Passenger Information -->
+            <VBox styleClass="form-container" spacing="20">
+                <Text text="Passenger Information" styleClass="section-title" />
+                
+                <GridPane hgap="15" vgap="15">
+                    <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="200" />
+                        <ColumnConstraints hgrow="ALWAYS" prefWidth="200" />
+                    </columnConstraints>
+                    
+                    <Label text="Full Name *" styleClass="input-label" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <TextField fx:id="passengerNameField" styleClass="input-field" promptText="Enter full name" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    
+                    <Label text="Email *" styleClass="input-label" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                    <TextField fx:id="passengerEmailField" styleClass="input-field" promptText="Enter email address" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                    
+                    <Label text="Phone Number *" styleClass="input-label" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                    <TextField fx:id="passengerPhoneField" styleClass="input-field" promptText="Enter phone number" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                </GridPane>
+            </VBox>
+            
+            <!-- Seat Selection -->
+            <VBox styleClass="form-container" spacing="20">
+                <Text text="Select Your Seat" styleClass="section-title" />
+                <Label text="Click on an available seat to select it" style="-fx-font-size: 13px; -fx-text-fill: #718096;" />
+                
+                <ScrollPane fitToWidth="true" maxHeight="400">
+                    <GridPane fx:id="seatGrid" styleClass="seat-grid" />
+                </ScrollPane>
+                
+                <HBox spacing="15" alignment="CENTER_LEFT">
+                    <Label fx:id="selectedSeatLabel" text="No seat selected" style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #4a5568;" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="totalPriceLabel" styleClass="flight-price" />
+                </HBox>
+            </VBox>
+            
+            <!-- Action Buttons -->
+            <HBox spacing="15" alignment="CENTER_RIGHT">
+                <Button fx:id="backButton2" text="Cancel" styleClass="secondary-button" onAction="#handleBack" />
+                <Button fx:id="confirmBookingButton" text="Confirm Booking" styleClass="primary-button" onAction="#handleConfirmBooking" />
+            </HBox>
+        </VBox>
+    </ScrollPane>
+</VBox>
+

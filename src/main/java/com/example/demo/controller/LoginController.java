@@ -3,8 +3,13 @@ package com.example.demo.controller;
 import com.example.demo.model.User;
 import com.example.demo.service.AuthService;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class LoginController {
 
@@ -16,15 +21,21 @@ public class LoginController {
 
     private AuthService authService;
     private Stage primaryStage;
+    private static User currentUser;
 
     public void setPrimaryStage(Stage primaryStage) {
         this.primaryStage = primaryStage;
+    }
+
+    public static User getCurrentUser() {
+        return currentUser;
     }
 
     @FXML
     public void initialize() {
         authService = new AuthService();
         messageLabel.setText("");
+        messageLabel.getStyleClass().removeAll("error-label", "success-label");
     }
 
     @FXML
@@ -33,15 +44,22 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
+            messageLabel.getStyleClass().removeAll("success-label");
+            messageLabel.getStyleClass().add("error-label");
             messageLabel.setText("Please enter both username and password");
             return;
         }
 
         User user = authService.login(username, password);
         if (user != null) {
-            messageLabel.setText("Login successful!");
+            currentUser = user;
+            messageLabel.getStyleClass().removeAll("error-label");
+            messageLabel.getStyleClass().add("success-label");
+            messageLabel.setText("Login successful! Redirecting...");
             showDashboard(user);
         } else {
+            messageLabel.getStyleClass().removeAll("success-label");
+            messageLabel.getStyleClass().add("error-label");
             messageLabel.setText("Invalid username or password");
         }
     }
@@ -52,25 +70,106 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
+            messageLabel.getStyleClass().removeAll("success-label");
+            messageLabel.getStyleClass().add("error-label");
             messageLabel.setText("Please enter both username and password");
+            return;
+        }
+
+        if (password.length() < 3) {
+            messageLabel.getStyleClass().removeAll("success-label");
+            messageLabel.getStyleClass().add("error-label");
+            messageLabel.setText("Password must be at least 3 characters");
             return;
         }
 
         User newUser = new User();
         newUser.setUsername(username);
         newUser.setPassword(password);
-        newUser.setEmail(username + "@example.com");
+        newUser.setEmail(username + "@skybook.com");
 
         if (authService.register(newUser)) {
+            messageLabel.getStyleClass().removeAll("error-label");
+            messageLabel.getStyleClass().add("success-label");
             messageLabel.setText("Registration successful! You can now login.");
+            usernameField.clear();
+            passwordField.clear();
         } else {
+            messageLabel.getStyleClass().removeAll("success-label");
+            messageLabel.getStyleClass().add("error-label");
             messageLabel.setText("Registration failed. Username may already exist.");
         }
     }
 
     private void showDashboard(User user) {
-        // Implement dashboard loading
-        System.out.println("Loading dashboard for: " + user.getUsername());
-        messageLabel.setText("Welcome, " + user.getUsername() + "! Dashboard coming soon...");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/dashboard-view.fxml"));
+            Parent root = loader.load();
+
+            DashboardController controller = loader.getController();
+            controller.setUser(user);
+
+            // Get the stage safely - don't rely on primaryStage field
+            Stage stage = getStage();
+            if (stage != null) {
+                controller.setPrimaryStage(stage);
+                Scene scene = new Scene(root, 1200, 800);
+                stage.setScene(scene);
+                stage.setTitle("SkyBook Airlines - Dashboard");
+            } else {
+                showError("Error: Cannot load dashboard");
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            showError("Error loading dashboard. Please try again.");
+        }
+    }
+
+    // Add this helper method to LoginController
+    private Stage getStage() {
+        if (primaryStage != null) {
+            return primaryStage;
+        } else if (usernameField != null && usernameField.getScene() != null) {
+            return (Stage) usernameField.getScene().getWindow();
+        }
+        return null;
+    }
+
+    // Also add these helper methods for cleaner code
+    private void showError(String message) {
+        messageLabel.getStyleClass().removeAll("success-label");
+        messageLabel.getStyleClass().add("error-label");
+        messageLabel.setText(message);
+    }
+
+    private void showSuccess(String message) {
+        messageLabel.getStyleClass().removeAll("error-label");
+        messageLabel.getStyleClass().add("success-label");
+        messageLabel.setText(message);
+    }
+
+    @FXML
+    private void handleSignUpClick() {
+        try {
+            // Load the signup FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/signup-view.fxml"));
+            Parent signupRoot = loader.load();
+
+            // Get the current stage using the primaryStage field
+            Stage stage = (primaryStage != null) ? primaryStage : (Stage) usernameField.getScene().getWindow();
+
+            // Pass the stage to the signup controller
+            SignUpController signUpController = loader.getController();
+            signUpController.setPrimaryStage(stage);
+
+            // Create new scene and set it
+            Scene signupScene = new Scene(signupRoot, 1200, 700);
+            stage.setScene(signupScene);
+            stage.setTitle("Sign Up - Blueback");
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            messageLabel.setText("Error loading signup page");
+        }
     }
 }
