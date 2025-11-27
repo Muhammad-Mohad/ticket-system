@@ -13,120 +13,208 @@
       styleClass="dashboard-root">
 
     <!-- Left Sidebar -->
-    <VBox styleClass="sidebar" prefWidth="260" maxWidth="260" spacing="18">
-        <padding>
-            <Insets top="20" right="20" bottom="20" left="20"/>
-        </padding>
-
+    <VBox styleClass="sidebar" prefWidth="260" maxWidth="260">
         <VBox spacing="6" alignment="CENTER_LEFT" styleClass="sidebar-top">
-            <Label text="✈" styleClass="logo-icon" />
-            <VBox spacing="2">
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="✈" styleClass="logo-icon" />
                 <Label text="FlyScope" styleClass="sidebar-logo" />
-                <Label text="Premium Air Travel" styleClass="sidebar-tagline" />
-            </VBox>
+            </HBox>
         </VBox>
 
-        <VBox spacing="8" styleClass="sidebar-menu">
-            <Button text="   Overview" styleClass="sidebar-menu-item active" onAction="#handleDashboard"/>
-            <Button text="   My Booking" styleClass="sidebar-menu-item" onAction="#handleMyBookings"/>
-
+        <VBox spacing="5" styleClass="sidebar-menu">
+            <Label text="Basic" styleClass="sidebar-tagline"/>
+            <Button text="Overview" styleClass="sidebar-menu-item active" onAction="#handleDashboard">
+                <graphic><Label text="⊞" style="-fx-text-fill: white;"/></graphic>
+            </Button>
+            <Button text="My Booking" styleClass="sidebar-menu-item" onAction="#handleMyBookings">
+                <graphic><Label text="📅" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
+            <Button text="Favorite" styleClass="sidebar-menu-item">
+                <graphic><Label text="❤" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
+            <Button text="Payment" styleClass="sidebar-menu-item">
+                <graphic><Label text="💳" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
         </VBox>
 
-        <VBox spacing="10" styleClass="sidebar-support">
-            <Separator />
-            <Button text="   Help" styleClass="sidebar-menu-item" onAction="#handleSupport"/>
-
+        <VBox spacing="5" styleClass="sidebar-support">
+            <Label text="Support" styleClass="sidebar-tagline"/>
+            <Button text="Help" styleClass="sidebar-menu-item" onAction="#handleSupport">
+                <graphic><Label text="💬" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
+            <Button text="Rewards" styleClass="sidebar-menu-item">
+                <graphic><Label text="🎁" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
+            <Button text="Setting" styleClass="sidebar-menu-item">
+                <graphic><Label text="⚙" style="-fx-text-fill: #9ca3af;"/></graphic>
+            </Button>
         </VBox>
 
         <Region VBox.vgrow="ALWAYS" />
 
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="sidebar-footer">
-            <ImageView fitWidth="36" fitHeight="36" preserveRatio="true">
-                <image>
-                    <Image url="@assets/default.jpg"/>
-                </image>
-            </ImageView>
-            <VBox>
-                <Label fx:id="sidebarUserLabel" text="Arpit Shah" styleClass="sidebar-user-name"/>
-                <Label text="arpitshah55@gmail.com" styleClass="sidebar-user-email"/>
-            </VBox>
-        </HBox>
-
-        <Button text="  Log Out" styleClass="sidebar-logout-button" onAction="#handleLogout"/>
+        <Button text="Log Out" styleClass="sidebar-logout-button" onAction="#handleLogout">
+             <graphic><Label text="⎋" style="-fx-text-fill: #ef4444;"/></graphic>
+        </Button>
     </VBox>
 
     <!-- Main content -->
-    <VBox styleClass="main-area" HBox.hgrow="ALWAYS" spacing="18">
-        <padding>
-            <Insets top="20" right="20" bottom="20" left="20"/>
-        </padding>
-
-        <!-- Top header -->
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-header" HBox.hgrow="ALWAYS">
-            <Region HBox.hgrow="ALWAYS"/>
-            <HBox spacing="10" alignment="CENTER">
-                <Button text="🔔" styleClass="icon-btn"/>
-                <Button text="✉" styleClass="icon-btn"/>
-                <HBox alignment="CENTER_LEFT" spacing="8" styleClass="profile-pill">
-                    <ImageView fitWidth="36" fitHeight="36" preserveRatio="true">
-                        <image><Image url="@assets/default.jpg"/></image>
-                    </ImageView>
-                    <VBox spacing="0">
-                        <Label text="Arpit Shah" styleClass="profile-name"/>
-                        <Label text="arpitshah55@gmail.com" styleClass="profile-email"/>
-                    </VBox>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" style="-fx-background-color: transparent;" HBox.hgrow="ALWAYS">
+        <VBox styleClass="main-area" spacing="30">
+            <!-- Top header -->
+            <HBox alignment="CENTER_LEFT" spacing="20" styleClass="top-header">
+                <TextField promptText="Search" styleClass="top-search" HBox.hgrow="ALWAYS"/>
+                <HBox spacing="15" alignment="CENTER">
+                    <Button text="🔔" styleClass="icon-btn"/>
+                    <Button text="✉" styleClass="icon-btn"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="profile-pill">
+                        <ImageView fitWidth="40" fitHeight="40" preserveRatio="true">
+                            <image><Image url="@assets/default.jpg"/></image>
+                        </ImageView>
+                        <VBox spacing="0">
+                            <Label fx:id="sidebarUserLabel" text="Arpit Shah" styleClass="profile-name"/>
+                            <Label text="arpitshah55@gmail.com" styleClass="profile-email"/>
+                        </VBox>
+                    </HBox>
                 </HBox>
             </HBox>
-        </HBox>
 
-        <!-- Hero banner -->
-        <StackPane styleClass="hero-wrap" prefHeight="230" alignment="TOP_CENTER">
-            <ImageView fitHeight="230" fitWidth="1100" preserveRatio="false" styleClass="hero-image">
-                <image><Image url="@assets/default.jpg"/></image>
-            </ImageView>
+            <!-- Hero banner -->
+            <StackPane styleClass="hero-wrap" alignment="TOP_CENTER">
+                <ImageView fitHeight="280" fitWidth="1000" preserveRatio="false" styleClass="hero-image">
+                    <image><Image url="@assets/default.jpg"/></image>
+                </ImageView>
 
-            <VBox alignment="CENTER_LEFT" spacing="8" maxWidth="980" styleClass="hero-content">
-                <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
-                <Label fx:id="welcomeLabel" text="Your Trip Starts Here" styleClass="hero-title"/>
-                <Label text="Your all-in-one dashboard for booking, managing, and tracking flights with ease." styleClass="hero-subtitle"/>
-                <Label fx:id="searchMessageLabel" styleClass="error-label"/>
-            </VBox>
+                <VBox alignment="CENTER" spacing="10" styleClass="hero-content">
+                    <Label fx:id="welcomeLabel" text="Your Trip Starts Here" styleClass="hero-title"/>
+                    <Label text="Your all-in-one dashboard for booking, managing, and tracking flights with ease." styleClass="hero-subtitle"/>
+                    <Label fx:id="searchMessageLabel" styleClass="error-label"/>
+                </VBox>
 
-            <HBox styleClass="hero-search-card" alignment="CENTER_LEFT" spacing="12">
-                <HBox alignment="CENTER_LEFT" spacing="6" styleClass="tab-pill">
-                    <Button text="Flight" styleClass="tab-active"/>
-                    <Button text="Hotel" styleClass="tab-inactive"/>
-                </HBox>
+                <VBox styleClass="hero-search-card" spacing="15">
+                    <HBox spacing="0" styleClass="tab-pill">
+                        <Button text="Flight" styleClass="tab-active">
+                             <graphic><Label text="✈" style="-fx-text-fill: #1f2937;"/></graphic>
+                        </Button>
+                        <Button text="Hotel" styleClass="tab-inactive">
+                             <graphic><Label text="🏨" style="-fx-text-fill: #6b7280;"/></graphic>
+                        </Button>
+                    </HBox>
 
-                <TextField fx:id="originField" promptText="Origin" prefWidth="210" styleClass="hero-input"/>
-                <TextField fx:id="destinationField" promptText="Destination" prefWidth="210" styleClass="hero-input"/>
-                <DatePicker fx:id="datePicker" promptText="Date" styleClass="hero-input"/>
-                <ChoiceBox fx:id="roomsGuests" prefWidth="160"/>
-                <Button text="Search" styleClass="hero-search-button" onAction="#handleSearchFlights"/>
-            </HBox>
-        </StackPane>
+                    <HBox spacing="15" alignment="CENTER_LEFT">
+                        <VBox styleClass="hero-input-group">
+                            <Label text="Origin" styleClass="hero-input-label"/>
+                            <TextField fx:id="originField" promptText="From" styleClass="hero-input"/>
+                        </VBox>
+                        <VBox styleClass="hero-input-group">
+                            <Label text="Destination" styleClass="hero-input-label"/>
+                            <TextField fx:id="destinationField" promptText="To" styleClass="hero-input"/>
+                        </VBox>
+                        <VBox styleClass="hero-input-group">
+                            <Label text="Date" styleClass="hero-input-label"/>
+                            <DatePicker fx:id="datePicker" promptText="Select Date" styleClass="hero-input"/>
+                        </VBox>
+                        <VBox styleClass="hero-input-group">
+                            <Label text="Rooms and Guests" styleClass="hero-input-label"/>
+                            <ChoiceBox fx:id="roomsGuests" prefWidth="180" styleClass="hero-input"/>
+                        </VBox>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Search" styleClass="hero-search-button" onAction="#handleSearchFlights"/>
+                    </HBox>
+                </VBox>
+            </StackPane>
 
-        <!-- Travelers Spot -->
-        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background-color: transparent;">
-            <VBox spacing="26">
-                <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+            <Region prefHeight="60"/> <!-- Spacer for overlapping card -->
 
-                <HBox alignment="CENTER_LEFT" spacing="12" styleClass="section-header">
+            <!-- Travelers Spot -->
+            <VBox spacing="20">
+                <HBox alignment="CENTER_LEFT" spacing="20" styleClass="section-header">
                     <Label text="Travelers Spot" styleClass="section-title"/>
-                    <HBox spacing="8" styleClass="section-tabs">
-
+                    <HBox spacing="10" styleClass="section-tabs">
+                        <Button text="Popular" styleClass="pill active"/>
+                        <Button text="Near Me" styleClass="pill"/>
                         <Button text="Special Offers" styleClass="pill" onAction="#handleSpecialOffers"/>
                     </HBox>
                     <Region HBox.hgrow="ALWAYS"/>
-
+                    <Button text="See All" styleClass="link-btn"/>
                 </HBox>
 
+                <HBox spacing="20" styleClass="cards-row">
+                    <!-- Card 1 -->
+                    <VBox styleClass="card">
+                        <StackPane styleClass="card-image-container">
+                            <ImageView fitWidth="220" fitHeight="150" preserveRatio="false" styleClass="card-image">
+                                <image><Image url="@assets/default.jpg"/></image>
+                            </ImageView>
+                            <Label text="❤" styleClass="card-overlay-fav" style="-fx-text-fill: #ef4444;"/>
+                        </StackPane>
+                        <VBox styleClass="card-text-content">
+                            <Label text="Water Vila" styleClass="card-title-text"/>
+                            <HBox alignment="CENTER_LEFT" spacing="5">
+                                <Label text="Rome, Italy" styleClass="card-sub-text"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="4.9 ★" styleClass="card-rating"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
 
+                    <!-- Card 2 -->
+                    <VBox styleClass="card">
+                        <StackPane styleClass="card-image-container">
+                            <ImageView fitWidth="220" fitHeight="150" preserveRatio="false" styleClass="card-image">
+                                <image><Image url="@assets/default.jpg"/></image>
+                            </ImageView>
+                            <Label text="♡" styleClass="card-overlay-fav" style="-fx-text-fill: #6b7280;"/>
+                        </StackPane>
+                        <VBox styleClass="card-text-content">
+                            <Label text="Ubud Rice Terrace" styleClass="card-title-text"/>
+                            <HBox alignment="CENTER_LEFT" spacing="5">
+                                <Label text="Bali, Indonesia" styleClass="card-sub-text"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="4.9 ★" styleClass="card-rating"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
 
-                <!-- Added VBox for dynamic flights -->
-                <VBox fx:id="flightsContainer" spacing="12" styleClass="flights-container"/>
+                    <!-- Card 3 -->
+                    <VBox styleClass="card">
+                        <StackPane styleClass="card-image-container">
+                            <ImageView fitWidth="220" fitHeight="150" preserveRatio="false" styleClass="card-image">
+                                <image><Image url="@assets/default.jpg"/></image>
+                            </ImageView>
+                            <Label text="♡" styleClass="card-overlay-fav" style="-fx-text-fill: #6b7280;"/>
+                        </StackPane>
+                        <VBox styleClass="card-text-content">
+                            <Label text="Statue of Liberty" styleClass="card-title-text"/>
+                            <HBox alignment="CENTER_LEFT" spacing="5">
+                                <Label text="New York, USA" styleClass="card-sub-text"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="4.9 ★" styleClass="card-rating"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
 
+                    <!-- Card 4 -->
+                    <VBox styleClass="card">
+                        <StackPane styleClass="card-image-container">
+                            <ImageView fitWidth="220" fitHeight="150" preserveRatio="false" styleClass="card-image">
+                                <image><Image url="@assets/default.jpg"/></image>
+                            </ImageView>
+                            <Label text="♡" styleClass="card-overlay-fav" style="-fx-text-fill: #6b7280;"/>
+                        </StackPane>
+                        <VBox styleClass="card-text-content">
+                            <Label text="Maafushi Island" styleClass="card-title-text"/>
+                            <HBox alignment="CENTER_LEFT" spacing="5">
+                                <Label text="Istanbul, Turkey" styleClass="card-sub-text"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Label text="4.9 ★" styleClass="card-rating"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </HBox>
+
+                <!-- Dynamic Flights Container -->
+                <VBox fx:id="flightsContainer" spacing="10" styleClass="flights-container"/>
             </VBox>
-        </ScrollPane>
-    </VBox>
+        </VBox>
+    </ScrollPane>
 </HBox>
