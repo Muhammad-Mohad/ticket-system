@@ -29,15 +29,13 @@
         <VBox spacing="8" styleClass="sidebar-menu">
             <Button text="   Overview" styleClass="sidebar-menu-item active" onAction="#handleDashboard"/>
             <Button text="   My Booking" styleClass="sidebar-menu-item" onAction="#handleMyBookings"/>
-            <Button text="   Favorite" styleClass="sidebar-menu-item"/>
-            <Button text="   Payment" styleClass="sidebar-menu-item"/>
+
         </VBox>
 
         <VBox spacing="10" styleClass="sidebar-support">
             <Separator />
             <Button text="   Help" styleClass="sidebar-menu-item" onAction="#handleSupport"/>
-            <Button text="   Rewards" styleClass="sidebar-menu-item"/>
-            <Button text="   Setting" styleClass="sidebar-menu-item"/>
+
         </VBox>
 
         <Region VBox.vgrow="ALWAYS" />
@@ -65,7 +63,7 @@
 
         <!-- Top header -->
         <HBox alignment="CENTER_LEFT" spacing="12" styleClass="top-header" HBox.hgrow="ALWAYS">
-            <TextField fx:id="welcomeLabel" promptText="Search" styleClass="top-search" HBox.hgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <HBox spacing="10" alignment="CENTER">
                 <Button text="🔔" styleClass="icon-btn"/>
                 <Button text="✉" styleClass="icon-btn"/>
@@ -89,8 +87,9 @@
 
             <VBox alignment="CENTER_LEFT" spacing="8" maxWidth="980" styleClass="hero-content">
                 <padding><Insets top="18" right="18" bottom="18" left="18"/></padding>
-                <Label text="Your Trip Starts Here" styleClass="hero-title"/>
+                <Label fx:id="welcomeLabel" text="Your Trip Starts Here" styleClass="hero-title"/>
                 <Label text="Your all-in-one dashboard for booking, managing, and tracking flights with ease." styleClass="hero-subtitle"/>
+                <Label fx:id="searchMessageLabel" styleClass="error-label"/>
             </VBox>
 
             <HBox styleClass="hero-search-card" alignment="CENTER_LEFT" spacing="12">
@@ -99,6 +98,7 @@
                     <Button text="Hotel" styleClass="tab-inactive"/>
                 </HBox>
 
+                <TextField fx:id="originField" promptText="Origin" prefWidth="210" styleClass="hero-input"/>
                 <TextField fx:id="destinationField" promptText="Destination" prefWidth="210" styleClass="hero-input"/>
                 <DatePicker fx:id="datePicker" promptText="Date" styleClass="hero-input"/>
                 <ChoiceBox fx:id="roomsGuests" prefWidth="160"/>
@@ -114,30 +114,14 @@
                 <HBox alignment="CENTER_LEFT" spacing="12" styleClass="section-header">
                     <Label text="Travelers Spot" styleClass="section-title"/>
                     <HBox spacing="8" styleClass="section-tabs">
-                        <Button text="Popular" styleClass="pill active"/>
-                        <Button text="Near Me" styleClass="pill"/>
+
                         <Button text="Special Offers" styleClass="pill" onAction="#handleSpecialOffers"/>
                     </HBox>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Button text="See All" styleClass="link-btn"/>
+
                 </HBox>
 
-                <HBox spacing="14" styleClass="cards-row">
-                    <VBox spacing="8" styleClass="card" prefWidth="220">
-                        <StackPane>
-                            <ImageView fitWidth="220" fitHeight="130" preserveRatio="false">
-                                <image><Image url="@assets/default.jpg"/></image>
-                            </ImageView>
-                            <Label text="❤" styleClass="card-fav"/>
-                        </StackPane>
-                        <Label text="Sample Place" styleClass="card-title"/>
-                        <HBox spacing="6" alignment="CENTER_LEFT">
-                            <Label text="City, Country" styleClass="card-sub"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="4.9★" styleClass="card-rating"/>
-                        </HBox>
-                    </VBox>
-                </HBox>
+
 
                 <!-- Added VBox for dynamic flights -->
                 <VBox fx:id="flightsContainer" spacing="12" styleClass="flights-container"/>
