@@ -13,6 +13,8 @@ import javafx.stage.Stage;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import javafx.collections.FXCollections;
+
 
 public class DashboardController {
 
@@ -27,12 +29,14 @@ public class DashboardController {
     @FXML private Button searchButton;
     @FXML private VBox flightsContainer;
     @FXML private Label searchMessageLabel;
+    @FXML private ChoiceBox<String> roomsGuests;
 
     private User currentUser;
     private Stage primaryStage;
 
     public void setUser(User user) {
         this.currentUser = user;
+        updateWelcomeMessage();
     }
 
     public void setPrimaryStage(Stage primaryStage) {
@@ -41,6 +45,7 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
+        // DatePicker setup
         datePicker.setValue(LocalDate.now());
         datePicker.setDayCellFactory(picker -> new DateCell() {
             @Override
@@ -49,8 +54,17 @@ public class DashboardController {
                 setDisable(empty || date.isBefore(LocalDate.now()));
             }
         });
-        updateWelcomeMessage();
+
+        // ChoiceBox setup
+        roomsGuests.setItems(FXCollections.observableArrayList(
+                "1 room, 2 adults",
+                "2 rooms, 4 adults",
+                "3 rooms, 6 adults"
+        ));
+        roomsGuests.getSelectionModel().selectFirst();
     }
+
+
 
     public void updateWelcomeMessage() {
         if (currentUser != null) {
