@@ -12,7 +12,7 @@
    SIDEBAR – Sophisticated Gradient
    ============================================ */
 .sidebar {
-    -fx-background-color: linear-gradient(to bottom right, #3730a3, #6366f1, #818cf8);
+    -fx-background-color: #6366f1;
     -fx-padding: 35 25;
     -fx-spacing: 20;
     -fx-background-radius: 0 30 30 0;
@@ -202,7 +202,7 @@
 }
 
 .profile-avatar {
-    -fx-background-color: linear-gradient(to bottom right, #6366f1, #4f46e5);
+    -fx-background-color: #6366f1;
     -fx-text-fill: white;
     -fx-font-weight: 900;
     -fx-font-size: 14px;
@@ -236,7 +236,7 @@
 }
 
 .hero-gradient-bg {
-    -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 40%, #f093fb 100%);
+    -fx-background-color: #764ba2;
     -fx-min-height: 300;
     -fx-background-radius: 35;
     -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 45, 0.18, 0, 12);
@@ -302,7 +302,7 @@
 }
 
 .tab-active {
-    -fx-background-color: linear-gradient(to right, #6366f1, #4f46e5);
+    -fx-background-color: #6366f1;
     -fx-text-fill: white;
     -fx-background-radius: 18;
     -fx-padding: 12 28;
@@ -358,7 +358,7 @@
 }
 
 .hero-search-button {
-    -fx-background-color: linear-gradient(to right, #6366f1, #4f46e5);
+    -fx-background-color: #6366f1;
     -fx-text-fill: white;
     -fx-background-radius: 16;
     -fx-padding: 16 42;
@@ -480,28 +480,28 @@
 
 /* Gradient backgrounds for cards */
 .card-gradient-1 {
-    -fx-background-color: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -fx-background-color: #764ba2;
     -fx-min-width: 240;
     -fx-min-height: 140;
     -fx-background-radius: 24;
 }
 
 .card-gradient-2 {
-    -fx-background-color: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    -fx-background-color: #f5576c;
     -fx-min-width: 240;
     -fx-min-height: 140;
     -fx-background-radius: 24;
 }
 
 .card-gradient-3 {
-    -fx-background-color: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    -fx-background-color: #00f2fe;
     -fx-min-width: 240;
     -fx-min-height: 140;
     -fx-background-radius: 24;
 }
 
 .card-gradient-4 {
-    -fx-background-color: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    -fx-background-color: #38f9d7;
     -fx-min-width: 240;
     -fx-min-height: 140;
     -fx-background-radius: 24;
