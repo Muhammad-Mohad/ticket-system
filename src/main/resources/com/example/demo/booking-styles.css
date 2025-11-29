@@ -1,269 +1,282 @@
-/* AeroVoyage - Professional Booking Page Styles */
+/* AeroVoyage - Next Level Booking Styles */
 
 .root {
-    -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    -fx-background-color: #f8fafc;
+    -fx-font-family: "Segoe UI", "Helvetica Neue", "Arial Black", sans-serif;
+    -fx-background-color: #f3f4f6;
 }
 
 .booking-container {
-    -fx-background-color: #f8fafc;
+    -fx-background-color: #f3f4f6;
 }
 
-/* ========== SIDEBAR ========== */
+/* ========== SIDEBAR (Consistent Masterpiece Gradient) ========== */
 .sidebar {
-    -fx-background-color: linear-gradient(from 0% 0% to 0% 100%, #1e293b 0%, #0f172a 100%);
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 2, 0);
+    -fx-background-color: linear-gradient(to bottom right, #4c1d95, #6d28d9, #7c3aed);
+    -fx-padding: 40 25;
+    -fx-spacing: 18;
+    -fx-background-radius: 0 40 40 0;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.5), 40, 0.3, 5, 0);
+    -fx-border-color: rgba(255, 255, 255, 0.1);
+    -fx-border-width: 0 1 0 0;
     -fx-pref-width: 280;
     -fx-min-width: 280;
     -fx-max-width: 280;
 }
 
 .sidebar-header {
-    -fx-padding: 35 25;
-    -fx-background-color: rgba(102, 126, 234, 0.15);
-    -fx-border-color: rgba(102, 126, 234, 0.3);
-    -fx-border-width: 0 0 1 0;
+    -fx-padding: 0 0 60 0;
 }
 
 .sidebar-logo {
     -fx-font-size: 28px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #ffffff;
-    -fx-letter-spacing: 0.5px;
+    -fx-font-weight: 900;
+    -fx-text-fill: white;
+    -fx-letter-spacing: 1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0.1, 0, 2);
 }
 
 .sidebar-tagline {
     -fx-font-size: 11px;
-    -fx-text-fill: rgba(255, 255, 255, 0.75);
+    -fx-text-fill: rgba(255, 255, 255, 0.6);
+    -fx-font-weight: 800;
+    -fx-text-transform: uppercase;
     -fx-letter-spacing: 2px;
-    -fx-font-weight: 500;
 }
 
 .sidebar-menu {
-    -fx-padding: 25 0;
-    -fx-spacing: 8;
+    -fx-spacing: 10;
 }
 
 .sidebar-menu-item {
-    -fx-background-color: transparent;
-    -fx-background-radius: 12;
-    -fx-padding: 16 25;
+    -fx-background-color: rgba(255, 255, 255, 0.08);
     -fx-text-fill: rgba(255, 255, 255, 0.85);
     -fx-font-size: 15px;
-    -fx-font-weight: 500;
+    -fx-font-weight: 700;
+    -fx-padding: 16 24;
+    -fx-background-radius: 20;
+    -fx-alignment: CENTER_LEFT;
     -fx-cursor: hand;
-    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 18;
+    -fx-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    -fx-border-color: rgba(255, 255, 255, 0.05);
+    -fx-border-radius: 20;
+    -fx-border-width: 1;
 }
 
 .sidebar-menu-item:hover {
-    -fx-background-color: rgba(102, 126, 234, 0.25);
-    -fx-text-fill: #ffffff;
+    -fx-background-color: rgba(255, 255, 255, 0.2);
+    -fx-text-fill: white;
+    -fx-scale-x: 1.05;
     -fx-translate-x: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 15, 0.1, 0, 4);
 }
 
 .sidebar-menu-item.active {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
-    -fx-text-fill: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 12, 0, 0, 2);
-    -fx-font-weight: 600;
+    -fx-background-color: white;
+    -fx-text-fill: #6d28d9;
+    -fx-font-weight: 900;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 20, 0.2, 0, 5);
+    -fx-border-color: white;
 }
 
 /* ========== CONTENT HEADER ========== */
 .content-header {
-    -fx-background-color: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 12, 0, 0, 2);
-    -fx-padding: 30 45;
-    -fx-border-color: #e2e8f0;
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.08), 30, 0.1, 0, 5);
+    -fx-padding: 30 50;
+    -fx-border-color: #f3f4f6;
     -fx-border-width: 0 0 1 0;
+}
+
+.header-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #111827;
+    -fx-letter-spacing: -1px;
 }
 
 /* ========== FLIGHT INFO CARD ========== */
 .flight-info-card {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #667eea 0%, #764ba2 100%);
-    -fx-background-radius: 24;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.4), 25, 0, 0, 6);
-    -fx-padding: 35;
+    -fx-background-color: linear-gradient(to right, #6d28d9, #7c3aed);
+    -fx-background-radius: 35;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.4), 40, 0.25, 0, 12);
+    -fx-padding: 45;
     -fx-border-color: rgba(255, 255, 255, 0.2);
     -fx-border-width: 1;
-    -fx-border-radius: 24;
+    -fx-border-radius: 35;
 }
 
 .flight-info-text {
-    -fx-font-size: 19px;
-    -fx-text-fill: #ffffff;
-    -fx-font-weight: 600;
-    -fx-line-spacing: 4px;
+    -fx-font-size: 22px;
+    -fx-text-fill: white;
+    -fx-font-weight: 800;
+    -fx-line-spacing: 8px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 5, 0.1, 0, 2);
 }
 
 /* ========== FORM CARD ========== */
 .form-card {
-    -fx-background-color: #ffffff;
-    -fx-background-radius: 24;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 25, 0, 0, 6);
-    -fx-padding: 40;
-    -fx-border-color: #f1f5f9;
+    -fx-background-color: white;
+    -fx-background-radius: 35;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.1), 40, 0.15, 0, 10);
+    -fx-padding: 50;
+    -fx-border-color: #f3f4f6;
     -fx-border-width: 1;
-    -fx-border-radius: 24;
+    -fx-border-radius: 35;
 }
 
 .form-title {
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #1e293b;
-    -fx-padding: 0 0 20 0;
+    -fx-font-size: 26px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #111827;
+    -fx-padding: 0 0 30 0;
 }
 
 .form-label {
-    -fx-font-size: 13px;
-    -fx-font-weight: 600;
-    -fx-text-fill: #475569;
-    -fx-padding: 0 0 8 0;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #6b7280;
+    -fx-padding: 0 0 10 0;
+    -fx-text-transform: uppercase;
+    -fx-letter-spacing: 1px;
 }
 
 .form-input {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 14;
-    -fx-border-color: #e2e8f0;
-    -fx-border-radius: 14;
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 18;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 18;
     -fx-border-width: 2;
-    -fx-padding: 14;
-    -fx-font-size: 14px;
-    -fx-pref-height: 48;
-    -fx-effect: null;
+    -fx-padding: 16;
+    -fx-font-size: 16px;
+    -fx-pref-height: 54;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1f2937;
 }
 
 .form-input:focused {
-    -fx-border-color: #667eea;
-    -fx-background-color: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.25), 12, 0, 0, 0);
+    -fx-border-color: #7c3aed;
+    -fx-background-color: white;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.25), 20, 0.2, 0, 4);
 }
 
 /* ========== SEAT GRID ========== */
 .seat-grid-container {
-    -fx-background-color: #f8fafc;
-    -fx-background-radius: 18;
-    -fx-padding: 30;
-    -fx-border-color: #e2e8f0;
-    -fx-border-width: 1;
-    -fx-border-radius: 18;
+    -fx-background-color: #f9fafb;
+    -fx-background-radius: 30;
+    -fx-padding: 40;
+    -fx-border-color: #e5e7eb;
+    -fx-border-width: 2;
+    -fx-border-radius: 30;
 }
 
 .seat-button {
-    -fx-background-color: #e2e8f0;
-    -fx-background-radius: 10;
-    -fx-text-fill: #475569;
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-pref-width: 50;
-    -fx-pref-height: 50;
+    -fx-background-color: #e5e7eb;
+    -fx-background-radius: 14;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-pref-width: 55;
+    -fx-pref-height: 55;
     -fx-cursor: hand;
-    -fx-effect: null;
+    -fx-transition: all 0.2s;
 }
 
 .seat-button:hover {
-    -fx-background-color: #cbd5e0;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 6, 0, 0, 2);
-    -fx-scale-x: 1.1;
-    -fx-scale-y: 1.1;
+    -fx-background-color: #cbd5e1;
+    -fx-scale-x: 1.15;
+    -fx-scale-y: 1.15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 10, 0.15, 0, 3);
 }
 
 .seat-button.selected {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #667eea 0%, #764ba2 100%);
+    -fx-background-color: linear-gradient(to bottom right, #6d28d9, #7c3aed);
     -fx-text-fill: white;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 12, 0, 0, 3);
-    -fx-scale-x: 1.1;
-    -fx-scale-y: 1.1;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.5), 20, 0.25, 0, 6);
+    -fx-scale-x: 1.15;
+    -fx-scale-y: 1.15;
 }
 
 .seat-button.occupied {
     -fx-background-color: #fee2e2;
-    -fx-text-fill: #dc2626;
+    -fx-text-fill: #ef4444;
     -fx-cursor: default;
-    -fx-opacity: 0.7;
+    -fx-opacity: 0.8;
+    -fx-border-color: #fecaca;
+    -fx-border-radius: 14;
+    -fx-border-width: 2;
 }
 
 .seat-button.occupied:hover {
     -fx-background-color: #fee2e2;
     -fx-scale-x: 1.0;
     -fx-scale-y: 1.0;
-    -fx-effect: null;
 }
 
 /* ========== PRICE DISPLAY ========== */
 .price-display {
-    -fx-font-size: 32px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #667eea;
-    -fx-letter-spacing: -1px;
+    -fx-font-size: 42px;
+    -fx-font-weight: 900;
+    -fx-text-fill: #6d28d9;
+    -fx-letter-spacing: -1.5px;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.2), 15, 0.1, 0, 3);
 }
 
-/* ========== CONFIRM BUTTON ========== */
+/* ========== BUTTONS ========== */
 .confirm-button {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
-    -fx-background-radius: 14;
+    -fx-background-color: linear-gradient(to right, #6d28d9, #7c3aed);
+    -fx-background-radius: 18;
     -fx-text-fill: white;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-padding: 16 45;
+    -fx-font-size: 17px;
+    -fx-font-weight: 900;
+    -fx-padding: 18 60;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.4), 15, 0, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.5), 25, 0.3, 0, 8);
 }
 
 .confirm-button:hover {
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.6), 22, 0, 0, 5);
-    -fx-translate-y: -3;
-    -fx-scale-x: 1.03;
-    -fx-scale-y: 1.03;
+    -fx-translate-y: -4;
+    -fx-effect: dropshadow(gaussian, rgba(124, 58, 237, 0.6), 35, 0.35, 0, 12);
+    -fx-scale-x: 1.05;
+    -fx-scale-y: 1.05;
 }
 
-.confirm-button:pressed {
-    -fx-translate-y: 0;
-    -fx-scale-x: 1.0;
-    -fx-scale-y: 1.0;
-}
-
-/* ========== CANCEL BUTTON ========== */
 .cancel-button {
-    -fx-background-color: #f1f5f9;
-    -fx-background-radius: 14;
-    -fx-text-fill: #475569;
-    -fx-font-size: 16px;
-    -fx-font-weight: 600;
-    -fx-padding: 16 45;
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 18;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 17px;
+    -fx-font-weight: 800;
+    -fx-padding: 18 60;
     -fx-cursor: hand;
-    -fx-effect: null;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 18;
+    -fx-border-width: 2;
 }
 
 .cancel-button:hover {
-    -fx-background-color: #e2e8f0;
-    -fx-text-fill: #1e293b;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #1f2937;
+    -fx-border-color: #d1d5db;
     -fx-translate-y: -2;
 }
 
-.cancel-button:pressed {
-    -fx-translate-y: 0;
-}
-
-/* ========== BACK BUTTON ========== */
 .back-button {
-    -fx-background-color: #f1f5f9;
-    -fx-background-radius: 12;
-    -fx-text-fill: #475569;
-    -fx-font-size: 14px;
-    -fx-font-weight: 600;
-    -fx-padding: 12 24;
+    -fx-background-color: #f3f4f6;
+    -fx-background-radius: 16;
+    -fx-text-fill: #6b7280;
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-padding: 14 28;
     -fx-cursor: hand;
-    -fx-effect: null;
+    -fx-border-color: #e5e7eb;
+    -fx-border-radius: 16;
+    -fx-border-width: 2;
 }
 
 .back-button:hover {
-    -fx-background-color: #e2e8f0;
-    -fx-text-fill: #1e293b;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);
-    -fx-translate-y: -1;
-}
-
-.back-button:pressed {
-    -fx-translate-y: 0;
+    -fx-background-color: #e5e7eb;
+    -fx-text-fill: #1f2937;
+    -fx-border-color: #d1d5db;
+    -fx-translate-y: -2;
 }
