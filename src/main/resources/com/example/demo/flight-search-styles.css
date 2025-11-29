@@ -1,32 +1,36 @@
-/* AeroVoyage - Professional Flight Search Styles */
+/* ===== TICKETFLOW - FLIGHT SEARCH - UNIFIED PROFESSIONAL DESIGN ===== */
 
-.root {
-    -fx-font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
-    -fx-background-color: #f8fafc;
+.flight-search-container,
+.dashboard-root {
+    -fx-font-family: "Segoe UI", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    -fx-background-color: #f5f7fa;
+    -fx-font-size: 14px;
 }
 
-.flight-search-container {
-    -fx-background-color: #f8fafc;
-}
-
-/* ========== SIDEBAR ========== */
+/* ===== SIDEBAR (Matching Dashboard) ===== */
 .sidebar {
-    -fx-background-color: linear-gradient(from 0% 0% to 0% 100%, #1e293b 0%, #0f172a 100%);
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 15, 0, 2, 0);
-    -fx-pref-width: 280;
-    -fx-min-width: 280;
-    -fx-max-width: 280;
+    -fx-background-color: linear-gradient(to bottom, #1e293b 0%, #0f172a 100%);
+    -fx-border-color: #334155;
+    -fx-border-width: 0 1 0 0;
+    -fx-spacing: 0;
+    -fx-padding: 0;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 20, 0, 0, 2);
 }
 
 .sidebar-header {
-    -fx-padding: 35 25;
-    -fx-background-color: rgba(102, 126, 234, 0.15);
-    -fx-border-color: rgba(102, 126, 234, 0.3);
+    -fx-background-color: linear-gradient(to bottom, #0f172a 0%, #1e293b 100%);
+    -fx-border-color: #334155;
     -fx-border-width: 0 0 1 0;
 }
 
+.logo-icon {
+    -fx-font-size: 36px;
+    -fx-text-alignment: center;
+    -fx-padding: 8px;
+}
+
 .sidebar-logo {
-    -fx-font-size: 28px;
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
     -fx-text-fill: #ffffff;
     -fx-letter-spacing: 0.5px;
@@ -34,96 +38,140 @@
 
 .sidebar-tagline {
     -fx-font-size: 11px;
-    -fx-text-fill: rgba(255, 255, 255, 0.75);
-    -fx-letter-spacing: 2px;
-    -fx-font-weight: 500;
+    -fx-text-fill: #94a3b8;
+    -fx-opacity: 0.9;
+    -fx-letter-spacing: 0.5px;
 }
 
-.sidebar-menu {
-    -fx-padding: 25 0;
-    -fx-spacing: 8;
-}
-
-.sidebar-menu-item {
-    -fx-background-color: transparent;
-    -fx-background-radius: 12;
-    -fx-padding: 16 25;
-    -fx-text-fill: rgba(255, 255, 255, 0.85);
-    -fx-font-size: 15px;
-    -fx-font-weight: 500;
-    -fx-cursor: hand;
-    -fx-alignment: center-left;
-}
-
-.sidebar-menu-item:hover {
-    -fx-background-color: rgba(102, 126, 234, 0.25);
-    -fx-text-fill: #ffffff;
-    -fx-translate-x: 5;
-}
-
-.sidebar-menu-item.active {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
-    -fx-text-fill: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 12, 0, 0, 2);
-    -fx-font-weight: 600;
-}
-
-/* ========== CONTENT HEADER ========== */
-.content-header {
-    -fx-background-color: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 12, 0, 0, 2);
-    -fx-padding: 30 45;
-    -fx-border-color: #e2e8f0;
+.sidebar-menu-section {
+    -fx-spacing: 12;
+    -fx-padding: 25 20;
+    -fx-border-color: #334155;
     -fx-border-width: 0 0 1 0;
 }
 
-/* ========== SEARCH INFO LABEL ========== */
-.search-info-label {
-    -fx-font-size: 22px;
-    -fx-font-weight: 600;
-    -fx-text-fill: #1e293b;
-    -fx-padding: 0 0 20 0;
+.sidebar-section-title {
+    -fx-text-fill: #64748b;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-letter-spacing: 1.5px;
+    -fx-opacity: 0.9;
+    -fx-padding: 0 0 8 0;
 }
 
-/* ========== FLIGHT CARD ========== */
+.sidebar-menu-item {
+    -fx-padding: 14 18;
+    -fx-text-fill: #cbd5e1;
+    -fx-background-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+    -fx-alignment: CENTER_LEFT;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+    -fx-spacing: 12;
+}
+
+.sidebar-menu-item:hover {
+    -fx-background-color: rgba(255, 255, 255, 0.1);
+    -fx-text-fill: #f1f5f9;
+}
+
+.sidebar-menu-item.active {
+    -fx-background-color: linear-gradient(to right, #6366f1 0%, #818cf8 100%);
+    -fx-text-fill: #ffffff;
+    -fx-font-weight: 600;
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.4), 10, 0, 0, 2);
+}
+
+.sidebar-footer {
+    -fx-spacing: 15;
+    -fx-padding: 25 20;
+    -fx-border-color: #334155;
+    -fx-border-width: 1 0 0 0;
+    -fx-vgrow: always;
+    -fx-alignment: BOTTOM_CENTER;
+}
+
+.sidebar-separator {
+    -fx-border-color: #334155;
+    -fx-padding: 0;
+}
+
+.sidebar-logout-btn {
+    -fx-padding: 12 20;
+    -fx-background-color: rgba(99, 102, 241, 0.2);
+    -fx-background-radius: 10px;
+    -fx-text-fill: #a5b4fc;
+    -fx-font-weight: 600;
+    -fx-cursor: hand;
+    -fx-border-width: 0;
+    -fx-font-size: 13px;
+}
+
+.sidebar-logout-btn:hover {
+    -fx-background-color: rgba(99, 102, 241, 0.3);
+    -fx-text-fill: #c7d2fe;
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    -fx-spacing: 0;
+    -fx-padding: 0;
+    -fx-background-color: #f5f7fa;
+}
+
+.top-nav-bar {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 18 35;
+    -fx-spacing: 20;
+    -fx-alignment: CENTER_LEFT;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.03), 10, 0, 0, 2);
+}
+
+.nav-title {
+    -fx-text-fill: #0f172a;
+    -fx-font-size: 18px;
+    -fx-font-weight: 600;
+}
+
+/* ===== FLIGHT CARD ===== */
 .flight-card {
     -fx-background-color: #ffffff;
-    -fx-background-radius: 20;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 20, 0, 0, 4);
-    -fx-padding: 35;
+    -fx-background-radius: 16px;
+    -fx-border-color: #e2e8f0;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 16px;
+    -fx-padding: 28px;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.06), 15, 0, 0, 4);
     -fx-cursor: hand;
-    -fx-border-color: #f1f5f9;
-    -fx-border-width: 1;
-    -fx-border-radius: 20;
 }
 
 .flight-card:hover {
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.25), 28, 0, 0, 6);
-    -fx-translate-y: -4;
-    -fx-border-color: #667eea;
-    -fx-scale-x: 1.01;
-    -fx-scale-y: 1.01;
+    -fx-border-color: #6366f1;
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.2), 20, 0, 0, 6);
+    -fx-translate-y: -3;
 }
 
 .flight-time {
-    -fx-font-size: 36px;
+    -fx-font-size: 32px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1e293b;
-    -fx-letter-spacing: -1px;
+    -fx-text-fill: #0f172a;
 }
 
 .flight-airport {
-    -fx-font-size: 16px;
+    -fx-font-size: 15px;
     -fx-text-fill: #64748b;
-    -fx-font-weight: 500;
-    -fx-padding: 5 0 0 0;
+    -fx-font-weight: 600;
+    -fx-padding: 4 0 0 0;
 }
 
 .flight-price {
-    -fx-font-size: 40px;
+    -fx-font-size: 36px;
     -fx-font-weight: bold;
-    -fx-text-fill: #667eea;
-    -fx-letter-spacing: -1px;
+    -fx-text-fill: #10b981;
 }
 
 .flight-duration {
@@ -132,57 +180,47 @@
     -fx-font-weight: 500;
 }
 
-/* ========== BACK BUTTON ========== */
-.back-button {
-    -fx-background-color: #f1f5f9;
-    -fx-background-radius: 12;
-    -fx-text-fill: #475569;
-    -fx-font-size: 14px;
-    -fx-font-weight: 600;
-    -fx-padding: 12 24;
-    -fx-cursor: hand;
-    -fx-effect: null;
-}
-
-.back-button:hover {
-    -fx-background-color: #e2e8f0;
-    -fx-text-fill: #1e293b;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 8, 0, 0, 2);
-    -fx-translate-y: -1;
-}
-
-.back-button:pressed {
-    -fx-translate-y: 0;
-}
-
-/* ========== BOOK BUTTON ========== */
+/* ===== BOOK BUTTON ===== */
 .book-button {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
-    -fx-background-radius: 12;
+    -fx-background-color: linear-gradient(to right, #6366f1 0%, #818cf8 100%);
+    -fx-background-radius: 10px;
     -fx-text-fill: white;
     -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-padding: 12 28;
+    -fx-font-weight: 600;
+    -fx-padding: 13 32;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 10, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.3), 8, 0, 0, 3);
 }
 
 .book-button:hover {
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.5), 15, 0, 0, 3);
+    -fx-background-color: linear-gradient(to right, #4f46e5 0%, #6366f1 100%);
+    -fx-effect: dropshadow(gaussian, rgba(99, 102, 241, 0.4), 12, 0, 0, 4);
     -fx-translate-y: -2;
-    -fx-scale-x: 1.05;
-    -fx-scale-y: 1.05;
 }
 
-.book-button:pressed {
-    -fx-translate-y: 0;
-    -fx-scale-x: 1.0;
-    -fx-scale-y: 1.0;
-}
-
-/* ========== ERROR LABEL ========== */
+/* ===== ERROR LABEL ===== */
 .error-label {
     -fx-text-fill: #ef4444;
-    -fx-font-size: 13px;
-    -fx-font-weight: 500;
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+}
+
+/* ===== SCROLLPANE ===== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-pane .scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 10px;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb {
+    -fx-background-color: #cbd5e1;
+    -fx-background-radius: 5px;
+}
+
+.scroll-pane .scroll-bar:vertical .thumb:hover {
+    -fx-background-color: #94a3b8;
 }

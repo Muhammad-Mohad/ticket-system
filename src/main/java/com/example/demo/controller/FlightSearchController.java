@@ -102,7 +102,7 @@ public class FlightSearchController {
         Label seatsAvailable = new Label(flight.getAvailableSeats() + " seats available");
         seatsAvailable.setStyle("-fx-font-size: 12px; -fx-text-fill: #718096;");
         Button bookButton = new Button("Book Now");
-        bookButton.getStyleClass().add("primary-button");
+        bookButton.getStyleClass().add("book-button");
         bookButton.setOnAction(e -> handleBookFlight(flight));
         priceInfo.getChildren().addAll(price, seatsAvailable, bookButton);
 
@@ -148,7 +148,7 @@ public class FlightSearchController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Book Flight");
+            primaryStage.setTitle("TicketFlow - Book Flight");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -174,7 +174,7 @@ public class FlightSearchController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Dashboard");
+            primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }

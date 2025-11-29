@@ -15,21 +15,32 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import javafx.collections.FXCollections;
 
-
 public class DashboardController {
 
-    @FXML private Label welcomeLabel;
-    @FXML private Label sidebarUserLabel;
-    @FXML private Button searchFlightsButton;
-    @FXML private Button myBookingsButton;
-    @FXML private Button logoutButton;
-    @FXML private TextField originField;
-    @FXML private TextField destinationField;
-    @FXML private DatePicker datePicker;
-    @FXML private Button searchButton;
-    @FXML private VBox flightsContainer;
-    @FXML private Label searchMessageLabel;
-    @FXML private ChoiceBox<String> roomsGuests;
+    @FXML
+    private Label welcomeLabel;
+    @FXML
+    private Label sidebarUserLabel;
+    @FXML
+    private Button searchFlightsButton;
+    @FXML
+    private Button myBookingsButton;
+    @FXML
+    private Button logoutButton;
+    @FXML
+    private TextField originField;
+    @FXML
+    private TextField destinationField;
+    @FXML
+    private DatePicker datePicker;
+    @FXML
+    private Button searchButton;
+    @FXML
+    private VBox flightsContainer;
+    @FXML
+    private Label searchMessageLabel;
+    @FXML
+    private ChoiceBox<String> roomsGuests;
 
     private User currentUser;
     private Stage primaryStage;
@@ -59,12 +70,9 @@ public class DashboardController {
         roomsGuests.setItems(FXCollections.observableArrayList(
                 "1 room, 2 adults",
                 "2 rooms, 4 adults",
-                "3 rooms, 6 adults"
-        ));
+                "3 rooms, 6 adults"));
         roomsGuests.getSelectionModel().selectFirst();
     }
-
-
 
     public void updateWelcomeMessage() {
         if (currentUser != null) {
@@ -161,7 +169,7 @@ public class DashboardController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - My Bookings");
+            primaryStage.setTitle("TicketFlow - My Bookings");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -178,10 +186,102 @@ public class DashboardController {
 
             Scene scene = new Scene(root, 1200, 800);
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Login");
+            primaryStage.setTitle("TicketFlow - Login");
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    // ===== NEW TICKET BOOKING HANDLERS =====
+
+    @FXML
+    private void handleSearchTickets() {
+        searchMessageLabel.setText("Search feature activated!");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleBookingDetails() {
+        searchMessageLabel.setText("Booking details view opening soon!");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleSelectSeats() {
+        searchMessageLabel.setText("Seat selection view activated!");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleConfirmBooking() {
+        searchMessageLabel.setText("Booking confirmation in progress...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handlePayment() {
+        searchMessageLabel.setText("Payment gateway opening...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleETickets() {
+        searchMessageLabel.setText("Loading your e-tickets...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleProfile() {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/login-view.fxml"));
+            Parent root = loader.load();
+
+            LoginController controller = loader.getController();
+            controller.setPrimaryStage(primaryStage);
+
+            Scene scene = new Scene(root, 1200, 800);
+            primaryStage.setScene(scene);
+            primaryStage.setTitle("TicketFlow - My Profile");
+        } catch (IOException e) {
+            searchMessageLabel.setText("Error loading profile");
+            searchMessageLabel.getStyleClass().add("error-label");
+        }
+    }
+
+    @FXML
+    private void handlePromotions() {
+        searchMessageLabel.setText("Checking available promotions and vouchers...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleLoyalty() {
+        searchMessageLabel.setText("Loyalty program details loading...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleSettings() {
+        searchMessageLabel.setText("Account settings opening...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleHelp() {
+        searchMessageLabel.setText("Help center - Contact support at support@ticketflow.com");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleContact() {
+        searchMessageLabel.setText("Contact form opening...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handlePolicies() {
+        searchMessageLabel.setText("Displaying booking policies, cancellation rules, and baggage allowance...");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
     }
 
     private void loadRecentFlights() {
@@ -189,4 +289,3 @@ public class DashboardController {
         // Could load featured flights here
     }
 }
-

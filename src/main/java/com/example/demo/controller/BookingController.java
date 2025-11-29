@@ -208,7 +208,7 @@ public class BookingController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Booking Confirmation");
+            primaryStage.setTitle("TicketFlow - Booking Confirmation");
         } catch (IOException e) {
             e.printStackTrace();
             showAlert("Error", "Failed to load confirmation page.");
@@ -235,7 +235,7 @@ public class BookingController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Dashboard");
+            primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }

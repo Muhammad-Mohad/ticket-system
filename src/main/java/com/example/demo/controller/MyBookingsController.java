@@ -190,7 +190,7 @@ public class MyBookingsController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - Dashboard");
+            primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }
