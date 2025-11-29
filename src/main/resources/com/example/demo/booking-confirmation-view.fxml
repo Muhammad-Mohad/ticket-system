@@ -8,60 +8,67 @@
 
 <HBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" 
       fx:controller="com.example.demo.controller.BookingConfirmationController" 
-      styleClass="confirmation-container">
+      styleClass="dashboard-root">
     <stylesheets>
         <URL value="@booking-confirmation-styles.css" />
     </stylesheets>
 
     <!-- SIDEBAR -->
-    <VBox styleClass="sidebar" prefWidth="280" maxWidth="280">
-        <VBox styleClass="sidebar-header" spacing="5">
-            <Text text="✈ AeroVoyage" styleClass="sidebar-logo" />
-            <Text text="PREMIUM AIR TRAVEL" styleClass="sidebar-tagline" />
+    <VBox styleClass="sidebar" prefWidth="350" minWidth="350" maxWidth="350">
+        <VBox styleClass="sidebar-header" spacing="15" style="-fx-padding: 35 25;">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="✈️" styleClass="logo-icon" />
+                <VBox spacing="3">
+                    <Label text="TicketFlow" styleClass="sidebar-logo" />
+                    <Label text="Premium Air Travel" styleClass="sidebar-tagline" />
+                </VBox>
+            </HBox>
         </VBox>
-        <VBox styleClass="sidebar-menu" spacing="3">
-            <Button text="  🏠 Dashboard" styleClass="sidebar-menu-item" />
-            <Button text="  🔍 Search Flights" styleClass="sidebar-menu-item" />
-            <Button text="  🎫 My Bookings" styleClass="sidebar-menu-item active" />
+        
+        <VBox styleClass="sidebar-menu-section" spacing="10" style="-fx-padding: 25 20;">
+            <Label text="NAVIGATION" styleClass="sidebar-section-title" />
+            <Button text="Dashboard" styleClass="sidebar-menu-item" />
+            <Button text="Search Tickets" styleClass="sidebar-menu-item" />
+            <Button text="My Bookings" styleClass="sidebar-menu-item active" />
         </VBox>
+        
         <Region VBox.vgrow="ALWAYS" />
+        
+        <VBox styleClass="sidebar-footer" spacing="15" style="-fx-padding: 25 20;">
+            <Separator styleClass="sidebar-separator" />
+            <Button text="← Back to Dashboard" styleClass="sidebar-logout-btn" onAction="#handleBackToDashboard" />
+        </VBox>
     </VBox>
 
     <!-- MAIN CONTENT -->
-    <VBox HBox.hgrow="ALWAYS">
-        <VBox styleClass="content-header" spacing="5">
-            <HBox alignment="CENTER_LEFT">
-                <Region HBox.hgrow="ALWAYS" />
-                <Text text="✈ AeroVoyage" styleClass="sidebar-logo" style="-fx-font-size: 24px;" />
-            </HBox>
-        </VBox>
+    <VBox HBox.hgrow="ALWAYS" styleClass="main-content">
+        <!-- Top Navigation Bar -->
+        <HBox styleClass="top-nav-bar" spacing="20" style="-fx-padding: 18 35;">
+            <Label text="Booking Confirmation" styleClass="nav-title" HBox.hgrow="ALWAYS" />
+        </HBox>
 
-        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: #f8fafc;">
-            <VBox spacing="30" alignment="CENTER">
-                <padding>
-                    <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
-                </padding>
-
+        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: transparent;">
+            <VBox spacing="30" alignment="CENTER" style="-fx-padding: 40;">
                 <!-- Success Card -->
-                <VBox styleClass="confirmation-card" spacing="25" prefWidth="700" alignment="CENTER">
+                <VBox styleClass="confirmation-card" spacing="25" prefWidth="750" alignment="CENTER">
                     <!-- Success Icon -->
-                    <Text text="✓" styleClass="success-icon" />
+                    <Label text="✓" styleClass="success-icon" />
                     
                     <!-- Title -->
-                    <Text text="Booking Confirmed!" styleClass="confirmation-title" />
-                    <Text text="Your flight has been successfully booked" styleClass="confirmation-subtitle" />
+                    <Label text="Booking Confirmed!" styleClass="confirmation-title" />
+                    <Label text="Your flight has been successfully booked" styleClass="confirmation-subtitle" />
                     
                     <!-- Divider -->
-                    <Separator styleClass="divider" prefWidth="600" />
+                    <Separator styleClass="divider" prefWidth="650" />
                     
                     <!-- Confirmation Number -->
                     <Label fx:id="confirmationNumberLabel" styleClass="confirmation-number" />
                     
                     <!-- Booking Details -->
-                    <VBox spacing="20" alignment="CENTER_LEFT" prefWidth="600">
-                        <GridPane hgap="25" vgap="18">
+                    <VBox spacing="20" alignment="CENTER_LEFT" prefWidth="650">
+                        <GridPane hgap="30" vgap="20">
                             <columnConstraints>
-                                <ColumnConstraints prefWidth="180" />
+                                <ColumnConstraints prefWidth="200" />
                                 <ColumnConstraints hgrow="ALWAYS" />
                             </columnConstraints>
                             
@@ -83,12 +90,12 @@
                     </VBox>
                     
                     <!-- Divider -->
-                    <Separator styleClass="divider" prefWidth="600" />
+                    <Separator styleClass="divider" prefWidth="650" />
                     
                     <!-- Action Buttons -->
                     <HBox spacing="15" alignment="CENTER">
-                        <Button text="View My Bookings" styleClass="action-button" onAction="#handleViewBookings" />
-                        <Button text="Back to Dashboard" styleClass="secondary-action-button" onAction="#handleBackToDashboard" />
+                        <Button text="View My Bookings" styleClass="btn-primary btn-large" onAction="#handleViewBookings" />
+                        <Button text="Back to Dashboard" styleClass="btn-secondary" onAction="#handleBackToDashboard" />
                     </HBox>
                 </VBox>
             </VBox>

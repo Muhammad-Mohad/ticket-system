@@ -169,7 +169,7 @@ public class DashboardController {
                 root.getStylesheets().add(css);
             }
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - My Bookings");
+            primaryStage.setTitle("TicketFlow - My Bookings");
         } catch (IOException e) {
             e.printStackTrace();
         }

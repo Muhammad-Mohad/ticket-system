@@ -8,41 +8,47 @@
 
 <HBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" 
       fx:controller="com.example.demo.controller.FlightSearchController" 
-      styleClass="flight-search-container">
+      styleClass="dashboard-root">
     <stylesheets>
         <URL value="@flight-search-styles.css" />
     </stylesheets>
 
     <!-- SIDEBAR -->
-    <VBox styleClass="sidebar" prefWidth="280" maxWidth="280">
-        <VBox styleClass="sidebar-header" spacing="5">
-            <Text text="✈ AeroVoyage" styleClass="sidebar-logo" />
-            <Text text="PREMIUM AIR TRAVEL" styleClass="sidebar-tagline" />
+    <VBox styleClass="sidebar" prefWidth="350" minWidth="350" maxWidth="350">
+        <VBox styleClass="sidebar-header" spacing="15" style="-fx-padding: 35 25;">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="✈️" styleClass="logo-icon" />
+                <VBox spacing="3">
+                    <Label text="TicketFlow" styleClass="sidebar-logo" />
+                    <Label text="Premium Air Travel" styleClass="sidebar-tagline" />
+                </VBox>
+            </HBox>
         </VBox>
-        <VBox styleClass="sidebar-menu" spacing="3">
-            <Button text="  🏠 Dashboard" styleClass="sidebar-menu-item" />
-            <Button text="  🔍 Search Flights" styleClass="sidebar-menu-item active" />
-            <Button text="  🎫 My Bookings" styleClass="sidebar-menu-item" />
+        
+        <VBox styleClass="sidebar-menu-section" spacing="10" style="-fx-padding: 25 20;">
+            <Label text="NAVIGATION" styleClass="sidebar-section-title" />
+            <Button text="Dashboard" styleClass="sidebar-menu-item" onAction="#handleBack" />
+            <Button text="Search Tickets" styleClass="sidebar-menu-item active" />
+            <Button text="My Bookings" styleClass="sidebar-menu-item" onAction="#handleBack" />
         </VBox>
+        
         <Region VBox.vgrow="ALWAYS" />
+        
+        <VBox styleClass="sidebar-footer" spacing="15" style="-fx-padding: 25 20;">
+            <Separator styleClass="sidebar-separator" />
+            <Button text="← Back to Dashboard" styleClass="sidebar-logout-btn" onAction="#handleBack" />
+        </VBox>
     </VBox>
 
     <!-- MAIN CONTENT -->
-    <VBox HBox.hgrow="ALWAYS">
-        <VBox styleClass="content-header" spacing="5">
-            <HBox spacing="15" alignment="CENTER_LEFT">
-                <Button fx:id="backButton" text="← Back" styleClass="back-button" onAction="#handleBack" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Text text="✈ AeroVoyage" styleClass="sidebar-logo" style="-fx-font-size: 24px;" />
-            </HBox>
-        </VBox>
+    <VBox HBox.hgrow="ALWAYS" styleClass="main-content">
+        <!-- Top Navigation Bar -->
+        <HBox styleClass="top-nav-bar" spacing="20" style="-fx-padding: 18 35;">
+            <Label fx:id="searchInfoLabel" text="Search Results" styleClass="nav-title" HBox.hgrow="ALWAYS" />
+        </HBox>
 
-        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: #f8fafc;">
-            <VBox spacing="25">
-                <padding>
-                    <Insets top="40.0" right="40.0" bottom="40.0" left="40.0" />
-                </padding>
-                <Label fx:id="searchInfoLabel" styleClass="search-info-label" />
+        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: transparent;">
+            <VBox spacing="25" style="-fx-padding: 30;">
                 <VBox fx:id="flightsContainer" spacing="20" />
             </VBox>
         </ScrollPane>
