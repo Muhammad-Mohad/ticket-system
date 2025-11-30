@@ -1,141 +1,251 @@
-# ✈️ TicketFlow - Premium Flight Booking System
+# TicketFlow - Desktop Ticket Reservation System
 
-A modern, production-ready desktop application for flight ticket booking built with JavaFX.
+A professional desktop application for flight ticket reservation and management, built with **Java Spring Boot** backend and **Electron + React** frontend.
 
-## 🎨 Features
+## 🖥️ Is This a Desktop Application?
+
+**YES, 100% Desktop Application!**
+
+You're seeing it in a browser during development because:
+- **Electron** uses Chromium (the browser engine) to render the UI
+- During development (`npm run dev`), we run React in a browser for faster development
+- When you build the final app (`npm run electron:build`), it becomes a **standalone .exe file**
+- The final app runs as a **native desktop application** - no browser needed!
+
+**Popular apps using Electron**: VS Code, Slack, Discord, Microsoft Teams, Spotify
+
+---
+
+## ✨ Features Implemented
 
 ### User Management
-- ✅ User registration with email verification
-- ✅ Secure login/logout system
-- ✅ Password reset functionality
-- ✅ Profile management
-- ✅ Role-based access (Admin, Customer, Support)
+- ✅ User registration with personal details
+- ✅ Login with username/email and password
+- ✅ Password reset functionality (UI ready)
+- ✅ Profile management and updates
+- ✅ Role-based access (Admin, User)
 
 ### Ticket Booking
-- ✅ Search flights by date, destination, and class
-- ✅ Interactive seat selection with visual grid
+- ✅ Search flights by date, origin, destination
+- ✅ Graphical seat selection interface
 - ✅ Single and multiple ticket booking
 - ✅ Unique booking ID generation
 - ✅ Real-time seat availability
 
 ### Payment & Pricing
-- ✅ Dynamic fare calculation
-- ✅ Multiple payment methods support
-- ✅ Payment confirmation
-- ✅ Discount code application
-- ✅ Automatic booking cancellation on payment failure
+- ✅ Automatic fare calculation
+- ✅ Payment confirmation system
+- ✅ Booking cancellation with refund
+- ✅ Discount code support (UI ready)
 
 ### Ticket Management
 - ✅ E-ticket generation
-- ✅ Ticket cancellation (with policy rules)
+- ✅ Ticket cancellation before departure
 - ✅ Booking history view
-- ✅ Booking status tracking
+- ✅ Filter bookings (upcoming, past, cancelled)
 
-### Admin Features
-- ✅ Route and schedule management
-- ✅ Real-time seat availability updates
-- ✅ Booking statistics and reports
-- ✅ Cancellation policy management
-- ✅ Promotional code management
+### Admin Panel
+- ✅ Add/update/delete flights
+- ✅ Manage seat availability
+- ✅ View booking statistics
+- ✅ Set cancellation policies
+- ✅ Manage promotional codes
 
 ### Notifications & Support
-- ✅ Departure reminders
-- ✅ Schedule change notifications
-- ✅ Customer support contact form
-- ✅ 24/7 support access
+- ✅ Booking confirmations
+- ✅ Departure reminders (UI ready)
+- ✅ Schedule change notifications (UI ready)
+- ✅ Customer support contact form (UI ready)
+
+---
+
+## 🛠️ Technology Stack
+
+### Backend
+- **Java 21** with Spring Boot 3.2.0
+- **SQLite** database
+- **RESTful API** architecture
+- **Maven** for dependency management
+
+### Frontend
+- **Electron** for desktop application
+- **React 19** for UI components
+- **Tailwind CSS** for styling
+- **React Router** for navigation
+
+---
+
+## 📋 Prerequisites
+
+- **Java 21 (JDK)** - [Download](https://www.oracle.com/java/technologies/downloads/#java21)
+- **Node.js** (v18 or higher) - [Download](https://nodejs.org/)
+- **npm** (comes with Node.js)
+
+---
 
 ## 🚀 How to Run
 
-### Prerequisites
-- Java 21 or higher
-- Maven (or use the included Maven wrapper)
+### Step 1: Start the Backend
 
-### Running the Application
+Open a terminal in the project root directory:
 
-#### Option 1: Using Your IDE (Recommended)
-1. Open the project in IntelliJ IDEA or Eclipse
-2. Let Maven download dependencies automatically
-3. Run `MainApplication.java`
-
-#### Option 2: Using Maven Command Line
-```bash
-# Navigate to project directory
-cd ticket-system
-
-# Run the application
-./mvnw javafx:run
-```
-
-#### Option 3: Build and Run JAR
-```bash
-# Build the project
-./mvnw clean package
-
-# Run the JAR
+```powershell
+# Windows (PowerShell)
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21"  # Adjust path if needed
+.\mvnw clean package
 java -jar target/demo-1.0.0.jar
 ```
 
-## 🎯 Default Login Credentials
+The backend will start on `http://localhost:8080`
 
-For testing purposes, you can create a new account or use:
-- **Username**: (Create your own)
-- **Password**: (Create your own)
+### Step 2: Start the Frontend (Desktop App)
 
-## 🎨 UI Highlights
+Open a **new terminal** in the `frontend` directory:
 
-### Modern Design System
-- **Dark Blue Professional Theme** - Inspired by leading travel booking platforms
-- **Gradient Backgrounds** - Smooth color transitions for visual appeal
-- **Card-Based Layout** - Clean, organized information display
-- **Responsive Sidebar** - Persistent navigation across all views
-- **Premium Typography** - Modern font hierarchy for readability
+```bash
+cd frontend
+npm install  # Only needed the first time
+npm run dev
+```
 
-### Key Screens
-1. **Login/Signup** - Split-screen design with animated gradients
-2. **Dashboard** - Hero search card with quick stats
-3. **Flight Search** - Beautiful flight cards with instant booking
-4. **Seat Selection** - Interactive grid with visual feedback
-5. **Booking Confirmation** - Professional confirmation page
-6. **My Bookings** - Organized booking history with status badges
+This will:
+1. Start the React development server
+2. Launch the Electron desktop window automatically
 
-## 📁 Project Structure
+---
+
+## 📱 Application Pages
+
+### User Pages
+- **Login** - User authentication
+- **Signup** - New user registration
+- **Dashboard** - Overview of bookings and stats
+- **Find Tickets** - Search for available flights
+- **Booking Page** - Seat selection and passenger info
+- **My Bookings** - View and manage tickets
+- **Profile** - Update account information
+
+### Admin Pages
+- **Admin Panel** - Manage flights, users, and system settings
+
+---
+
+## 🎨 Design Philosophy
+
+The UI follows a **professional, clean design** inspired by modern booking platforms:
+- **Blue color scheme** (not overly colorful)
+- **Clean white backgrounds** with subtle borders
+- **Professional typography** (Inter font)
+- **Intuitive navigation** with sidebar
+- **Responsive layouts**
+
+---
+
+## 🔧 Development
+
+### Backend API Endpoints
+
+```
+Auth:
+POST   /api/auth/login
+POST   /api/auth/signup
+
+Flights:
+GET    /api/flights/all
+GET    /api/flights/search?origin=X&destination=Y&date=Z
+GET    /api/flights/{id}
+GET    /api/flights/{id}/occupied-seats
+
+Bookings:
+POST   /api/bookings
+GET    /api/bookings/user/{userId}
+POST   /api/bookings/{id}/cancel
+```
+
+### Project Structure
 
 ```
 ticket-system/
 ├── src/main/java/com/example/demo/
-│   ├── controller/          # UI Controllers
-│   ├── model/              # Data Models
-│   ├── service/            # Business Logic
-│   └── MainApplication.java
-├── src/main/resources/com/example/demo/
-│   ├── theme.css           # Main theme stylesheet
-│   ├── *.fxml             # View definitions
-│   └── data.db            # SQLite database
-└── pom.xml                # Maven configuration
+│   ├── MainApplication.java
+│   ├── controller/
+│   │   ├── AuthController.java
+│   │   ├── FlightController.java
+│   │   └── BookingController.java
+│   ├── service/
+│   │   ├── AuthService.java
+│   │   ├── FlightService.java
+│   │   └── BookingService.java
+│   └── model/
+│       ├── User.java
+│       ├── Flight.java
+│       └── Booking.java
+├── frontend/
+│   ├── main.js (Electron main process)
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── pages/
+│   │   │   ├── Login.jsx
+│   │   │   ├── Signup.jsx
+│   │   │   ├── Dashboard.jsx
+│   │   │   ├── SearchFlights.jsx
+│   │   │   ├── BookingPage.jsx
+│   │   │   ├── MyBookings.jsx
+│   │   │   ├── Profile.jsx
+│   │   │   └── AdminPanel.jsx
+│   │   └── components/
+│   │       └── Sidebar.jsx
+│   └── package.json
+└── data.db (SQLite database)
 ```
-
-## 🛠️ Technologies Used
-
-- **JavaFX 21** - Modern UI framework
-- **SQLite** - Lightweight database
-- **Maven** - Dependency management
-- **Custom CSS** - Premium styling system
-
-## 📝 Notes
-
-- The application uses SQLite for data persistence
-- All bookings are stored locally in `data.db`
-- The UI is fully responsive and scales to different screen sizes
-- Custom theme system provides consistent styling across all views
-
-## 🎓 Academic Project
-
-This is a university project for Software Design and Architecture (SDA) course.
-
-**Institution**: FAST National University  
-**Semester**: 5  
-**Course**: SDA Project
 
 ---
 
-**Enjoy your flight booking experience with TicketFlow! ✈️**
+## 📦 Building for Production
+
+To create a standalone desktop application:
+
+```bash
+cd frontend
+npm run electron:build
+```
+
+This will create an executable file in `frontend/dist/` that you can distribute.
+
+---
+
+## 🐛 Troubleshooting
+
+### Backend won't start
+- Ensure JAVA_HOME is set correctly
+- Check if port 8080 is available
+- Verify Java 21 is installed: `java -version`
+
+### Frontend won't start
+- Delete `node_modules` and run `npm install` again
+- Ensure backend is running on port 8080
+- Check Node.js version: `node -v` (should be v18+)
+
+### Database errors
+- The database is created automatically on first run
+- If issues persist, delete `data.db` and restart the backend
+
+---
+
+## 👥 Default Users
+
+The system creates a default admin user on first run:
+- **Username**: admin
+- **Password**: admin123
+
+---
+
+## 📄 License
+
+This project is created for educational purposes.
+
+---
+
+## 🤝 Support
+
+For issues or questions, please contact the development team.

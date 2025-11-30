@@ -1,240 +1,169 @@
-# 🚀 TICKETFLOW - QUICK START GUIDE
+# 🚀 Quick Start Guide - TicketFlow Desktop App
 
-## ✅ **EVERYTHING IS READY!**
+## ✅ Current Status
 
-Your TicketFlow application has been **COMPLETELY REVAMPED** and is now **100% FUNCTIONAL**!
+Your backend is **already running** on `http://localhost:8080` ✓
 
 ---
 
-## 🎯 **HOW TO RUN THE APP**
+## 📱 To See Your Desktop Application:
 
-### **Option 1: Run from IntelliJ IDEA (RECOMMENDED)**
+The frontend is currently running in your browser. To see it as a **desktop application**:
 
-1. Open the project in IntelliJ IDEA
-2. Wait for Maven to download dependencies
-3. Find `MainApplication.java` in the project explorer:
+### Option 1: Restart Frontend (Recommended)
+
+1. **Stop the current frontend** (press `Ctrl+C` in the terminal running `npm run dev`)
+
+2. **Restart it** to launch Electron:
+   ```bash
+   cd frontend
+   npm run dev
    ```
-   src/main/java/com/example/demo/MainApplication.java
-   ```
-4. Right-click on `MainApplication.java`
-5. Click **"Run 'MainApplication.main()'"**
-6. The app will start! 🎉
 
-### **Option 2: Run from Eclipse**
+This will open a **desktop window** (not browser) with your application.
 
-1. Open the project in Eclipse
-2. Wait for Maven to sync
-3. Navigate to `MainApplication.java`
-4. Right-click → **Run As** → **Java Application**
+---
 
-### **Option 3: Run from Command Line**
+## 🎯 What You'll See
+
+When the Electron window opens, you'll see:
+
+1. **Login Page** - Professional blue-themed login
+2. After login → **Dashboard** with:
+   - Stats cards (Total Bookings, Upcoming Trips, Total Spent)
+   - Quick action buttons
+   - Recent bookings list
+3. **Sidebar Navigation**:
+   - Dashboard
+   - Find Tickets
+   - My Bookings
+   - Profile
+   - Admin Panel (if admin user)
+
+---
+
+## 👤 Test Users
+
+### Default Admin Account
+- **Username**: `admin`
+- **Email**: `admin@ticketflow.com`
+- **Password**: `admin123`
+
+### Create Your Own User
+Click "Create Account" on the login page
+
+---
+
+## 🧪 Testing the Application
+
+### 1. User Flow
+```
+Login → Dashboard → Find Tickets → Search Flights → 
+Book Flight → Select Seat → Enter Passenger Info → 
+Confirm Booking → View in My Bookings
+```
+
+### 2. Admin Flow
+```
+Login as admin → Admin Panel → Add New Flight → 
+View in Find Tickets → Book as regular user
+```
+
+---
+
+## 📸 Pages Overview
+
+| Page | What You Can Do |
+|------|----------------|
+| **Login** | Sign in with username/email |
+| **Signup** | Create new account |
+| **Dashboard** | View stats and recent bookings |
+| **Find Tickets** | Search flights by origin, destination, date |
+| **Booking Page** | Select seat (60 seats grid), enter passenger info |
+| **My Bookings** | View all bookings, filter by status, cancel tickets |
+| **Profile** | Update account info, change password |
+| **Admin Panel** | Add flights, manage system (admin only) |
+
+---
+
+## 🎨 UI Features
+
+- ✅ **Clean Design** - Professional blue theme (not overly colorful)
+- ✅ **Sidebar Navigation** - Consistent across all pages
+- ✅ **Responsive** - Works on different screen sizes
+- ✅ **Real-time Updates** - Seat availability, booking status
+- ✅ **Form Validation** - Error messages and loading states
+- ✅ **Professional Typography** - Inter font family
+
+---
+
+## 🔧 Troubleshooting
+
+### Frontend won't open as desktop app?
+```bash
+# Make sure you're in the frontend directory
+cd frontend
+
+# Reinstall dependencies
+npm install
+
+# Run again
+npm run dev
+```
+
+### Backend connection errors?
+- Check if backend is running: `http://localhost:8080`
+- Look for "Started MainApplication" in backend terminal
+
+### Can't login?
+- Create a new account via Signup page
+- Or use default admin credentials above
+
+---
+
+## 📦 Building Standalone App
+
+When ready to distribute:
 
 ```bash
-# Make sure you have Java 21 installed
-java -version
-
-# Navigate to project directory
-cd "C:\Users\haide\OneDrive - FAST National University\Documents\University\Semester 5\SDA\Project\ticket-system"
-
-# Run with Maven
-mvn javafx:run
+cd frontend
+npm run electron:build
 ```
 
----
-
-## 🧪 **TESTING THE APP**
-
-### **Step 1: Create an Account**
-1. App opens on **Login Page**
-2. Click **"Create account"** link at the bottom
-3. Fill in:
-   - Full Name: `John Doe`
-   - Email: `john@example.com`
-   - Password: `password123`
-   - Confirm Password: `password123`
-4. Click **"Create Account"**
-5. You'll be redirected to login
-
-### **Step 2: Login**
-1. Enter your credentials:
-   - Email/Username: `john@example.com`
-   - Password: `password123`
-2. Click **"Sign In"**
-3. You're now on the **Dashboard**!
-
-### **Step 3: Search for Flights**
-1. On the dashboard, fill in the search form:
-   - **From**: `New York`
-   - **To**: `London`
-   - **Date**: Select any future date
-   - **Class**: `Economy`
-2. Click **"Search Flights"**
-3. You'll see available flights!
-
-### **Step 4: Book a Flight**
-1. Click **"Book Now"** on any flight
-2. Fill in passenger details:
-   - Name: `John Doe`
-   - Email: `john@example.com`
-   - Phone: `+1234567890`
-3. **Select a seat** from the grid (click any green seat)
-4. Click **"Confirm Booking"**
-5. You'll see the **Confirmation Page**!
-
-### **Step 5: View Your Bookings**
-1. Click **"View My Bookings"** or use sidebar → **"My Bookings"**
-2. See all your bookings
-3. Try **cancelling** a booking
-
-### **Step 6: Explore**
-- Use the **sidebar** to navigate
-- Try different menu items
-- **Logout** and login again
+This creates a `.exe` file in `frontend/dist/` that runs **without needing a browser**.
 
 ---
 
-## 🎨 **WHAT YOU'LL SEE**
+## 🎯 Key Differences from JavaFX Version
 
-### **Login Page**
-- Beautiful split-screen design
-- Dark blue gradient on the left
-- Clean login form on the right
-- Professional and modern
-
-### **Dashboard**
-- Sidebar with all navigation
-- Hero search card (dark blue gradient)
-- Quick stats (Active Bookings, Total Trips, Rewards)
-- Recent searches and bookings
-
-### **Flight Search Results**
-- Beautiful flight cards
-- Flight details (route, times, price)
-- "Book Now" buttons
-- Clean and organized
-
-### **Booking Page**
-- Flight information at top
-- Passenger details form
-- **INTERACTIVE SEAT GRID** (30 rows × 6 columns)
-  - Green = Available
-  - Blue = Selected
-  - Red = Occupied
-- Total price display
-- Confirm booking button
-
-### **Confirmation Page**
-- Success checkmark
-- Confirmation number
-- All booking details
-- Action buttons
-
-### **My Bookings**
-- All your bookings in cards
-- Status badges (Confirmed/Cancelled)
-- Cancel booking option
-- Clean layout
+| Aspect | Before (JavaFX) | Now (Electron) |
+|--------|----------------|----------------|
+| **UI Technology** | FXML + CSS | React + Tailwind |
+| **Architecture** | Monolithic | Client-Server |
+| **Backend** | Embedded in app | Separate REST API |
+| **Distribution** | JAR file | EXE file |
+| **Development** | JavaFX Scene Builder | React Components |
+| **Styling** | JavaFX CSS | Tailwind CSS |
 
 ---
 
-## 🎯 **FEATURES THAT WORK**
+## ✨ Next Steps
 
-✅ **User Authentication**
-- Signup with validation
-- Login with credentials
-- Logout
-
-✅ **Flight Search**
-- Search by origin, destination, date
-- Display results
-- Filter by class
-
-✅ **Booking System**
-- Select flight
-- Choose seat (interactive grid)
-- Enter passenger details
-- Create booking
-- Generate confirmation
-
-✅ **Booking Management**
-- View all bookings
-- See status
-- Cancel bookings
-- Confirmation dialogs
-
-✅ **Navigation**
-- Sidebar menu
-- Back buttons
-- Page transitions
-- Logout
+1. **Test all features** - Login, search, book, cancel
+2. **Try admin panel** - Add a flight and book it
+3. **Customize** - Change colors, add features
+4. **Build** - Create standalone .exe for distribution
 
 ---
 
-## 🔧 **IF YOU ENCOUNTER ISSUES**
+## 📞 Need Help?
 
-### **Issue: "Module not found"**
-**Solution**: Run `mvn clean install` in your IDE's terminal
-
-### **Issue: "JAVA_HOME not found"**
-**Solution**: Just run from your IDE (IntelliJ/Eclipse) instead of command line
-
-### **Issue: "CSS not loading"**
-**Solution**: All CSS is now in `theme.css` - it should load automatically
-
-### **Issue: "Database error"**
-**Solution**: The database will be created automatically on first run
+Check these files:
+- `README.md` - Full documentation
+- `TRANSFORMATION_COMPLETE.md` - What was changed
+- Backend logs - Check terminal running Java
+- Frontend logs - Check Electron DevTools (F12)
 
 ---
 
-## 📂 **PROJECT STRUCTURE**
-
-```
-ticket-system/
-├── src/main/java/com/example/demo/
-│   ├── controller/          # All controllers (UPDATED)
-│   │   ├── LoginController.java
-│   │   ├── SignUpController.java
-│   │   ├── DashboardController.java
-│   │   ├── FlightSearchController.java
-│   │   ├── BookingController.java
-│   │   ├── BookingConfirmationController.java
-│   │   └── MyBookingsController.java
-│   ├── model/              # Data models
-│   ├── service/            # Business logic
-│   └── MainApplication.java
-├── src/main/resources/com/example/demo/
-│   ├── theme.css           # SINGLE CSS FILE (NEW)
-│   ├── login-view.fxml     # UPDATED
-│   ├── signup-view.fxml    # UPDATED
-│   ├── dashboard-view.fxml # UPDATED
-│   ├── flight-search-view.fxml # UPDATED
-│   ├── booking-view.fxml   # UPDATED
-│   ├── booking-confirmation-view.fxml # UPDATED
-│   └── my-bookings-view.fxml # UPDATED
-└── pom.xml
-```
-
----
-
-## 🎉 **YOU'RE ALL SET!**
-
-Your TicketFlow application is:
-- ✅ **Fully Functional** - All features work
-- ✅ **Professionally Designed** - Consistent, modern UI
-- ✅ **Production-Ready** - Can be demoed or deployed
-- ✅ **Well-Organized** - Clean code structure
-- ✅ **Database-Integrated** - Persistent data storage
-
-**Just run it from your IDE and enjoy!** 🚀
-
----
-
-## 📞 **SUPPORT**
-
-If you need help:
-1. Check `REVAMP_SUMMARY.md` for detailed changes
-2. Review the code comments in controllers
-3. Make sure Java 21 is installed
-4. Run from IntelliJ IDEA for best results
-
-**Happy Coding! ✈️**
+**Enjoy your new desktop application! 🎉**
