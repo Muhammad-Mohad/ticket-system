@@ -37,8 +37,6 @@ public class BookingController {
     private Label totalPriceLabel;
     @FXML
     private Button confirmBookingButton;
-    @FXML
-    private Button backButton;
 
     private User currentUser;
     private Stage primaryStage;
@@ -82,20 +80,35 @@ public class BookingController {
         flightInfoLabel.setText(flightInfo);
 
         // Pre-fill passenger info
-        if (currentUser != null) {
+        if (currentUser != null && passengerEmailField != null) {
             passengerEmailField.setText(currentUser.getEmail());
         }
 
         // Get occupied seats
         occupiedSeats = flightService.getOccupiedSeats(currentFlight.getId());
 
-        // Create seat grid (30 rows x 6 seats = A-F)
+        // Create seat grid
+        createSeatGrid();
+
+        if (totalPriceLabel != null) {
+            totalPriceLabel.setText("Total: $" + String.format("%.2f", currentFlight.getPrice()));
+        }
+
+        if (confirmBookingButton != null) {
+            confirmBookingButton.setDisable(true);
+        }
+    }
+
+    private void createSeatGrid() {
+        if (seatGrid == null)
+            return;
+
         seatGrid.getChildren().clear();
         seatGrid.setHgap(5);
         seatGrid.setVgap(5);
         seatGrid.setPadding(new Insets(10));
 
-        // Add seat labels
+        // Add column labels (A-F)
         for (int col = 0; col < 6; col++) {
             Label label = new Label(String.valueOf((char) ('A' + col)));
             label.getStyleClass().add("text-caption");
@@ -112,11 +125,11 @@ public class BookingController {
             for (int col = 0; col < 6; col++) {
                 String seatNumber = row + String.valueOf((char) ('A' + col));
                 Button seatButton = new Button(seatNumber);
-                seatButton.getStyleClass().addAll("button", "small", "outlined");
-                seatButton.setPrefSize(40, 40);
+                seatButton.getStyleClass().add("seat-button");
+                seatButton.setPrefSize(42, 42);
 
                 if (occupiedSeats.contains(seatNumber)) {
-                    seatButton.getStyleClass().add("danger");
+                    seatButton.getStyleClass().add("occupied");
                     seatButton.setDisable(true);
                 } else {
                     seatButton.setOnAction(e -> handleSeatSelection(seatButton, seatNumber));
@@ -125,35 +138,39 @@ public class BookingController {
                 seatGrid.add(seatButton, col + 1, row);
             }
         }
-
-        totalPriceLabel.setText("Total Price: $" + String.format("%.2f", currentFlight.getPrice()));
-        confirmBookingButton.setDisable(true);
     }
 
     private void handleSeatSelection(Button seatButton, String seatNumber) {
-        // Check if this seat is already selected
-        boolean isCurrentlySelected = seatButton.getStyleClass().contains("success");
+        boolean isCurrentlySelected = seatButton.getStyleClass().contains("selected");
 
-        // Clear all previous selections first
+        // Clear all previous selections
         seatGrid.getChildren().forEach(node -> {
             if (node instanceof Button) {
                 Button btn = (Button) node;
-                if (!btn.getStyleClass().contains("danger")) { // Not occupied
-                    btn.getStyleClass().removeAll("success");
+                if (!btn.getStyleClass().contains("occupied")) {
+                    btn.getStyleClass().remove("selected");
                 }
             }
         });
 
         // Toggle selection
         if (!isCurrentlySelected) {
-            seatButton.getStyleClass().add("success");
+            seatButton.getStyleClass().add("selected");
             selectedSeat = seatNumber;
-            selectedSeatLabel.setText("Selected Seat: " + selectedSeat);
-            confirmBookingButton.setDisable(false);
+            if (selectedSeatLabel != null) {
+                selectedSeatLabel.setText("Selected Seat: " + selectedSeat);
+            }
+            if (confirmBookingButton != null) {
+                confirmBookingButton.setDisable(false);
+            }
         } else {
             selectedSeat = null;
-            selectedSeatLabel.setText("No seat selected");
-            confirmBookingButton.setDisable(true);
+            if (selectedSeatLabel != null) {
+                selectedSeatLabel.setText("No seat selected");
+            }
+            if (confirmBookingButton != null) {
+                confirmBookingButton.setDisable(true);
+            }
         }
     }
 
@@ -187,7 +204,6 @@ public class BookingController {
 
         int bookingId = bookingService.createBooking(booking);
         if (bookingId > 0) {
-            // Show confirmation with the created booking
             Booking createdBooking = bookingService.getBookingById(bookingId);
             if (createdBooking != null) {
                 showConfirmation(createdBooking);
@@ -210,14 +226,7 @@ public class BookingController {
             controller.setPrimaryStage(primaryStage);
             controller.setBooking(booking);
 
-            Scene scene = new Scene(root, 1200, 800);
-            // Add booking confirmation CSS - clear first to avoid conflicts
-            scene.getStylesheets().clear();
-            String css = getClass().getResource("/com/example/demo/booking-confirmation-styles.css").toExternalForm();
-            if (css != null && !css.isEmpty()) {
-                scene.getStylesheets().add(css);
-                root.getStylesheets().add(css);
-            }
+            Scene scene = new Scene(root, 1400, 900);
             primaryStage.setScene(scene);
             primaryStage.setTitle("TicketFlow - Booking Confirmation");
         } catch (IOException e) {
@@ -228,6 +237,10 @@ public class BookingController {
 
     @FXML
     private void handleBack() {
+        navigateToDashboard();
+    }
+
+    private void navigateToDashboard() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/dashboard-view.fxml"));
             Parent root = loader.load();
@@ -237,14 +250,7 @@ public class BookingController {
             controller.setPrimaryStage(primaryStage);
             controller.updateWelcomeMessage();
 
-            Scene scene = new Scene(root, 1200, 800);
-            // Add dashboard CSS - clear first to avoid conflicts
-            scene.getStylesheets().clear();
-            String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
-            if (css != null && !css.isEmpty()) {
-                scene.getStylesheets().add(css);
-                root.getStylesheets().add(css);
-            }
+            Scene scene = new Scene(root, 1400, 900);
             primaryStage.setScene(scene);
             primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {

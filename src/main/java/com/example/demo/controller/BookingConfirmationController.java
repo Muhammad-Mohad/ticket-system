@@ -14,12 +14,18 @@ import java.time.format.DateTimeFormatter;
 
 public class BookingConfirmationController {
 
-    @FXML private Label confirmationNumberLabel;
-    @FXML private Label flightInfoLabel;
-    @FXML private Label passengerInfoLabel;
-    @FXML private Label seatInfoLabel;
-    @FXML private Label priceLabel;
-    @FXML private Label bookingDateLabel;
+    @FXML
+    private Label confirmationNumberLabel;
+    @FXML
+    private Label flightInfoLabel;
+    @FXML
+    private Label passengerInfoLabel;
+    @FXML
+    private Label seatInfoLabel;
+    @FXML
+    private Label priceLabel;
+    @FXML
+    private Label bookingDateLabel;
 
     private User currentUser;
     private Stage primaryStage;
@@ -32,11 +38,6 @@ public class BookingConfirmationController {
     public void setPrimaryStage(Stage primaryStage) {
         this.primaryStage = primaryStage;
     }
-    
-    @FXML
-    public void initialize() {
-        // Initialization code if needed
-    }
 
     public void setBooking(Booking booking) {
         this.booking = booking;
@@ -44,14 +45,17 @@ public class BookingConfirmationController {
     }
 
     private void displayBookingDetails() {
-        if (booking == null) return;
+        if (booking == null)
+            return;
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMM dd, yyyy");
 
-        confirmationNumberLabel.setText("Confirmation #: " + String.format("%06d", booking.getId()));
+        if (confirmationNumberLabel != null) {
+            confirmationNumberLabel.setText("Confirmation #" + String.format("%06d", booking.getId()));
+        }
 
-        if (booking.getFlight() != null) {
+        if (booking.getFlight() != null && flightInfoLabel != null) {
             String flightInfo = String.format("%s → %s\nFlight: %s\nDeparture: %s | Arrival: %s",
                     booking.getFlight().getOrigin(),
                     booking.getFlight().getDestination(),
@@ -61,15 +65,25 @@ public class BookingConfirmationController {
             flightInfoLabel.setText(flightInfo);
         }
 
-        String passengerInfo = String.format("%s\n%s\n%s",
-                booking.getPassengerName(),
-                booking.getPassengerEmail(),
-                booking.getPassengerPhone());
-        passengerInfoLabel.setText(passengerInfo);
+        if (passengerInfoLabel != null) {
+            String passengerInfo = String.format("%s\n%s\n%s",
+                    booking.getPassengerName(),
+                    booking.getPassengerEmail(),
+                    booking.getPassengerPhone());
+            passengerInfoLabel.setText(passengerInfo);
+        }
 
-        seatInfoLabel.setText("Seat: " + booking.getSeatNumber());
-        priceLabel.setText("$" + String.format("%.2f", booking.getTotalPrice()));
-        bookingDateLabel.setText("Booking Date: " + booking.getBookingDate().format(dateFormatter));
+        if (seatInfoLabel != null) {
+            seatInfoLabel.setText("Seat " + booking.getSeatNumber());
+        }
+
+        if (priceLabel != null) {
+            priceLabel.setText("$" + String.format("%.2f", booking.getTotalPrice()));
+        }
+
+        if (bookingDateLabel != null) {
+            bookingDateLabel.setText(booking.getBookingDate().format(dateFormatter));
+        }
     }
 
     @FXML
@@ -83,16 +97,9 @@ public class BookingConfirmationController {
             controller.setPrimaryStage(primaryStage);
             controller.loadBookings();
 
-            Scene scene = new Scene(root, 1200, 800);
-            // Add my bookings CSS - clear first to avoid conflicts
-            scene.getStylesheets().clear();
-            String css = getClass().getResource("/com/example/demo/my-bookings-styles.css").toExternalForm();
-            if (css != null && !css.isEmpty()) {
-                scene.getStylesheets().add(css);
-                root.getStylesheets().add(css);
-            }
+            Scene scene = new Scene(root, 1400, 900);
             primaryStage.setScene(scene);
-            primaryStage.setTitle("AeroVoyage - My Bookings");
+            primaryStage.setTitle("TicketFlow - My Bookings");
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -109,14 +116,7 @@ public class BookingConfirmationController {
             controller.setPrimaryStage(primaryStage);
             controller.updateWelcomeMessage();
 
-            Scene scene = new Scene(root, 1200, 800);
-            // Add dashboard CSS - clear first to avoid conflicts
-            scene.getStylesheets().clear();
-            String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
-            if (css != null && !css.isEmpty()) {
-                scene.getStylesheets().add(css);
-                root.getStylesheets().add(css);
-            }
+            Scene scene = new Scene(root, 1400, 900);
             primaryStage.setScene(scene);
             primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {
@@ -124,4 +124,3 @@ public class BookingConfirmationController {
         }
     }
 }
-

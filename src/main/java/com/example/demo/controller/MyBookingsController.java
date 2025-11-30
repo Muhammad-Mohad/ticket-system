@@ -5,6 +5,7 @@ import com.example.demo.model.User;
 import com.example.demo.service.BookingService;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -19,11 +20,7 @@ import java.util.List;
 public class MyBookingsController {
 
     @FXML
-    private Label welcomeLabel;
-    @FXML
     private VBox bookingsContainer;
-    @FXML
-    private Button backButton;
     @FXML
     private Label noBookingsLabel;
 
@@ -42,25 +39,33 @@ public class MyBookingsController {
     @FXML
     public void initialize() {
         bookingService = new BookingService();
-        if (currentUser != null) {
-            welcomeLabel.setText("My Bookings - " + currentUser.getUsername());
-        }
     }
 
     public void loadBookings() {
         if (currentUser == null)
             return;
 
-        bookingsContainer.getChildren().clear();
         List<Booking> bookings = bookingService.getUserBookings(currentUser.getId());
+        displayBookings(bookings);
+    }
+
+    private void displayBookings(List<Booking> bookings) {
+        if (bookingsContainer == null)
+            return;
+
+        bookingsContainer.getChildren().clear();
 
         if (bookings.isEmpty()) {
-            noBookingsLabel.setVisible(true);
-            noBookingsLabel.setText("You don't have any bookings yet. Start searching for flights!");
+            if (noBookingsLabel != null) {
+                noBookingsLabel.setText("No bookings found. Start by searching for flights!");
+                noBookingsLabel.setVisible(true);
+            }
             return;
         }
 
-        noBookingsLabel.setVisible(false);
+        if (noBookingsLabel != null) {
+            noBookingsLabel.setVisible(false);
+        }
 
         for (Booking booking : bookings) {
             bookingsContainer.getChildren().add(createBookingCard(booking));
@@ -73,11 +78,11 @@ public class MyBookingsController {
 
         // Top row with status and actions
         HBox topRow = new HBox(20);
-        topRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        topRow.setAlignment(Pos.CENTER_LEFT);
 
         if (booking.getFlight() != null) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
-            Label flightInfo = new Label(String.format("%s ⟶ %s | Flight: %s | %s",
+            Label flightInfo = new Label(String.format("%s → %s | Flight: %s | %s",
                     booking.getFlight().getOrigin(),
                     booking.getFlight().getDestination(),
                     booking.getFlight().getFlightNumber(),
@@ -89,13 +94,13 @@ public class MyBookingsController {
         HBox.setHgrow(topRow, javafx.scene.layout.Priority.ALWAYS);
 
         Label statusBadge = new Label(booking.getStatus().toUpperCase());
-        statusBadge.getStyleClass().addAll("button", "small", "outlined"); // Use button style for badge look
+        statusBadge.getStyleClass().add("badge");
         if ("confirmed".equals(booking.getStatus())) {
-            statusBadge.getStyleClass().add("success");
+            statusBadge.getStyleClass().add("badge-success");
         } else if ("cancelled".equals(booking.getStatus())) {
-            statusBadge.getStyleClass().add("danger");
+            statusBadge.getStyleClass().add("badge-danger");
         } else {
-            statusBadge.getStyleClass().add("warning");
+            statusBadge.getStyleClass().add("badge-warning");
         }
 
         topRow.getChildren().add(statusBadge);
@@ -142,9 +147,9 @@ public class MyBookingsController {
         // Action buttons
         if ("confirmed".equals(booking.getStatus())) {
             HBox actionsRow = new HBox(10);
-            actionsRow.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
+            actionsRow.setAlignment(Pos.CENTER_RIGHT);
             Button cancelButton = new Button("Cancel Booking");
-            cancelButton.getStyleClass().add("danger");
+            cancelButton.getStyleClass().add("btn-danger");
             cancelButton.setOnAction(e -> handleCancelBooking(booking));
             actionsRow.getChildren().add(cancelButton);
             card.getChildren().add(new Separator());
@@ -155,31 +160,31 @@ public class MyBookingsController {
     }
 
     private void handleCancelBooking(Booking booking) {
-        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmAlert.setTitle("Cancel Booking");
-        confirmAlert.setHeaderText("Confirm Cancellation");
-        confirmAlert.setContentText("Are you sure you want to cancel this booking?");
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Cancel Booking");
+        alert.setHeaderText("Are you sure you want to cancel this booking?");
+        alert.setContentText("Booking ID: " + booking.getId() + "\nFlight: " +
+                booking.getFlight().getFlightNumber());
 
-        if (confirmAlert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
-            if (bookingService.cancelBooking(booking.getId())) {
-                Alert successAlert = new Alert(Alert.AlertType.INFORMATION);
-                successAlert.setTitle("Booking Cancelled");
-                successAlert.setHeaderText(null);
-                successAlert.setContentText("Your booking has been successfully cancelled.");
-                successAlert.showAndWait();
-                loadBookings(); // Refresh the list
-            } else {
-                Alert errorAlert = new Alert(Alert.AlertType.ERROR);
-                errorAlert.setTitle("Error");
-                errorAlert.setHeaderText(null);
-                errorAlert.setContentText("Failed to cancel booking. Please try again.");
-                errorAlert.showAndWait();
+        alert.showAndWait().ifPresent(response -> {
+            if (response == ButtonType.OK) {
+                boolean success = bookingService.cancelBooking(booking.getId());
+                if (success) {
+                    loadBookings(); // Refresh the list
+                    showAlert("Success", "Booking cancelled successfully!");
+                } else {
+                    showAlert("Error", "Failed to cancel booking. Please try again.");
+                }
             }
-        }
+        });
     }
 
     @FXML
     private void handleBack() {
+        navigateToDashboard();
+    }
+
+    private void navigateToDashboard() {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/dashboard-view.fxml"));
             Parent root = loader.load();
@@ -189,18 +194,19 @@ public class MyBookingsController {
             controller.setPrimaryStage(primaryStage);
             controller.updateWelcomeMessage();
 
-            Scene scene = new Scene(root, 1200, 800);
-            // Add dashboard CSS - clear first to avoid conflicts
-            scene.getStylesheets().clear();
-            String css = getClass().getResource("/com/example/demo/dashboard-styles.css").toExternalForm();
-            if (css != null && !css.isEmpty()) {
-                scene.getStylesheets().add(css);
-                root.getStylesheets().add(css);
-            }
+            Scene scene = new Scene(root, 1400, 900);
             primaryStage.setScene(scene);
             primaryStage.setTitle("TicketFlow - Dashboard");
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }
+
+    private void showAlert(String title, String message) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+        alert.showAndWait();
     }
 }
