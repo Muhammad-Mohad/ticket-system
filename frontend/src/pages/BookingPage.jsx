@@ -95,8 +95,8 @@ const BookingPage = () => {
                          String(now.getSeconds()).padStart(2, '0');
 
       const bookingData = {
-        userId: parseInt(user.id) || 1,
-        flightId: parseInt(flightId),
+        userId: user.id,  // UUID string
+        flightId: flightId,  // UUID string
         passengerName: passengerInfo.name,
         passengerEmail: passengerInfo.email,
         passengerPhone: passengerInfo.phone,
