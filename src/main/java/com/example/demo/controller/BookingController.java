@@ -21,15 +21,24 @@ import java.util.List;
 
 public class BookingController {
 
-    @FXML private Label flightInfoLabel;
-    @FXML private TextField passengerNameField;
-    @FXML private TextField passengerEmailField;
-    @FXML private TextField passengerPhoneField;
-    @FXML private GridPane seatGrid;
-    @FXML private Label selectedSeatLabel;
-    @FXML private Label totalPriceLabel;
-    @FXML private Button confirmBookingButton;
-    @FXML private Button backButton;
+    @FXML
+    private Label flightInfoLabel;
+    @FXML
+    private TextField passengerNameField;
+    @FXML
+    private TextField passengerEmailField;
+    @FXML
+    private TextField passengerPhoneField;
+    @FXML
+    private GridPane seatGrid;
+    @FXML
+    private Label selectedSeatLabel;
+    @FXML
+    private Label totalPriceLabel;
+    @FXML
+    private Button confirmBookingButton;
+    @FXML
+    private Button backButton;
 
     private User currentUser;
     private Stage primaryStage;
@@ -59,7 +68,8 @@ public class BookingController {
     }
 
     private void initializeBooking() {
-        if (currentFlight == null) return;
+        if (currentFlight == null)
+            return;
 
         // Set flight info
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
@@ -87,26 +97,26 @@ public class BookingController {
 
         // Add seat labels
         for (int col = 0; col < 6; col++) {
-            Label label = new Label(String.valueOf((char)('A' + col)));
-            label.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+            Label label = new Label(String.valueOf((char) ('A' + col)));
+            label.getStyleClass().add("text-caption");
             seatGrid.add(label, col + 1, 0);
         }
 
         // Add seat buttons (30 rows)
         for (int row = 1; row <= 30; row++) {
             Label rowLabel = new Label(String.valueOf(row));
-            rowLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+            rowLabel.getStyleClass().add("text-caption");
             rowLabel.setPrefWidth(30);
             seatGrid.add(rowLabel, 0, row);
 
             for (int col = 0; col < 6; col++) {
-                String seatNumber = row + String.valueOf((char)('A' + col));
+                String seatNumber = row + String.valueOf((char) ('A' + col));
                 Button seatButton = new Button(seatNumber);
-                seatButton.getStyleClass().add("seat-button");
+                seatButton.getStyleClass().addAll("button", "small", "outlined");
                 seatButton.setPrefSize(40, 40);
 
                 if (occupiedSeats.contains(seatNumber)) {
-                    seatButton.getStyleClass().add("occupied");
+                    seatButton.getStyleClass().add("danger");
                     seatButton.setDisable(true);
                 } else {
                     seatButton.setOnAction(e -> handleSeatSelection(seatButton, seatNumber));
@@ -122,21 +132,21 @@ public class BookingController {
 
     private void handleSeatSelection(Button seatButton, String seatNumber) {
         // Check if this seat is already selected
-        boolean isCurrentlySelected = seatButton.getStyleClass().contains("selected");
-        
+        boolean isCurrentlySelected = seatButton.getStyleClass().contains("success");
+
         // Clear all previous selections first
         seatGrid.getChildren().forEach(node -> {
             if (node instanceof Button) {
                 Button btn = (Button) node;
-                if (!btn.getStyleClass().contains("occupied")) {
-                    btn.getStyleClass().removeAll("selected");
+                if (!btn.getStyleClass().contains("danger")) { // Not occupied
+                    btn.getStyleClass().removeAll("success");
                 }
             }
         });
 
-        // Toggle selection - if it was already selected, deselect it; otherwise select it
+        // Toggle selection
         if (!isCurrentlySelected) {
-            seatButton.getStyleClass().add("selected");
+            seatButton.getStyleClass().add("success");
             selectedSeat = seatNumber;
             selectedSeatLabel.setText("Selected Seat: " + selectedSeat);
             confirmBookingButton.setDisable(false);
@@ -191,7 +201,8 @@ public class BookingController {
 
     private void showConfirmation(Booking booking) {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/booking-confirmation-view.fxml"));
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/example/demo/booking-confirmation-view.fxml"));
             Parent root = loader.load();
 
             BookingConfirmationController controller = loader.getController();
@@ -249,4 +260,3 @@ public class BookingController {
         alert.showAndWait();
     }
 }
-

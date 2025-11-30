@@ -6,98 +6,115 @@
 <?import javafx.geometry.*?>
 <?import java.net.URL?>
 
-<HBox xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" 
-      fx:controller="com.example.demo.controller.BookingController" 
-      styleClass="dashboard-root">
+<BorderPane xmlns="http://javafx.com/javafx/17.0.2"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.demo.controller.BookingController"
+            styleClass="app-root"
+            prefWidth="1400" prefHeight="900">
+
     <stylesheets>
-        <URL value="@booking-styles.css" />
+        <URL value="@theme.css"/>
     </stylesheets>
 
-    <!-- SIDEBAR -->
-    <VBox styleClass="sidebar" prefWidth="350" minWidth="350" maxWidth="350">
-        <VBox styleClass="sidebar-header" spacing="15" style="-fx-padding: 35 25;">
-            <HBox spacing="12" alignment="CENTER_LEFT">
-                <Label text="✈️" styleClass="logo-icon" />
-                <VBox spacing="3">
-                    <Label text="TicketFlow" styleClass="sidebar-logo" />
-                    <Label text="Premium Air Travel" styleClass="sidebar-tagline" />
-                </VBox>
-            </HBox>
-        </VBox>
-        
-        <VBox styleClass="sidebar-menu-section" spacing="10" style="-fx-padding: 25 20;">
-            <Label text="NAVIGATION" styleClass="sidebar-section-title" />
-            <Button text="Dashboard" styleClass="sidebar-menu-item" />
-            <Button text="Search Tickets" styleClass="sidebar-menu-item" />
-            <Button text="My Bookings" styleClass="sidebar-menu-item active" />
-        </VBox>
-        
-        <Region VBox.vgrow="ALWAYS" />
-        
-        <VBox styleClass="sidebar-footer" spacing="15" style="-fx-padding: 25 20;">
-            <Separator styleClass="sidebar-separator" />
-            <Button fx:id="backButton" text="← Back" styleClass="sidebar-logout-btn" onAction="#handleBack" />
-        </VBox>
-    </VBox>
-
-    <!-- MAIN CONTENT -->
-    <VBox HBox.hgrow="ALWAYS" styleClass="main-content">
-        <!-- Top Navigation Bar -->
-        <HBox styleClass="top-nav-bar" spacing="20" style="-fx-padding: 18 35;">
-            <Label text="Complete Your Booking" styleClass="nav-title" HBox.hgrow="ALWAYS" />
-        </HBox>
-
-        <ScrollPane fitToWidth="true" vbarPolicy="AS_NEEDED" hbarPolicy="NEVER" style="-fx-background: transparent;">
-            <VBox spacing="25" style="-fx-padding: 30;">
-                <!-- Flight Info Card -->
-                <VBox styleClass="flight-info-card" spacing="15" style="-fx-padding: 28;">
-                    <Label text="Flight Details" styleClass="flight-info-title" />
-                    <Label fx:id="flightInfoLabel" styleClass="flight-info-text" />
-                </VBox>
-
-                <!-- Passenger Information -->
-                <VBox styleClass="card" spacing="20" style="-fx-padding: 28;">
-                    <Label text="Passenger Information" styleClass="section-title" />
-                    
-                    <GridPane hgap="20" vgap="20">
-                        <columnConstraints>
-                            <ColumnConstraints hgrow="ALWAYS" prefWidth="300" />
-                            <ColumnConstraints hgrow="ALWAYS" prefWidth="300" />
-                        </columnConstraints>
-                        
-                        <Label text="Full Name *" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="0" />
-                        <TextField fx:id="passengerNameField" styleClass="form-input" promptText="Enter full name" GridPane.columnIndex="0" GridPane.rowIndex="1" />
-                        
-                        <Label text="Email *" styleClass="form-label" GridPane.columnIndex="1" GridPane.rowIndex="0" />
-                        <TextField fx:id="passengerEmailField" styleClass="form-input" promptText="Enter email address" GridPane.columnIndex="1" GridPane.rowIndex="1" />
-                        
-                        <Label text="Phone Number *" styleClass="form-label" GridPane.columnIndex="0" GridPane.rowIndex="2" />
-                        <TextField fx:id="passengerPhoneField" styleClass="form-input" promptText="Enter phone number" GridPane.columnIndex="0" GridPane.rowIndex="3" />
-                    </GridPane>
-                </VBox>
-
-                <!-- Seat Selection -->
-                <VBox styleClass="card" spacing="20" style="-fx-padding: 28;">
-                    <Label text="Select Your Seat" styleClass="section-title" />
-                    <Label text="Click on an available seat to select it" styleClass="section-subtitle" />
-                    
-                    <ScrollPane fitToWidth="true" maxHeight="400" style="-fx-background: transparent;">
-                        <GridPane fx:id="seatGrid" styleClass="seat-grid-container" />
-                    </ScrollPane>
-                    
-                    <HBox spacing="20" alignment="CENTER_LEFT">
-                        <Label fx:id="selectedSeatLabel" text="No seat selected" styleClass="selected-seat-label" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label fx:id="totalPriceLabel" styleClass="price-display" />
-                    </HBox>
-                </VBox>
-
-                <!-- Action Buttons -->
-                <HBox spacing="15" alignment="CENTER_RIGHT">
-                    <Button fx:id="backButton2" text="Cancel" styleClass="btn-secondary" onAction="#handleBack" />
-                    <Button fx:id="confirmBookingButton" text="Confirm Booking" styleClass="btn-primary btn-large" onAction="#handleConfirmBooking" />
+    <!-- LEFT SIDEBAR -->
+    <left>
+        <VBox styleClass="sidebar" prefWidth="280">
+            <VBox styleClass="sidebar-header">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="✈" style="-fx-font-size: 32px; -fx-text-fill: white;"/>
+                    <VBox spacing="2">
+                        <Label text="TicketFlow" styleClass="sidebar-logo"/>
+                        <Label text="Premium Air Travel" styleClass="sidebar-tagline"/>
+                    </VBox>
                 </HBox>
             </VBox>
-        </ScrollPane>
-    </VBox>
-</HBox>
+
+            <VBox styleClass="sidebar-menu-section" spacing="8">
+                <Label text="MAIN MENU" styleClass="sidebar-section-title"/>
+                <Button text="Dashboard" styleClass="sidebar-menu-item" 
+                        maxWidth="Infinity" onAction="#handleBack"/>
+                <Button text="Search Flights" styleClass="sidebar-menu-item" 
+                        maxWidth="Infinity" onAction="#handleBack"/>
+                <Button text="My Bookings" styleClass="sidebar-menu-item" 
+                        maxWidth="Infinity" onAction="#handleBack"/>
+            </VBox>
+
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <VBox styleClass="sidebar-footer" spacing="15">
+                <Separator/>
+                <Button text="Back" styleClass="flat" maxWidth="Infinity" onAction="#handleBack"/>
+            </VBox>
+        </VBox>
+    </left>
+
+    <!-- MAIN CONTENT -->
+    <center>
+        <VBox style="-fx-background-color: #f1f5f9;">
+            <HBox styleClass="top-nav-bar" alignment="CENTER_LEFT" spacing="20">
+                <Label text="Complete Your Booking" styleClass="title-2"/>
+            </HBox>
+
+            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;" VBox.vgrow="ALWAYS">
+                <VBox styleClass="main-content" spacing="25">
+                    
+                    <!-- Flight Info Card -->
+                    <VBox styleClass="card" spacing="15">
+                        <Label text="Flight Details" styleClass="title-4"/>
+                        <Label fx:id="flightInfoLabel" styleClass="text-bold"/>
+                    </VBox>
+
+                    <!-- Passenger Information -->
+                    <VBox styleClass="card" spacing="20">
+                        <Label text="Passenger Information" styleClass="title-4"/>
+                        
+                        <GridPane hgap="20" vgap="20">
+                            <columnConstraints>
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="300" />
+                                <ColumnConstraints hgrow="ALWAYS" prefWidth="300" />
+                            </columnConstraints>
+                            
+                            <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Full Name" styleClass="text-caption"/>
+                                <TextField fx:id="passengerNameField" promptText="Enter full name"/>
+                            </VBox>
+                            
+                            <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Email" styleClass="text-caption"/>
+                                <TextField fx:id="passengerEmailField" promptText="Enter email address"/>
+                            </VBox>
+                            
+                            <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Phone Number" styleClass="text-caption"/>
+                                <TextField fx:id="passengerPhoneField" promptText="Enter phone number"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+
+                    <!-- Seat Selection -->
+                    <VBox styleClass="card" spacing="20">
+                        <Label text="Select Your Seat" styleClass="title-4"/>
+                        <Label text="Click on an available seat to select it" styleClass="text-muted"/>
+                        
+                        <ScrollPane fitToWidth="true" maxHeight="400" style="-fx-background: transparent; -fx-border-color: #e2e8f0; -fx-border-width: 1;">
+                            <GridPane fx:id="seatGrid" alignment="CENTER" hgap="5" vgap="5" style="-fx-padding: 20;"/>
+                        </ScrollPane>
+                        
+                        <HBox spacing="20" alignment="CENTER_LEFT">
+                            <Label fx:id="selectedSeatLabel" text="No seat selected" styleClass="text-bold"/>
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="totalPriceLabel" styleClass="title-3, accent"/>
+                        </HBox>
+                    </VBox>
+
+                    <!-- Action Buttons -->
+                    <HBox spacing="15" alignment="CENTER_RIGHT">
+                        <Button text="Cancel" styleClass="btn-secondary" onAction="#handleBack"/>
+                        <Button fx:id="confirmBookingButton" text="Confirm Booking" styleClass="btn-primary" onAction="#handleConfirmBooking"/>
+                    </HBox>
+                </VBox>
+            </ScrollPane>
+        </VBox>
+    </center>
+
+</BorderPane>

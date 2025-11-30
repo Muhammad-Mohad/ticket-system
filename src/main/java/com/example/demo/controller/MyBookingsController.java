@@ -18,10 +18,14 @@ import java.util.List;
 
 public class MyBookingsController {
 
-    @FXML private Label welcomeLabel;
-    @FXML private VBox bookingsContainer;
-    @FXML private Button backButton;
-    @FXML private Label noBookingsLabel;
+    @FXML
+    private Label welcomeLabel;
+    @FXML
+    private VBox bookingsContainer;
+    @FXML
+    private Button backButton;
+    @FXML
+    private Label noBookingsLabel;
 
     private User currentUser;
     private Stage primaryStage;
@@ -44,7 +48,8 @@ public class MyBookingsController {
     }
 
     public void loadBookings() {
-        if (currentUser == null) return;
+        if (currentUser == null)
+            return;
 
         bookingsContainer.getChildren().clear();
         List<Booking> bookings = bookingService.getUserBookings(currentUser.getId());
@@ -64,8 +69,7 @@ public class MyBookingsController {
 
     private VBox createBookingCard(Booking booking) {
         VBox card = new VBox(15);
-        card.getStyleClass().add("booking-card");
-        card.setPrefWidth(1100);
+        card.getStyleClass().add("card");
 
         // Top row with status and actions
         HBox topRow = new HBox(20);
@@ -73,59 +77,62 @@ public class MyBookingsController {
 
         if (booking.getFlight() != null) {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm");
-            Label flightInfo = new Label(String.format("%s → %s | Flight: %s | %s",
+            Label flightInfo = new Label(String.format("%s ⟶ %s | Flight: %s | %s",
                     booking.getFlight().getOrigin(),
                     booking.getFlight().getDestination(),
                     booking.getFlight().getFlightNumber(),
                     booking.getFlight().getDepartureTime().format(formatter)));
-            flightInfo.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #2d3748;");
+            flightInfo.getStyleClass().add("title-4");
             topRow.getChildren().add(flightInfo);
         }
 
         HBox.setHgrow(topRow, javafx.scene.layout.Priority.ALWAYS);
 
         Label statusBadge = new Label(booking.getStatus().toUpperCase());
-        statusBadge.getStyleClass().add("status-badge");
+        statusBadge.getStyleClass().addAll("button", "small", "outlined"); // Use button style for badge look
         if ("confirmed".equals(booking.getStatus())) {
-            statusBadge.getStyleClass().add("status-confirmed");
+            statusBadge.getStyleClass().add("success");
         } else if ("cancelled".equals(booking.getStatus())) {
-            statusBadge.getStyleClass().add("status-cancelled");
+            statusBadge.getStyleClass().add("danger");
         } else {
-            statusBadge.getStyleClass().add("status-pending");
+            statusBadge.getStyleClass().add("warning");
         }
 
         topRow.getChildren().add(statusBadge);
         card.getChildren().add(topRow);
 
+        card.getChildren().add(new Separator());
+
         // Booking details
         HBox detailsRow = new HBox(30);
+
         VBox passengerInfo = new VBox(5);
-        Label passengerLabel = new Label("Passenger:");
-        passengerLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+        Label passengerLabel = new Label("Passenger");
+        passengerLabel.getStyleClass().add("text-caption");
         Label passengerName = new Label(booking.getPassengerName());
-        passengerName.setStyle("-fx-text-fill: #2d3748;");
+        passengerName.getStyleClass().add("text-bold");
         passengerInfo.getChildren().addAll(passengerLabel, passengerName);
 
         VBox seatInfo = new VBox(5);
-        Label seatLabel = new Label("Seat:");
-        seatLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+        Label seatLabel = new Label("Seat");
+        seatLabel.getStyleClass().add("text-caption");
         Label seatNumber = new Label(booking.getSeatNumber());
-        seatNumber.setStyle("-fx-text-fill: #2d3748;");
+        seatNumber.getStyleClass().add("text-bold");
         seatInfo.getChildren().addAll(seatLabel, seatNumber);
 
         VBox priceInfo = new VBox(5);
-        Label priceLabel = new Label("Total Price:");
-        priceLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+        Label priceLabel = new Label("Total Price");
+        priceLabel.getStyleClass().add("text-caption");
         Label price = new Label("$" + String.format("%.2f", booking.getTotalPrice()));
-        price.getStyleClass().add("flight-price");
+        price.getStyleClass().addAll("title-4", "accent");
         priceInfo.getChildren().addAll(priceLabel, price);
 
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("MMM dd, yyyy");
         VBox dateInfo = new VBox(5);
-        Label dateLabel = new Label("Booking Date:");
-        dateLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: #4a5568;");
+        Label dateLabel = new Label("Booking Date");
+        dateLabel.getStyleClass().add("text-caption");
         Label bookingDate = new Label(booking.getBookingDate().format(dateFormatter));
-        bookingDate.setStyle("-fx-text-fill: #2d3748;");
+        bookingDate.getStyleClass().add("text-bold");
         dateInfo.getChildren().addAll(dateLabel, bookingDate);
 
         detailsRow.getChildren().addAll(passengerInfo, seatInfo, priceInfo, dateInfo);
@@ -137,9 +144,10 @@ public class MyBookingsController {
             HBox actionsRow = new HBox(10);
             actionsRow.setAlignment(javafx.geometry.Pos.CENTER_RIGHT);
             Button cancelButton = new Button("Cancel Booking");
-            cancelButton.getStyleClass().add("secondary-button");
+            cancelButton.getStyleClass().add("danger");
             cancelButton.setOnAction(e -> handleCancelBooking(booking));
             actionsRow.getChildren().add(cancelButton);
+            card.getChildren().add(new Separator());
             card.getChildren().add(actionsRow);
         }
 
@@ -196,4 +204,3 @@ public class MyBookingsController {
         }
     }
 }
-
