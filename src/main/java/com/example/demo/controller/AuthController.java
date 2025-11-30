@@ -7,12 +7,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
-    private final AuthService authService = new AuthService();
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> payload) {
@@ -42,16 +47,26 @@ public class AuthController {
 
     @PostMapping("/change-password-by-id")
     public ResponseEntity<?> changePasswordById(@RequestBody Map<String, Object> request) {
-        Integer userId = (Integer) request.get("userId");
+        String userIdStr = (String) request.get("userId");
         String currentPassword = (String) request.get("currentPassword");
         String newPassword = (String) request.get("newPassword");
 
-        boolean success = authService.changePassword(userId, currentPassword, newPassword);
+        if (userIdStr == null) {
+            return ResponseEntity.badRequest().body(Map.of("error", "User ID is required"));
+        }
 
-        if (success) {
-            return ResponseEntity.ok().body(Map.of("message", "Password changed successfully"));
-        } else {
-            return ResponseEntity.badRequest().body(Map.of("error", "Current password is incorrect or user not found"));
+        try {
+            UUID userId = UUID.fromString(userIdStr);
+            boolean success = authService.changePassword(userId, currentPassword, newPassword);
+
+            if (success) {
+                return ResponseEntity.ok().body(Map.of("message", "Password changed successfully"));
+            } else {
+                return ResponseEntity.badRequest()
+                        .body(Map.of("error", "Current password is incorrect or user not found"));
+            }
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid User ID format"));
         }
     }
 
@@ -65,12 +80,9 @@ public class AuthController {
 
         String token = authService.generatePasswordResetToken(email);
         if (token != null) {
-            // In a real application, you would send an email with the reset link
-            // For now, we'll return the token (in production, don't return the token)
             return ResponseEntity.ok().body(Map.of(
                     "message", "Password reset instructions sent to your email",
-                    "token", token // Remove this in production
-            ));
+                    "token", token));
         } else {
             return ResponseEntity.badRequest().body("Error generating reset token or email not found");
         }

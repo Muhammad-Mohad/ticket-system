@@ -1,9 +1,10 @@
 package com.example.demo.model;
 
+import java.util.UUID;
 import java.time.LocalDateTime;
 
 public class Flight {
-    private int id;
+    private UUID id;
     private String flightNumber;
     private String origin;
     private String destination;
@@ -15,12 +16,13 @@ public class Flight {
     private String aircraftType;
     private String airline;
 
-    public Flight() {}
+    public Flight() {
+    }
 
-    public Flight(int id, String flightNumber, String origin, String destination, 
-                  LocalDateTime departureTime, LocalDateTime arrivalTime, 
-                  double price, int totalSeats, int availableSeats, 
-                  String aircraftType, String airline) {
+    public Flight(UUID id, String flightNumber, String origin, String destination,
+            LocalDateTime departureTime, LocalDateTime arrivalTime,
+            double price, int totalSeats, int availableSeats,
+            String aircraftType, String airline) {
         this.id = id;
         this.flightNumber = flightNumber;
         this.origin = origin;
@@ -35,38 +37,93 @@ public class Flight {
     }
 
     // Getters and Setters
-    public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
+    public UUID getId() {
+        return id;
+    }
 
-    public String getFlightNumber() { return flightNumber; }
-    public void setFlightNumber(String flightNumber) { this.flightNumber = flightNumber; }
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
-    public String getOrigin() { return origin; }
-    public void setOrigin(String origin) { this.origin = origin; }
+    public String getFlightNumber() {
+        return flightNumber;
+    }
 
-    public String getDestination() { return destination; }
-    public void setDestination(String destination) { this.destination = destination; }
+    public void setFlightNumber(String flightNumber) {
+        this.flightNumber = flightNumber;
+    }
 
-    public LocalDateTime getDepartureTime() { return departureTime; }
-    public void setDepartureTime(LocalDateTime departureTime) { this.departureTime = departureTime; }
+    public String getOrigin() {
+        return origin;
+    }
 
-    public LocalDateTime getArrivalTime() { return arrivalTime; }
-    public void setArrivalTime(LocalDateTime arrivalTime) { this.arrivalTime = arrivalTime; }
+    public void setOrigin(String origin) {
+        this.origin = origin;
+    }
 
-    public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public String getDestination() {
+        return destination;
+    }
 
-    public int getTotalSeats() { return totalSeats; }
-    public void setTotalSeats(int totalSeats) { this.totalSeats = totalSeats; }
+    public void setDestination(String destination) {
+        this.destination = destination;
+    }
 
-    public int getAvailableSeats() { return availableSeats; }
-    public void setAvailableSeats(int availableSeats) { this.availableSeats = availableSeats; }
+    public LocalDateTime getDepartureTime() {
+        return departureTime;
+    }
 
-    public String getAircraftType() { return aircraftType; }
-    public void setAircraftType(String aircraftType) { this.aircraftType = aircraftType; }
+    public void setDepartureTime(LocalDateTime departureTime) {
+        this.departureTime = departureTime;
+    }
 
-    public String getAirline() { return airline; }
-    public void setAirline(String airline) { this.airline = airline; }
+    public LocalDateTime getArrivalTime() {
+        return arrivalTime;
+    }
+
+    public void setArrivalTime(LocalDateTime arrivalTime) {
+        this.arrivalTime = arrivalTime;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
+    public int getTotalSeats() {
+        return totalSeats;
+    }
+
+    public void setTotalSeats(int totalSeats) {
+        this.totalSeats = totalSeats;
+    }
+
+    public int getAvailableSeats() {
+        return availableSeats;
+    }
+
+    public void setAvailableSeats(int availableSeats) {
+        this.availableSeats = availableSeats;
+    }
+
+    public String getAircraftType() {
+        return aircraftType;
+    }
+
+    public void setAircraftType(String aircraftType) {
+        this.aircraftType = aircraftType;
+    }
+
+    public String getAirline() {
+        return airline;
+    }
+
+    public void setAirline(String airline) {
+        this.airline = airline;
+    }
 
     public String getDuration() {
         if (departureTime != null && arrivalTime != null) {
@@ -77,4 +134,3 @@ public class Flight {
         return "N/A";
     }
 }
-

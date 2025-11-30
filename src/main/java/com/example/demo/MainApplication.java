@@ -1,6 +1,5 @@
 package com.example.demo;
 
-import com.example.demo.model.Database;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -11,8 +10,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class MainApplication {
 
     public static void main(String[] args) {
-        // Initialize database
-        Database.initializeDatabase();
         SpringApplication.run(MainApplication.class, args);
     }
 

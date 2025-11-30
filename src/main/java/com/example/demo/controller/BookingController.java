@@ -4,9 +4,9 @@ import com.example.demo.model.Booking;
 import com.example.demo.service.BookingService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -14,7 +14,6 @@ public class BookingController {
 
     private final BookingService bookingService;
 
-    // Use constructor injection instead of manual instantiation
     public BookingController(BookingService bookingService) {
         this.bookingService = bookingService;
     }
@@ -22,8 +21,8 @@ public class BookingController {
     @PostMapping
     public ResponseEntity<?> createBooking(@RequestBody Booking booking) {
         try {
-            int bookingId = bookingService.createBooking(booking);
-            if (bookingId != -1) {
+            UUID bookingId = bookingService.createBooking(booking);
+            if (bookingId != null) {
                 return ResponseEntity.ok().body(bookingId);
             } else {
                 return ResponseEntity.badRequest().body("Booking failed");
@@ -34,12 +33,12 @@ public class BookingController {
     }
 
     @GetMapping("/user/{userId}")
-    public List<Booking> getUserBookings(@PathVariable int userId) {
+    public List<Booking> getUserBookings(@PathVariable UUID userId) {
         return bookingService.getUserBookings(userId);
     }
 
     @PostMapping("/{id}/cancel")
-    public ResponseEntity<?> cancelBooking(@PathVariable int id) {
+    public ResponseEntity<?> cancelBooking(@PathVariable UUID id) {
         if (bookingService.cancelBooking(id)) {
             return ResponseEntity.ok("Booking cancelled successfully");
         } else {
