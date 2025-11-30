@@ -38,6 +38,8 @@ public class DashboardController {
     @FXML
     private VBox flightsContainer;
     @FXML
+    private VBox bookingsContainer;
+    @FXML
     private Label searchMessageLabel;
     @FXML
     private ChoiceBox<String> roomsGuests;
@@ -80,6 +82,7 @@ public class DashboardController {
             sidebarUserLabel.setText(currentUser.getUsername());
         }
         loadRecentFlights();
+        loadRecentBookings();
     }
 
     @FXML
@@ -89,14 +92,12 @@ public class DashboardController {
 
     @FXML
     private void handleSpecialOffers() {
-        // Placeholder for special offers
         searchMessageLabel.setText("Special offers coming soon!");
         searchMessageLabel.getStyleClass().removeAll("error-label");
     }
 
     @FXML
     private void handleSupport() {
-        // Placeholder for support
         searchMessageLabel.setText("Contact support at support@aerovoyage.com");
         searchMessageLabel.getStyleClass().removeAll("error-label");
     }
@@ -132,7 +133,6 @@ public class DashboardController {
             controller.searchFlights(origin, destination, dateStr);
 
             Scene scene = new Scene(root, 1200, 800);
-            // Add flight search CSS - clear first to avoid conflicts
             scene.getStylesheets().clear();
             String css = getClass().getResource("/com/example/demo/flight-search-styles.css").toExternalForm();
             if (css != null && !css.isEmpty()) {
@@ -161,7 +161,6 @@ public class DashboardController {
             controller.loadBookings();
 
             Scene scene = new Scene(root, 1200, 800);
-            // Add my bookings CSS - clear first to avoid conflicts
             scene.getStylesheets().clear();
             String css = getClass().getResource("/com/example/demo/my-bookings-styles.css").toExternalForm();
             if (css != null && !css.isEmpty()) {
@@ -284,8 +283,41 @@ public class DashboardController {
         searchMessageLabel.getStyleClass().removeAll("error-label");
     }
 
+    // ===== PLACEHOLDER METHODS FOR ANY NEW FXML ACTIONS =====
+    @FXML
+    private void handleUpcomingFeature1() {
+        searchMessageLabel.setText("Feature 1 under development.");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleUpcomingFeature2() {
+        searchMessageLabel.setText("Feature 2 under development.");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleUpcomingFeature3() {
+        searchMessageLabel.setText("Feature 3 under development.");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    @FXML
+    private void handleUpcomingFeature4() {
+        searchMessageLabel.setText("Feature 4 under development.");
+        searchMessageLabel.getStyleClass().removeAll("error-label");
+    }
+
+    // ===== HELPER METHODS =====
     private void loadRecentFlights() {
         flightsContainer.getChildren().clear();
-        // Could load featured flights here
+        // Could load featured flights dynamically here
+    }
+
+    private void loadRecentBookings() {
+        if (bookingsContainer != null) {
+            bookingsContainer.getChildren().clear();
+            // Could load recent bookings dynamically here
+        }
     }
 }
