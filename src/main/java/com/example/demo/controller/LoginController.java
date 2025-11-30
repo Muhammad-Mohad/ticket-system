@@ -49,23 +49,17 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Please enter both username and password");
+            showError("Please enter both username and password");
             return;
         }
 
         User user = authService.login(username, password);
         if (user != null) {
             currentUser = user;
-            messageLabel.getStyleClass().removeAll("error-label");
-            messageLabel.getStyleClass().add("success-label");
-            messageLabel.setText("Login successful! Redirecting...");
+            showSuccess("Login successful! Redirecting...");
             showDashboard(user);
         } else {
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Invalid username or password");
+            showError("Invalid username or password");
         }
     }
 
@@ -75,16 +69,12 @@ public class LoginController {
         String password = passwordField.getText();
 
         if (username.isEmpty() || password.isEmpty()) {
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Please enter both username and password");
+            showError("Please enter both username and password");
             return;
         }
 
         if (password.length() < 3) {
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Password must be at least 3 characters");
+            showError("Password must be at least 3 characters");
             return;
         }
 
@@ -94,15 +84,11 @@ public class LoginController {
         newUser.setEmail(username + "@skybook.com");
 
         if (authService.register(newUser)) {
-            messageLabel.getStyleClass().removeAll("error-label");
-            messageLabel.getStyleClass().add("success-label");
-            messageLabel.setText("Registration successful! You can now login.");
+            showSuccess("Registration successful! You can now login.");
             usernameField.clear();
             passwordField.clear();
         } else {
-            messageLabel.getStyleClass().removeAll("success-label");
-            messageLabel.getStyleClass().add("error-label");
-            messageLabel.setText("Registration failed. Username may already exist.");
+            showError("Registration failed. Username may already exist.");
         }
     }
 
@@ -118,9 +104,7 @@ public class LoginController {
             if (stage != null) {
                 controller.setPrimaryStage(stage);
 
-                Scene scene = new Scene(root, 1200, 800);
-
-                // Load CSS safely
+                Scene scene = new Scene(root); // no fixed size
                 String cssPath = "/com/example/demo/dashboard-styles.css";
                 try {
                     String css = getClass().getResource(cssPath).toExternalForm();
@@ -131,6 +115,7 @@ public class LoginController {
 
                 stage.setScene(scene);
                 stage.setTitle("AeroVoyage - Dashboard");
+                stage.setMaximized(true); // maximize
             } else {
                 showError("Error: Cannot load dashboard");
             }
@@ -140,7 +125,6 @@ public class LoginController {
         }
     }
 
-    // Add this helper method to LoginController
     private Stage getStage() {
         if (primaryStage != null) {
             return primaryStage;
@@ -150,7 +134,6 @@ public class LoginController {
         return null;
     }
 
-    // Also add these helper methods for cleaner code
     private void showError(String message) {
         messageLabel.getStyleClass().removeAll("success-label");
         messageLabel.getStyleClass().add("error-label");
@@ -166,22 +149,18 @@ public class LoginController {
     @FXML
     private void handleSignUpClick() {
         try {
-            // Load the signup FXML
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/example/demo/signup-view.fxml"));
             Parent signupRoot = loader.load();
 
-            // Get the current stage using the primaryStage field
             Stage stage = (primaryStage != null) ? primaryStage : (Stage) usernameField.getScene().getWindow();
 
-            // Pass the stage to the signup controller
             SignUpController signUpController = loader.getController();
             signUpController.setPrimaryStage(stage);
 
-            // Create new scene and set it
-            Scene signupScene = new Scene(signupRoot, 1200, 700);
+            Scene signupScene = new Scene(signupRoot); // no fixed size
             stage.setScene(signupScene);
             stage.setTitle("AeroVoyage - Sign Up");
-
+            stage.setMaximized(true); // maximize
         } catch (IOException e) {
             e.printStackTrace();
             messageLabel.setText("Error loading signup page");

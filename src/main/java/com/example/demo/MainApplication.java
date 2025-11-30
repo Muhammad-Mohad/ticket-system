@@ -23,11 +23,15 @@ public class MainApplication extends Application {
         com.example.demo.controller.LoginController controller = loader.getController();
         controller.setPrimaryStage(primaryStage);
 
-        Scene scene = new Scene(root, 1200, 800);
+        // Create scene without fixed width/height to allow full screen scaling
+        Scene scene = new Scene(root);
+
+        // Set primary stage properties
         primaryStage.setTitle("TicketFlow - Premium Air Travel");
         primaryStage.setMinWidth(1000);
         primaryStage.setMinHeight(700);
         primaryStage.setScene(scene);
+        primaryStage.setMaximized(true); // maximize the window
         primaryStage.show();
     }
 

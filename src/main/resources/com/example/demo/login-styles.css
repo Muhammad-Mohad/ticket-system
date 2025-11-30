@@ -9,7 +9,7 @@
 }
 
 .login-left-panel {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #667eea 0%, #764ba2 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3b82f6 0%, #1e40af 100%);
 }
 
 .login-right-panel {
@@ -19,7 +19,7 @@
 .login-card {
     -fx-background-color: #ffffff;
     -fx-background-radius: 28;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.15), 35, 0, 0, 8);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 35, 0, 0, 8);
     -fx-padding: 55;
     -fx-border-color: #f1f5f9;
     -fx-border-width: 1;
@@ -52,13 +52,13 @@
 }
 
 .login-input-field:focused {
-    -fx-border-color: #667eea;
+    -fx-border-color: #3b82f6;
     -fx-background-color: #ffffff;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.3), 15, 0, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.3), 15, 0, 0, 0);
 }
 
 .login-primary-button {
-    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #667eea 0%, #764ba2 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 0%, #3b82f6 0%, #1e40af 100%);
     -fx-background-radius: 14;
     -fx-text-fill: white;
     -fx-font-size: 16px;
@@ -66,11 +66,11 @@
     -fx-padding: 16 0;
     -fx-pref-height: 52;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.4), 15, 0, 0, 3);
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.4), 15, 0, 0, 3);
 }
 
 .login-primary-button:hover {
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.6), 22, 0, 0, 5);
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.6), 22, 0, 0, 5);
     -fx-translate-y: -2;
     -fx-scale-x: 1.02;
     -fx-scale-y: 1.02;
@@ -83,7 +83,7 @@
 }
 
 .login-link {
-    -fx-text-fill: #667eea;
+    -fx-text-fill: #3b82f6;
     -fx-font-size: 14px;
     -fx-underline: true;
     -fx-cursor: hand;
@@ -91,8 +91,8 @@
 }
 
 .login-link:hover {
-    -fx-text-fill: #764ba2;
-    -fx-effect: dropshadow(gaussian, rgba(102, 126, 234, 0.2), 6, 0, 0, 0);
+    -fx-text-fill: #1e40af;
+    -fx-effect: dropshadow(gaussian, rgba(59, 130, 246, 0.2), 6, 0, 0, 0);
 }
 
 .login-message-label {
