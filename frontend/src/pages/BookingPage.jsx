@@ -76,10 +76,26 @@ const BookingPage = () => {
       return;
     }
 
+    // Validate passenger info
+    if (!passengerInfo.name || !passengerInfo.email || !passengerInfo.phone) {
+      alert('Please fill in all passenger information');
+      return;
+    }
+
     setBooking(true);
     try {
+      const now = new Date();
+
+      // Format for LocalDateTime: "2025-12-01T10:25:00" (ISO format)
+      const bookingDate = now.getFullYear() + '-' +
+                         String(now.getMonth() + 1).padStart(2, '0') + '-' +
+                         String(now.getDate()).padStart(2, '0') + 'T' +
+                         String(now.getHours()).padStart(2, '0') + ':' +
+                         String(now.getMinutes()).padStart(2, '0') + ':' +
+                         String(now.getSeconds()).padStart(2, '0');
+
       const bookingData = {
-        userId: user.id,
+        userId: parseInt(user.id) || 1,
         flightId: parseInt(flightId),
         passengerName: passengerInfo.name,
         passengerEmail: passengerInfo.email,
@@ -87,8 +103,10 @@ const BookingPage = () => {
         seatNumber: selectedSeat,
         status: 'confirmed',
         totalPrice: flight.price,
-        bookingDate: new Date().toISOString().slice(0, 16).replace('T', ' ')
+        bookingDate: bookingDate  // Now in ISO format: "2025-12-01T10:25:30"
       };
+
+      console.log('Sending booking data:', bookingData);
 
       const response = await fetch('http://localhost:8080/api/bookings', {
         method: 'POST',
@@ -99,10 +117,12 @@ const BookingPage = () => {
       });
 
       if (response.ok) {
-        alert('Booking successful!');
+        const bookingId = await response.text();
+        alert(`Booking successful! Booking ID: ${bookingId}`);
         navigate('/my-bookings');
       } else {
-        alert('Booking failed. Please try again.');
+        const errorText = await response.text();
+        alert(`Booking failed: ${errorText}`);
       }
     } catch (error) {
       console.error('Error booking:', error);
@@ -137,7 +157,7 @@ const BookingPage = () => {
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
-      
+
       <div className="flex-1 overflow-auto">
         <header className="bg-white border-b border-gray-200 px-8 py-6">
           <h1 className="text-2xl font-bold text-gray-900">Book Your Flight</h1>
@@ -150,7 +170,7 @@ const BookingPage = () => {
             <div className="lg:col-span-2">
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Select Your Seat</h2>
-                
+
                 <div className="mb-4 flex items-center space-x-6 text-sm">
                   <div className="flex items-center space-x-2">
                     <div className="w-8 h-8 bg-gray-200 rounded border border-gray-300"></div>
@@ -170,7 +190,7 @@ const BookingPage = () => {
                   {generateSeats().map((seat) => {
                     const isOccupied = occupiedSeats.includes(seat);
                     const isSelected = selectedSeat === seat;
-                    
+
                     return (
                       <button
                         key={seat}
@@ -196,7 +216,7 @@ const BookingPage = () => {
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Passenger Information</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
                     <input
                       type="text"
                       value={passengerInfo.name}
@@ -206,7 +226,7 @@ const BookingPage = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
                     <input
                       type="email"
                       value={passengerInfo.email}
@@ -216,7 +236,7 @@ const BookingPage = () => {
                     />
                   </div>
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
                     <input
                       type="tel"
                       value={passengerInfo.phone}
@@ -233,7 +253,7 @@ const BookingPage = () => {
             <div>
               <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-8">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Booking Summary</h2>
-                
+
                 <div className="space-y-3 mb-6">
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Flight</span>
@@ -264,7 +284,7 @@ const BookingPage = () => {
 
                 <button
                   onClick={handleBooking}
-                  disabled={!selectedSeat || booking}
+                  disabled={!selectedSeat || booking || !passengerInfo.name || !passengerInfo.email || !passengerInfo.phone}
                   className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {booking ? 'Processing...' : 'Confirm Booking'}
