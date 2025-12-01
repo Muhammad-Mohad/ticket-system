@@ -1,7 +1,6 @@
 // API Base URL
 const API_BASE_URL = 'http://localhost:8080/api';
 
-// Helper function to handle API responses
 const handleResponse = async (response) => {
   if (!response.ok) {
     const error = await response.text();

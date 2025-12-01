@@ -41,7 +41,7 @@ public class AuthService {
         if (userRepository.existsByUsername(user.getUsername()) || userRepository.existsByEmail(user.getEmail())) {
             return false;
         }
-        user.setRole("user"); // Default role
+        user.setRole("user");
         userRepository.save(user);
         return true;
     }
@@ -59,7 +59,6 @@ public class AuthService {
         return false;
     }
 
-    // Forgot Password - Generate reset token
     @Transactional
     public String generatePasswordResetToken(String email) {
         Optional<User> userOpt = userRepository.findByEmail(email);
@@ -77,14 +76,12 @@ public class AuthService {
         return null;
     }
 
-    // Validate reset token
     public boolean validateResetToken(String token) {
         String sql = "SELECT COUNT(*) FROM password_reset_tokens WHERE token = ? AND expires_at > NOW() AND used = false";
         Integer count = jdbcTemplate.queryForObject(sql, Integer.class, token);
         return count != null && count > 0;
     }
 
-    // Reset password using token
     @Transactional
     public boolean resetPassword(String token, String newPassword) {
         String getUserIdSql = "SELECT user_id FROM password_reset_tokens WHERE token = ? AND expires_at > NOW() AND used = false";
@@ -94,14 +91,12 @@ public class AuthService {
             if (userIdStr != null) {
                 UUID userId = UUID.fromString(userIdStr);
 
-                // Update password
                 Optional<User> userOpt = userRepository.findById(userId);
                 if (userOpt.isPresent()) {
                     User user = userOpt.get();
                     user.setPassword(newPassword);
                     userRepository.update(user);
 
-                    // Mark token as used
                     String markTokenUsedSql = "UPDATE password_reset_tokens SET used = true WHERE token = ?";
                     jdbcTemplate.update(markTokenUsedSql, token);
 
@@ -114,13 +109,11 @@ public class AuthService {
         return false;
     }
 
-    // Clean up expired tokens
     public void cleanupExpiredTokens() {
         String sql = "DELETE FROM password_reset_tokens WHERE expires_at <= NOW() OR used = true";
         jdbcTemplate.update(sql);
     }
 
-    // Get user email by token
     public String getUserEmailByToken(String token) {
         String sql = "SELECT u.email FROM users u " +
                 "JOIN password_reset_tokens prt ON u.id = prt.user_id " +

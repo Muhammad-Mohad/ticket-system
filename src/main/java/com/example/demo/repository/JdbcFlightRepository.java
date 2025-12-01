@@ -53,7 +53,6 @@ public class JdbcFlightRepository implements FlightRepository {
 
   @Override
   public List<Flight> searchFlights(String origin, String destination, LocalDate date) {
-    // PostgreSQL date comparison
     String sql = "SELECT * FROM flights WHERE origin = ? AND destination = ? AND date(departure_time AT TIME ZONE 'UTC') = ?";
     return jdbcTemplate.query(sql, flightRowMapper, origin, destination, java.sql.Date.valueOf(date));
   }
@@ -66,8 +65,6 @@ public class JdbcFlightRepository implements FlightRepository {
     String sql = "INSERT INTO flights (id, flight_number, origin, destination, departure_time, arrival_time, price, total_seats, available_seats, aircraft_type, airline) "
         +
         "VALUES (?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-    // Convert LocalDateTime to OffsetDateTime for PostgreSQL
     OffsetDateTime departureTime = flight.getDepartureTime().atOffset(java.time.ZoneOffset.UTC);
     OffsetDateTime arrivalTime = flight.getArrivalTime().atOffset(java.time.ZoneOffset.UTC);
 

@@ -11,7 +11,7 @@ public class Booking {
     private String passengerEmail;
     private String passengerPhone;
     private String seatNumber;
-    private String status; // confirmed, pending, cancelled
+    private String status;
     private double totalPrice;
     private LocalDateTime bookingDate;
     private Flight flight;
