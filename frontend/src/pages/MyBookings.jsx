@@ -23,114 +23,48 @@ const MyBookings = () => {
     fetchBookings();
   }, []);
 
-  const mockBookings = [
-    {
-      id: 1,
-      bookingId: 'TF-BK-001',
-      flight: {
-        flightNumber: 'TF-101',
-        airline: 'TicketFlow Airlines',
-        origin: 'New York',
-        destination: 'London',
-        departureTime: '2025-12-15T10:00:00',
-        arrivalTime: '2025-12-15T22:00:00',
-        duration: '7h 00m',
-        aircraft: 'Boeing 787'
-      },
-      passengers: [
-        { name: user.username || 'John Doe', seatNumber: '12A' }
-      ],
-      totalPrice: 450,
-      status: 'confirmed',
-      bookingDate: '2025-11-25T14:30:00',
-      paymentMethod: 'Credit Card',
-      refundable: true
-    },
-    {
-      id: 2,
-      bookingId: 'TF-BK-002',
-      flight: {
-        flightNumber: 'TF-205',
-        airline: 'TicketFlow Express',
-        origin: 'Paris',
-        destination: 'Tokyo',
-        departureTime: '2025-12-20T14:30:00',
-        arrivalTime: '2025-12-21T09:30:00',
-        duration: '12h 00m',
-        aircraft: 'Airbus A350'
-      },
-      passengers: [
-        { name: user.username || 'John Doe', seatNumber: '8C' },
-        { name: 'Jane Doe', seatNumber: '8D' }
-      ],
-      totalPrice: 1780,
-      status: 'confirmed',
-      bookingDate: '2025-11-20T10:15:00',
-      paymentMethod: 'PayPal',
-      refundable: true
-    },
-    {
-      id: 3,
-      bookingId: 'TF-BK-003',
-      flight: {
-        flightNumber: 'TF-312',
-        airline: 'TicketFlow Airlines',
-        origin: 'Dubai',
-        destination: 'Singapore',
-        departureTime: '2025-11-10T08:00:00',
-        arrivalTime: '2025-11-10T18:00:00',
-        duration: '7h 00m',
-        aircraft: 'Airbus A380'
-      },
-      passengers: [
-        { name: user.username || 'John Doe', seatNumber: '15B' }
-      ],
-      totalPrice: 620,
-      status: 'completed',
-      bookingDate: '2025-10-28T16:45:00',
-      paymentMethod: 'Credit Card',
-      refundable: false
-    }
-  ];
-
   const fetchBookings = async () => {
     setLoading(true);
     try {
       const response = await fetch(`http://localhost:8080/api/bookings/user/${user.id}`);
       if (response.ok) {
         const data = await response.json();
+        console.log('Bookings data:', data); // Debug log
         setBookings(data);
       } else {
-        throw new Error('Backend not available');
+        throw new Error('Failed to fetch bookings');
       }
     } catch (error) {
-      setTimeout(() => {
-        setBookings(mockBookings);
-        setLoading(false);
-      }, 1000);
-      return;
+      console.error('Error fetching bookings:', error);
+      setToast({ message: 'Failed to load bookings', type: 'error' });
+      setBookings([]);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleCancelBooking = async (bookingId) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const response = await fetch(`http://localhost:8080/api/bookings/${bookingId}/cancel`, {
+        method: 'POST'
+      });
       
-      setBookings(bookings.map(b => 
-        b.id === bookingId 
-          ? { ...b, status: 'cancelled', refundAmount: b.totalPrice * 0.8 }
-          : b
-      ));
-      
-      setToast({ message: 'Booking cancelled successfully. Refund will be processed in 5-7 business days.', type: 'success' });
-      setShowCancelModal(false);
-      setSelectedBooking(null);
+      if (response.ok) {
+        setToast({ message: 'Booking cancelled successfully!', type: 'success' });
+        setShowCancelModal(false);
+        setSelectedBooking(null);
+        // Refresh bookings
+        fetchBookings();
+      } else {
+        throw new Error('Failed to cancel booking');
+      }
     } catch (error) {
+      console.error('Error cancelling booking:', error);
       setToast({ message: 'Failed to cancel booking. Please try again.', type: 'error' });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const downloadTicket = (booking) => {
@@ -158,6 +92,14 @@ const MyBookings = () => {
       pending: 'bg-yellow-100 text-yellow-700'
     };
     return badges[status] || badges.pending;
+  };
+
+  const calculateDuration = (departure, arrival) => {
+    if (!departure || !arrival) return 'N/A';
+    const diff = new Date(arrival) - new Date(departure);
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    return `${hours}h ${minutes}m`;
   };
 
   if (loading && bookings.length === 0) {
@@ -233,8 +175,10 @@ const MyBookings = () => {
                         </svg>
                       </div>
                       <div>
-                        <h3 className="text-lg font-bold text-gray-900">{booking.flight.airline}</h3>
-                        <p className="text-gray-600 text-sm">{booking.bookingId}</p>
+                        <h3 className="text-lg font-bold text-gray-900">
+                          {booking.flight?.airline || 'Unknown Airline'}
+                        </h3>
+                        <p className="text-gray-600 text-sm">Booking ID: {booking.id}</p>
                       </div>
                     </div>
                     <div className={`flex items-center space-x-2 px-4 py-2 rounded-full font-semibold ${getStatusBadge(booking.status)}`}>
@@ -242,113 +186,110 @@ const MyBookings = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
-                    <div className="col-span-2">
-                      <div className="flex items-center justify-between mb-4">
-                        <div>
-                          <p className="text-2xl font-bold text-gray-900">
-                            {new Date(booking.flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                          </p>
-                          <p className="text-gray-600 font-semibold">{booking.flight.origin}</p>
-                          <p className="text-sm text-gray-500">
-                            {new Date(booking.flight.departureTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                          </p>
-                        </div>
+                  {booking.flight ? (
+                    <>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                        <div className="col-span-2">
+                          <div className="flex items-center justify-between mb-4">
+                            <div>
+                              <p className="text-2xl font-bold text-gray-900">
+                                {new Date(booking.flight.departureTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              <p className="text-gray-600 font-semibold">{booking.flight.origin}</p>
+                              <p className="text-sm text-gray-500">
+                                {new Date(booking.flight.departureTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </p>
+                            </div>
 
-                        <div className="flex-1 px-6">
-                          <div className="relative">
-                            <div className="h-0.5 bg-gray-300"></div>
-                            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-3 py-1 bg-white">
-                              <p className="text-xs text-gray-500">{booking.flight.duration}</p>
+                            <div className="flex-1 px-6">
+                              <div className="relative">
+                                <div className="h-0.5 bg-gray-300"></div>
+                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 px-3 py-1 bg-white">
+                                  <p className="text-xs text-gray-500">
+                                    {calculateDuration(booking.flight.departureTime, booking.flight.arrivalTime)}
+                                  </p>
+                                </div>
+                              </div>
+                              <p className="text-center text-sm text-gray-600 mt-2">{booking.flight.flightNumber}</p>
+                            </div>
+
+                            <div className="text-right">
+                              <p className="text-2xl font-bold text-gray-900">
+                                {new Date(booking.flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                              </p>
+                              <p className="text-gray-600 font-semibold">{booking.flight.destination}</p>
+                              <p className="text-sm text-gray-500">
+                                {new Date(booking.flight.arrivalTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                              </p>
                             </div>
                           </div>
-                          <p className="text-center text-sm text-gray-600 mt-2">{booking.flight.flightNumber}</p>
-                        </div>
 
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-gray-900">
-                            {new Date(booking.flight.arrivalTime).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
-                          </p>
-                          <p className="text-gray-600 font-semibold">{booking.flight.destination}</p>
-                          <p className="text-sm text-gray-500">
-                            {new Date(booking.flight.arrivalTime).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center space-x-4 text-sm text-gray-600">
-                        <span>{booking.passengers.length} {booking.passengers.length === 1 ? 'Passenger' : 'Passengers'}</span>
-                        <span>•</span>
-                        <div className="flex items-center space-x-1">
-                          {booking.passengers.map((p, i) => (
-                            <span key={i} className="px-2 py-1 bg-blue-100 text-blue-700 rounded font-semibold text-xs">
-                              {p.seatNumber}
+                          <div className="flex items-center space-x-4 text-sm text-gray-600">
+                            <span>Passenger: {booking.passengerName}</span>
+                            <span>•</span>
+                            <span className="px-2 py-1 bg-blue-100 text-blue-700 rounded font-semibold text-xs">
+                              Seat {booking.seatNumber}
                             </span>
-                          ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col justify-between">
+                          <div>
+                            <p className="text-sm text-gray-500 mb-1">Total Price</p>
+                            <p className="text-2xl font-bold text-gray-900 mb-2">${booking.totalPrice}</p>
+                            <p className="text-xs text-gray-500">Paid via Card</p>
+                          </div>
+
+                          <div className="space-y-2 mt-4">
+                            {booking.status === 'confirmed' && (
+                              <>
+                                <button
+                                  onClick={() => downloadTicket(booking)}
+                                  className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 smooth-transition"
+                                >
+                                  Download E-Ticket
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    setSelectedBooking(booking);
+                                    setShowCancelModal(true);
+                                  }}
+                                  className="w-full px-4 py-2 border-2 border-red-500 text-red-500 rounded-lg font-semibold hover:bg-red-50 smooth-transition"
+                                >
+                                  Cancel Booking
+                                </button>
+                              </>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="flex flex-col justify-between">
-                      <div>
-                        <p className="text-sm text-gray-500 mb-1">Total Price</p>
-                        <p className="text-2xl font-bold text-gray-900 mb-2">${booking.totalPrice}</p>
-                        <p className="text-xs text-gray-500">Paid via {booking.paymentMethod}</p>
-                        {booking.refundAmount && (
-                          <p className="text-sm text-green-600 font-semibold mt-2">
-                            Refund: ${booking.refundAmount}
+                      <div className="pt-4 border-t border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div>
+                          <p className="text-gray-500 mb-1">Booking Date</p>
+                          <p className="font-semibold text-gray-900">
+                            {new Date(booking.bookingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                           </p>
-                        )}
+                        </div>
+                        <div>
+                          <p className="text-gray-500 mb-1">Aircraft</p>
+                          <p className="font-semibold text-gray-900">{booking.flight.aircraftType || 'N/A'}</p>
+                        </div>
+                        <div>
+                          <p className="text-gray-500 mb-1">Passenger Email</p>
+                          <p className="font-semibold text-gray-900">{booking.passengerEmail}</p>
+                        </div>
+                        <div>
+                          <p className="text-gray-500 mb-1">Phone</p>
+                          <p className="font-semibold text-gray-900">{booking.passengerPhone}</p>
+                        </div>
                       </div>
-
-                      <div className="space-y-2 mt-4">
-                        {booking.status === 'confirmed' && (
-                          <>
-                            <button
-                              onClick={() => downloadTicket(booking)}
-                              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 smooth-transition"
-                            >
-                              Download E-Ticket
-                            </button>
-                            {booking.refundable && (
-                              <button
-                                onClick={() => {
-                                  setSelectedBooking(booking);
-                                  setShowCancelModal(true);
-                                }}
-                                className="w-full px-4 py-2 border-2 border-red-500 text-red-500 rounded-lg font-semibold hover:bg-red-50 smooth-transition"
-                              >
-                                Cancel Booking
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
+                    </>
+                  ) : (
+                    <div className="text-center py-8 text-gray-500">
+                      Flight details not available
                     </div>
-                  </div>
-
-                  <div className="pt-4 border-t border-gray-200 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                    <div>
-                      <p className="text-gray-500 mb-1">Booking Date</p>
-                      <p className="font-semibold text-gray-900">
-                        {new Date(booking.bookingDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500 mb-1">Aircraft</p>
-                      <p className="font-semibold text-gray-900">{booking.flight.aircraft}</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500 mb-1">Class</p>
-                      <p className="font-semibold text-gray-900 capitalize">Economy</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-500 mb-1">Refundable</p>
-                      <p className={`font-semibold ${booking.refundable ? 'text-green-600' : 'text-red-600'}`}>
-                        {booking.refundable ? 'Yes' : 'No'}
-                      </p>
-                    </div>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -366,13 +307,13 @@ const MyBookings = () => {
             </div>
             <h3 className="text-xl font-bold text-gray-900 text-center mb-2">Cancel Booking?</h3>
             <p className="text-gray-600 text-center mb-6">
-              Are you sure you want to cancel this booking? You will receive a refund of ${(selectedBooking.totalPrice * 0.8).toFixed(2)} (80% of total price).
+              Are you sure you want to cancel this booking for {selectedBooking.flight?.flightNumber}?
             </p>
             <div className="space-y-3">
               <button
                 onClick={() => handleCancelBooking(selectedBooking.id)}
                 disabled={loading}
-                className="w-full px-6 py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 smooth-transition"
+                className="w-full px-6 py-3 bg-red-600 text-white rounded-lg font-semibold hover:bg-red-700 smooth-transition disabled:opacity-50"
               >
                 {loading ? 'Processing...' : 'Yes, Cancel Booking'}
               </button>
@@ -381,6 +322,7 @@ const MyBookings = () => {
                   setShowCancelModal(false);
                   setSelectedBooking(null);
                 }}
+                disabled={loading}
                 className="w-full px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 smooth-transition"
               >
                 Keep Booking
