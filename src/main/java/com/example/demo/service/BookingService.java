@@ -55,7 +55,15 @@ public class BookingService {
     }
 
     public List<Booking> getUserBookings(UUID userId) {
-        return bookingRepository.findByUserId(userId);
+        List<Booking> bookings = bookingRepository.findByUserId(userId);
+
+        // Populate flight details for each booking
+        for (Booking booking : bookings) {
+            Flight flight = flightRepository.findById(booking.getFlightId()).orElse(null);
+            booking.setFlight(flight);
+        }
+
+        return bookings;
     }
 
     public Booking getBookingById(UUID bookingId) {
