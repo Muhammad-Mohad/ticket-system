@@ -67,6 +67,18 @@ public class Database {
                 "FOREIGN KEY (booking_id) REFERENCES bookings (id), " +
                 "UNIQUE(flight_id, seat_number)" +
                 ");";
+        String createPasswordResetTokensTable = "CREATE TABLE IF NOT EXISTS password_reset_tokens (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "user_id INTEGER NOT NULL, " +
+                "token TEXT NOT NULL UNIQUE, " +
+                "expires_at TIMESTAMP NOT NULL, " +
+                "used INTEGER NOT NULL DEFAULT 0, " +
+                "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, " +
+                "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE" +
+                ");";
+
+        String createTokenIndex = "CREATE INDEX IF NOT EXISTS idx_token ON password_reset_tokens(token);";
+        String createExpiresAtIndex = "CREATE INDEX IF NOT EXISTS idx_expires_at ON password_reset_tokens(expires_at);";
 
         try (Connection conn = connect();
              Statement stmt = conn.createStatement()) {
@@ -74,6 +86,10 @@ public class Database {
             stmt.execute(createFlightsTable);
             stmt.execute(createBookingsTable);
             stmt.execute(createSeatsTable);
+            stmt.execute(createPasswordResetTokensTable);
+
+            stmt.execute(createTokenIndex);
+            stmt.execute(createExpiresAtIndex);
 
             // Insert default admin user
             String insertAdmin = "INSERT OR IGNORE INTO users (username, password, email, role) " +
@@ -85,20 +101,18 @@ public class Database {
 
         } catch (SQLException e) {
             System.out.println("Database initialization error: " + e.getMessage());
-            e.printStackTrace();
         }
     }
 
     private static void seedSampleFlights(Connection conn) throws SQLException {
 
-        // Check if flights already exist
         String checkFlights = "SELECT COUNT(*) FROM flights";
-//        try (Statement stmt = conn.createStatement();
-//             ResultSet rs = stmt.executeQuery(checkFlights)) {
-//            if (rs.next() && rs.getInt(1) > 0) {
-//                return; // Flights already seeded
-//            }
-//        }
+        try (Statement stmt = conn.createStatement();
+             ResultSet rs = stmt.executeQuery(checkFlights)) {
+            if (rs.next() && rs.getInt(1) > 0) {
+                return;
+            }
+        }
 
         // Hardcoded flights with full datetime strings
         String[][] flights = {
@@ -136,5 +150,4 @@ public class Database {
             }
         }
     }
-
 }

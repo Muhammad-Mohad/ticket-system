@@ -55,7 +55,6 @@ public class BookingService {
             }
         } catch (SQLException e) {
             System.out.println("Error creating booking: " + e.getMessage());
-            e.printStackTrace();
             return -1;
         }
         

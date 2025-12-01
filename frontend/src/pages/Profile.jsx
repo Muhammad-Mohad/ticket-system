@@ -16,30 +16,93 @@ const Profile = () => {
   });
   const [editing, setEditing] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleUpdateProfile = (e) => {
+  const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    // TODO: Implement profile update API call
-    alert('Profile updated successfully!');
-    setEditing(false);
+    setLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:8080/api/auth/update-profile', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: user.id,
+          username: profileData.username,
+          email: profileData.email,
+          phone: profileData.phone
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert('Profile updated successfully!');
+        // Update local storage with new user data
+        const updatedUser = { ...user, username: profileData.username, email: profileData.email };
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setEditing(false);
+      } else {
+        alert(result.error || 'Failed to update profile');
+      }
+    } catch (error) {
+      alert('Error updating profile: ' + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleChangePassword = (e) => {
+  const handleChangePassword = async (e) => {
     e.preventDefault();
+
     if (profileData.newPassword !== profileData.confirmPassword) {
       alert('Passwords do not match');
       return;
     }
-    // TODO: Implement password change API call
-    alert('Password changed successfully!');
-    setChangingPassword(false);
-    setProfileData({...profileData, currentPassword: '', newPassword: '', confirmPassword: ''});
+
+    if (!profileData.currentPassword || !profileData.newPassword) {
+      alert('Please fill in all password fields');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      // @PostMapping("/change-password-by-id") API call
+      const response = await fetch('http://localhost:8080/api/auth/change-password-by-id', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: user.id,
+          currentPassword: profileData.currentPassword,
+          newPassword: profileData.newPassword
+        }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        alert('Password changed successfully!');
+        setChangingPassword(false);
+        setProfileData({...profileData, currentPassword: '', newPassword: '', confirmPassword: ''});
+      } else {
+        alert(result.error || 'Failed to change password. Please check your current password.');
+      }
+    } catch (error) {
+      alert('Error changing password: ' + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
-      
+
       <div className="flex-1 overflow-auto">
         <header className="bg-white border-b border-gray-200 px-8 py-6">
           <h1 className="text-2xl font-bold text-gray-900">Profile Settings</h1>
@@ -54,6 +117,7 @@ const Profile = () => {
               <button
                 onClick={() => setEditing(!editing)}
                 className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors font-medium"
+                disabled={loading}
               >
                 {editing ? 'Cancel' : 'Edit'}
               </button>
@@ -67,7 +131,7 @@ const Profile = () => {
                     type="text"
                     value={profileData.username}
                     onChange={(e) => setProfileData({...profileData, username: e.target.value})}
-                    disabled={!editing}
+                    disabled={!editing || loading}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                   />
                 </div>
@@ -78,7 +142,7 @@ const Profile = () => {
                     type="email"
                     value={profileData.email}
                     onChange={(e) => setProfileData({...profileData, email: e.target.value})}
-                    disabled={!editing}
+                    disabled={!editing || loading}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                   />
                 </div>
@@ -89,7 +153,7 @@ const Profile = () => {
                     type="tel"
                     value={profileData.phone}
                     onChange={(e) => setProfileData({...profileData, phone: e.target.value})}
-                    disabled={!editing}
+                    disabled={!editing || loading}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                     placeholder="Enter phone number"
                   />
@@ -110,9 +174,10 @@ const Profile = () => {
                 <div className="mt-6">
                   <button
                     type="submit"
-                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                    disabled={loading}
+                    className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    Save Changes
+                    {loading ? 'Saving...' : 'Save Changes'}
                   </button>
                 </div>
               )}
@@ -127,6 +192,7 @@ const Profile = () => {
                 <button
                   onClick={() => setChangingPassword(true)}
                   className="px-4 py-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors font-medium"
+                  disabled={loading}
                 >
                   Change Password
                 </button>
@@ -142,8 +208,9 @@ const Profile = () => {
                       type="password"
                       value={profileData.currentPassword}
                       onChange={(e) => setProfileData({...profileData, currentPassword: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                       required
+                      disabled={loading}
                     />
                   </div>
 
@@ -153,8 +220,9 @@ const Profile = () => {
                       type="password"
                       value={profileData.newPassword}
                       onChange={(e) => setProfileData({...profileData, newPassword: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                       required
+                      disabled={loading}
                     />
                   </div>
 
@@ -164,22 +232,28 @@ const Profile = () => {
                       type="password"
                       value={profileData.confirmPassword}
                       onChange={(e) => setProfileData({...profileData, confirmPassword: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
                       required
+                      disabled={loading}
                     />
                   </div>
 
                   <div className="flex space-x-3">
                     <button
                       type="submit"
-                      className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+                      disabled={loading}
+                      className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Update Password
+                      {loading ? 'Updating...' : 'Update Password'}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setChangingPassword(false)}
+                      onClick={() => {
+                        setChangingPassword(false);
+                        setProfileData({...profileData, currentPassword: '', newPassword: '', confirmPassword: ''});
+                      }}
                       className="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors font-medium"
+                      disabled={loading}
                     >
                       Cancel
                     </button>
