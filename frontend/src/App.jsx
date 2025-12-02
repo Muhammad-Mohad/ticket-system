@@ -9,6 +9,7 @@ import MyBookings from './pages/MyBookings';
 import Profile from './pages/Profile';
 import AdminPanel from './pages/AdminPanel';
 import ResetPassword from './pages/ResetPassword';
+import Support from './pages/Support';
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
         <Route path="/booking/:flightId" element={<BookingPage />} />
         <Route path="/my-bookings" element={<MyBookings />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/support" element={<Support />} />
         <Route path="/admin" element={<AdminPanel />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/" element={<Navigate to="/login" replace />} />

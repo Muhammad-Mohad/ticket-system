@@ -1,10 +1,33 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import NotificationSidebar from './NotificationSidebar';
 
 const Sidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  
+  useEffect(() => {
+    if (user.id) {
+      fetchUnreadCount();
+      const interval = setInterval(fetchUnreadCount, 30000);
+      return () => clearInterval(interval);
+    }
+  }, [user.id]);
+
+  const fetchUnreadCount = async () => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/notifications/user/${user.id}/unread-count`);
+      if (response.ok) {
+        const data = await response.json();
+        setUnreadCount(data.count);
+      }
+    } catch (error) {
+      console.error('Error fetching unread count:', error);
+    }
+  };
   
   const handleLogout = () => {
     localStorage.removeItem('user');
@@ -36,6 +59,15 @@ const Sidebar = () => {
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+        </svg>
+      )
+    },
+    { 
+      name: 'Support', 
+      path: '/support', 
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
         </svg>
       )
     },
@@ -74,14 +106,29 @@ const Sidebar = () => {
 
       {/* User Profile Section */}
       <div className="p-6 border-b border-blue-500">
-        <div className="flex items-center space-x-3">
-          <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-lg font-semibold">
-            {user.username ? user.username[0].toUpperCase() : 'U'}
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-3">
+            <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-lg font-semibold">
+              {user.username ? user.username[0].toUpperCase() : 'U'}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-white text-sm truncate">{user.username || 'User'}</h3>
+              <p className="text-xs text-blue-200 truncate">{user.email || 'user@example.com'}</p>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-white text-sm truncate">{user.username || 'User'}</h3>
-            <p className="text-xs text-blue-200 truncate">{user.email || 'user@example.com'}</p>
-          </div>
+          <button 
+            onClick={() => setShowNotifications(true)}
+            className="relative p-2 hover:bg-blue-700 rounded-lg transition-colors"
+          >
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            {unreadCount > 0 && (
+              <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </button>
         </div>
       </div>
       
@@ -115,6 +162,12 @@ const Sidebar = () => {
           <span>Logout</span>
         </button>
       </div>
+
+      <NotificationSidebar 
+        isOpen={showNotifications} 
+        onClose={() => setShowNotifications(false)} 
+        userId={user.id} 
+      />
     </div>
   );
 };

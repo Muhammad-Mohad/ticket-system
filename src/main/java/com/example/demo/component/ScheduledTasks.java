@@ -22,4 +22,14 @@ public class ScheduledTasks {
       System.err.println("Error running auto-cancellation task: " + e.getMessage());
     }
   }
+
+  @Scheduled(cron = "0 0 9 * * *") // Run daily at 9 AM
+  public void sendDepartureReminders() {
+    try {
+      jdbcTemplate.execute("SELECT send_departure_reminders()");
+      System.out.println("Departure reminders sent");
+    } catch (Exception e) {
+      System.err.println("Error sending departure reminders: " + e.getMessage());
+    }
+  }
 }
