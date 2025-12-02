@@ -67,6 +67,12 @@ const AdminPanel = () => {
     cancellationFee: ''
   });
 
+  // Editing states
+  const [editingRoute, setEditingRoute] = useState(null);
+  const [editingFlight, setEditingFlight] = useState(null);
+  const [editingPromo, setEditingPromo] = useState(null);
+  const [editingPolicy, setEditingPolicy] = useState(null);
+
   useEffect(() => {
     if (!user.id || user.role !== 'admin') {
       navigate('/dashboard');
@@ -415,6 +421,160 @@ const AdminPanel = () => {
     }
   };
 
+  // UPDATE HANDLERS
+  const handleUpdateRoute = async () => {
+    if (!editingRoute || !editingRoute.origin || !editingRoute.destination) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/routes/${editingRoute.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...editingRoute,
+          distanceKm: parseInt(editingRoute.distanceKm) || 0,
+          estimatedDurationMinutes: parseInt(editingRoute.estimatedDurationMinutes) || 0
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Route updated successfully!', type: 'success' });
+        setEditingRoute(null);
+        await loadRoutes();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error updating route:', error);
+      setToast({ message: 'Error updating route', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdateFlight = async () => {
+    if (!editingFlight || !editingFlight.flightNumber || !editingFlight.origin || !editingFlight.destination) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/flights/${editingFlight.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...editingFlight,
+          price: parseFloat(editingFlight.price),
+          totalSeats: parseInt(editingFlight.totalSeats),
+          availableSeats: parseInt(editingFlight.availableSeats)
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Flight updated successfully!', type: 'success' });
+        setEditingFlight(null);
+        await loadFlights();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error updating flight:', error);
+      setToast({ message: 'Error updating flight', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdatePromotion = async () => {
+    if (!editingPromo || !editingPromo.code || !editingPromo.discountValue) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/discounts/${editingPromo.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...editingPromo,
+          discountValue: parseFloat(editingPromo.discount_value || editingPromo.discountValue),
+          minPurchaseAmount: parseFloat(editingPromo.min_purchase_amount || editingPromo.minPurchaseAmount) || 0,
+          maxDiscountAmount: parseFloat(editingPromo.max_discount_amount || editingPromo.maxDiscountAmount) || null,
+          usageLimit: parseInt(editingPromo.usage_limit || editingPromo.usageLimit) || null,
+          isActive: editingPromo.is_active !== undefined ? editingPromo.is_active : editingPromo.isActive
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Promotion updated successfully!', type: 'success' });
+        setEditingPromo(null);
+        await loadPromotions();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error updating promotion:', error);
+      setToast({ message: 'Error updating promotion', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleUpdatePolicy = async () => {
+    if (!editingPolicy || !editingPolicy.policyName || !editingPolicy.hoursBeforeDeparture || !editingPolicy.refundPercentage) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/policies/cancellation/${editingPolicy.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...editingPolicy,
+          hoursBeforeDeparture: parseInt(editingPolicy.hoursBeforeDeparture),
+          refundPercentage: parseFloat(editingPolicy.refundPercentage),
+          cancellationFee: parseFloat(editingPolicy.cancellationFee) || 0
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Policy updated successfully!', type: 'success' });
+        setEditingPolicy(null);
+        await loadPolicies();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error updating policy:', error);
+      setToast({ message: 'Error updating policy', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -604,7 +764,13 @@ const AdminPanel = () => {
                               {route.isActive ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4 whitespace-nowrap space-x-2">
+                            <button
+                              onClick={() => setEditingRoute(route)}
+                              className="text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              Edit
+                            </button>
                             <button
                               onClick={() => handleDeleteRoute(route.id)}
                               className="text-red-600 hover:text-red-800"
@@ -722,7 +888,13 @@ const AdminPanel = () => {
                           <td className="px-6 py-4 whitespace-nowrap">{new Date(flight.departureTime).toLocaleString()}</td>
                           <td className="px-6 py-4 whitespace-nowrap">${flight.price}</td>
                           <td className="px-6 py-4 whitespace-nowrap">{flight.availableSeats}/{flight.totalSeats}</td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4 whitespace-nowrap space-x-2">
+                            <button
+                              onClick={() => setEditingFlight(flight)}
+                              className="text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              Edit
+                            </button>
                             <button
                               onClick={() => handleDeleteFlight(flight.id)}
                               className="text-red-600 hover:text-red-800"
@@ -849,7 +1021,13 @@ const AdminPanel = () => {
                               {promo.is_active ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4 whitespace-nowrap space-x-2">
+                            <button
+                              onClick={() => setEditingPromo(promo)}
+                              className="text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              Edit
+                            </button>
                             <button
                               onClick={() => handleDeletePromotion(promo.id)}
                               className="text-red-600 hover:text-red-800"
@@ -945,7 +1123,13 @@ const AdminPanel = () => {
                               {policy.isActive ? 'Active' : 'Inactive'}
                             </span>
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap">
+                          <td className="px-6 py-4 whitespace-nowrap space-x-2">
+                            <button
+                              onClick={() => setEditingPolicy(policy)}
+                              className="text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                              Edit
+                            </button>
                             <button
                               onClick={() => handleDeletePolicy(policy.id)}
                               className="text-red-600 hover:text-red-800"
@@ -1006,6 +1190,296 @@ const AdminPanel = () => {
           )}
         </div>
       </div>
+
+      {/* Edit Route Modal */}
+      {editingRoute && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Route</h3>
+            <div className="space-y-4">
+              <input
+                type="text"
+                placeholder="Origin"
+                value={editingRoute.origin}
+                onChange={(e) => setEditingRoute({ ...editingRoute, origin: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Destination"
+                value={editingRoute.destination}
+                onChange={(e) => setEditingRoute({ ...editingRoute, destination: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Distance (km)"
+                value={editingRoute.distanceKm}
+                onChange={(e) => setEditingRoute({ ...editingRoute, distanceKm: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Duration (minutes)"
+                value={editingRoute.estimatedDurationMinutes}
+                onChange={(e) => setEditingRoute({ ...editingRoute, estimatedDurationMinutes: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleUpdateRoute}
+                disabled={loading}
+                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+              >
+                {loading ? 'Updating...' : 'Update Route'}
+              </button>
+              <button
+                onClick={() => setEditingRoute(null)}
+                className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Flight Modal */}
+      {editingFlight && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Flight</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Flight Number"
+                value={editingFlight.flightNumber}
+                onChange={(e) => setEditingFlight({ ...editingFlight, flightNumber: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Origin"
+                value={editingFlight.origin}
+                onChange={(e) => setEditingFlight({ ...editingFlight, origin: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Destination"
+                value={editingFlight.destination}
+                onChange={(e) => setEditingFlight({ ...editingFlight, destination: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="datetime-local"
+                value={editingFlight.departureTime}
+                onChange={(e) => setEditingFlight({ ...editingFlight, departureTime: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="datetime-local"
+                value={editingFlight.arrivalTime}
+                onChange={(e) => setEditingFlight({ ...editingFlight, arrivalTime: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Price"
+                value={editingFlight.price}
+                onChange={(e) => setEditingFlight({ ...editingFlight, price: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Total Seats"
+                value={editingFlight.totalSeats}
+                onChange={(e) => setEditingFlight({ ...editingFlight, totalSeats: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Aircraft Type"
+                value={editingFlight.aircraftType}
+                onChange={(e) => setEditingFlight({ ...editingFlight, aircraftType: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Airline"
+                value={editingFlight.airline}
+                onChange={(e) => setEditingFlight({ ...editingFlight, airline: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleUpdateFlight}
+                disabled={loading}
+                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+              >
+                {loading ? 'Updating...' : 'Update Flight'}
+              </button>
+              <button
+                onClick={() => setEditingFlight(null)}
+                className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Promotion Modal */}
+      {editingPromo && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Promotion</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Code"
+                value={editingPromo.code}
+                onChange={(e) => setEditingPromo({ ...editingPromo, code: e.target.value.toUpperCase() })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Description"
+                value={editingPromo.description}
+                onChange={(e) => setEditingPromo({ ...editingPromo, description: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <select
+                value={editingPromo.discount_type || editingPromo.discountType}
+                onChange={(e) => setEditingPromo({ ...editingPromo, discount_type: e.target.value, discountType: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="percentage">Percentage</option>
+                <option value="fixed_amount">Fixed Amount</option>
+              </select>
+              <input
+                type="number"
+                placeholder="Discount Value"
+                value={editingPromo.discount_value || editingPromo.discountValue}
+                onChange={(e) => setEditingPromo({ ...editingPromo, discount_value: e.target.value, discountValue: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Min Purchase"
+                value={editingPromo.min_purchase_amount || editingPromo.minPurchaseAmount}
+                onChange={(e) => setEditingPromo({ ...editingPromo, min_purchase_amount: e.target.value, minPurchaseAmount: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Max Discount"
+                value={editingPromo.max_discount_amount || editingPromo.maxDiscountAmount}
+                onChange={(e) => setEditingPromo({ ...editingPromo, max_discount_amount: e.target.value, maxDiscountAmount: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="datetime-local"
+                value={editingPromo.valid_from || editingPromo.validFrom}
+                onChange={(e) => setEditingPromo({ ...editingPromo, valid_from: e.target.value, validFrom: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="datetime-local"
+                value={editingPromo.valid_until || editingPromo.validUntil}
+                onChange={(e) => setEditingPromo({ ...editingPromo, valid_until: e.target.value, validUntil: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Usage Limit"
+                value={editingPromo.usage_limit || editingPromo.usageLimit}
+                onChange={(e) => setEditingPromo({ ...editingPromo, usage_limit: e.target.value, usageLimit: e.target.value })}
+                className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleUpdatePromotion}
+                disabled={loading}
+                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+              >
+                {loading ? 'Updating...' : 'Update Promotion'}
+              </button>
+              <button
+                onClick={() => setEditingPromo(null)}
+                className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Policy Modal */}
+      {editingPolicy && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Edit Cancellation Policy</h3>
+            <div className="space-y-4">
+              <input
+                type="text"
+                placeholder="Policy Name"
+                value={editingPolicy.policyName}
+                onChange={(e) => setEditingPolicy({ ...editingPolicy, policyName: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="text"
+                placeholder="Description"
+                value={editingPolicy.description}
+                onChange={(e) => setEditingPolicy({ ...editingPolicy, description: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Hours Before Departure"
+                value={editingPolicy.hoursBeforeDeparture}
+                onChange={(e) => setEditingPolicy({ ...editingPolicy, hoursBeforeDeparture: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Refund Percentage (0-100)"
+                value={editingPolicy.refundPercentage}
+                onChange={(e) => setEditingPolicy({ ...editingPolicy, refundPercentage: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                type="number"
+                placeholder="Cancellation Fee"
+                value={editingPolicy.cancellationFee}
+                onChange={(e) => setEditingPolicy({ ...editingPolicy, cancellationFee: e.target.value })}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={handleUpdatePolicy}
+                disabled={loading}
+                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+              >
+                {loading ? 'Updating...' : 'Update Policy'}
+              </button>
+              <button
+                onClick={() => setEditingPolicy(null)}
+                className="px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
     </div>
