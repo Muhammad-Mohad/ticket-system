@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -17,12 +18,16 @@ const ResetPassword = () => {
     setError('');
 
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
+      const errorMsg = 'Passwords do not match';
+      setError(errorMsg);
+      toast.error(errorMsg);
       return;
     }
 
     if (newPassword.length < 6) {
-      setError('Password must be at least 6 characters');
+      const errorMsg = 'Password must be at least 6 characters';
+      setError(errorMsg);
+      toast.error(errorMsg);
       return;
     }
 
@@ -43,15 +48,21 @@ const ResetPassword = () => {
       const data = await response.json();
 
       if (response.ok) {
-        setMessage('Password reset successfully! Redirecting to login...');
+        const successMsg = 'Password reset successfully! Redirecting to login...';
+        setMessage(successMsg);
+        toast.success('Password reset successfully! 🎉');
         setTimeout(() => {
           navigate('/login');
         }, 2000);
       } else {
-        setError(data.message || 'Failed to reset password. Invalid or expired token.');
+        const errorMsg = data.message || 'Failed to reset password. Invalid or expired token.';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err) {
-      setError('Failed to connect to server.');
+      const errorMsg = 'Failed to connect to server.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
