@@ -30,7 +30,7 @@ const MyBookings = () => {
   const fetchBookings = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/bookings/user/${user.id}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/bookings/user/${user.id}`);
       if (response.ok) {
         const data = await response.json();
         console.log('Bookings data:', data); // Debug log
@@ -50,7 +50,7 @@ const MyBookings = () => {
   const handleCancelBooking = async (bookingId) => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/bookings/${bookingId}/cancel`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/bookings/${bookingId}/cancel`, {
         method: 'POST'
       });
       
@@ -85,7 +85,7 @@ const MyBookings = () => {
     }
     setProcessing(true);
     try {
-      const response = await fetch('http://localhost:8080/api/payments/process', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/payments/process`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

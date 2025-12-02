@@ -53,7 +53,7 @@ const BookingPage = () => {
 
   const fetchFlightDetails = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/flights/${flightId}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/flights/${flightId}`);
       if (response.ok) {
         const data = await response.json();
         setFlight(data);
@@ -67,7 +67,7 @@ const BookingPage = () => {
 
   const fetchOccupiedSeats = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/flights/${flightId}/occupied-seats`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/flights/${flightId}/occupied-seats`);
       if (response.ok) {
         const data = await response.json();
         setOccupiedSeats(data);
@@ -140,7 +140,7 @@ const BookingPage = () => {
   const handleApplyDiscount = async () => {
     if (!discountCode) return;
     try {
-      const response = await fetch('http://localhost:8080/api/payments/validate-discount', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/payments/validate-discount`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: discountCode, amount: baseTotal })
@@ -191,7 +191,7 @@ const BookingPage = () => {
         discountAmount: index === 0 ? discountAmount : 0
       }));
 
-      const bookingResponse = await fetch('http://localhost:8080/api/bookings/bulk', {
+      const bookingResponse = await fetch(`${import.meta.env.VITE_API_URL}/bookings/bulk`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bookings),
@@ -206,7 +206,7 @@ const BookingPage = () => {
       // 2. Process Payment
       const firstBookingId = bookingResult.bookingIds[0];
       
-      const paymentResponse = await fetch('http://localhost:8080/api/payments/process', {
+      const paymentResponse = await fetch(`${import.meta.env.VITE_API_URL}/payments/process`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

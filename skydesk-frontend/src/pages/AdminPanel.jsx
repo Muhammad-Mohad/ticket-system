@@ -5,7 +5,7 @@ import PageHeader from '../components/PageHeader';
 import StatCard from '../components/StatCard';
 import Toast from '../components/Toast';
 
-const API_URL = 'http://localhost:8080/api/admin';
+const API_URL = `${import.meta.env.VITE_API_URL}/admin`;
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -126,7 +126,7 @@ const AdminPanel = () => {
 
   const loadFlights = async () => {
     try {
-      const response = await fetch('http://localhost:8080/api/flights/all');
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/flights/all`);
       if (response.ok) {
         const data = await response.json();
         setFlights(data);

@@ -19,7 +19,7 @@ const Support = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await fetch('http://localhost:8080/api/notifications/support', {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/notifications/support`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

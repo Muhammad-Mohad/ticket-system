@@ -46,7 +46,7 @@ const Profile = () => {
     }
     
     // Fetch fresh user data
-    fetch(`http://localhost:8080/api/users/${storedUser.id}`)
+    fetch(`${import.meta.env.VITE_API_URL}/users/${storedUser.id}`)
       .then(res => res.json())
       .then(data => {
         setUser(data);
@@ -90,7 +90,7 @@ const Profile = () => {
   const handleSaveProfile = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/users/${user.id}`, {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/users/${user.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

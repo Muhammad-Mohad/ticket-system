@@ -19,7 +19,7 @@ const Sidebar = () => {
 
   const fetchUnreadCount = async () => {
     try {
-      const response = await fetch(`http://localhost:8080/api/notifications/user/${user.id}/unread-count`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/notifications/user/${user.id}/unread-count`);
       if (response.ok) {
         const data = await response.json();
         setUnreadCount(data.count);

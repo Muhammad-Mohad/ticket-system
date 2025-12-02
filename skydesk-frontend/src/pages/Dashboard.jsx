@@ -28,7 +28,7 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/bookings/user/${user.id}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/bookings/user/${user.id}`);
       if (response.ok) {
         const bookings = await response.json();
         setRecentBookings(bookings.slice(0, 5));

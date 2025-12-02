@@ -13,7 +13,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
   const fetchNotifications = async () => {
     setLoading(true);
     try {
-      const response = await fetch(`http://localhost:8080/api/notifications/user/${userId}`);
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/notifications/user/${userId}`);
       if (response.ok) {
         const data = await response.json();
         setNotifications(data);
@@ -27,7 +27,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
 
   const markAsRead = async (id) => {
     try {
-      await fetch(`http://localhost:8080/api/notifications/${id}/read`, { method: 'POST' });
+      await fetch(`${import.meta.env.VITE_API_URL}/notifications/${id}/read`, { method: 'POST' });
       setNotifications(notifications.map(n => n.id === id ? {...n, read: true} : n));
     } catch (error) {
       console.error('Error marking as read:', error);
@@ -36,7 +36,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
 
   const markAllAsRead = async () => {
     try {
-      await fetch(`http://localhost:8080/api/notifications/user/${userId}/read-all`, { method: 'POST' });
+      await fetch(`${import.meta.env.VITE_API_URL}/notifications/user/${userId}/read-all`, { method: 'POST' });
       setNotifications(notifications.map(n => ({...n, read: true})));
     } catch (error) {
       console.error('Error marking all as read:', error);

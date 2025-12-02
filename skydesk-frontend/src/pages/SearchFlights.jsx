@@ -93,7 +93,7 @@ const SearchFlights = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:8080/api/flights/search?origin=${searchParams.origin}&destination=${searchParams.destination}&date=${searchParams.departureDate}`
+        `${import.meta.env.VITE_API_URL}/flights/search?origin=${searchParams.origin}&destination=${searchParams.destination}&date=${searchParams.departureDate}`
       );
       
       if (response.ok) {
