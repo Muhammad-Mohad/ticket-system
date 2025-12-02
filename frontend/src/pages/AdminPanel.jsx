@@ -5,6 +5,8 @@ import PageHeader from '../components/PageHeader';
 import StatCard from '../components/StatCard';
 import Toast from '../components/Toast';
 
+const API_URL = 'http://localhost:8080/api/admin';
+
 const AdminPanel = () => {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -13,115 +15,405 @@ const AdminPanel = () => {
   const [toast, setToast] = useState(null);
   
   const [stats, setStats] = useState({
-    totalBookings: 1247,
-    totalRevenue: 458920,
-    activeFlights: 45,
-    totalUsers: 3892
+    totalBookings: 0,
+    totalRevenue: 0,
+    activeFlights: 0,
+    totalUsers: 0
   });
 
-  const [routes, setRoutes] = useState([
-    { id: 1, origin: 'New York', destination: 'London', basePrice: 450, distance: '3459 miles', active: true },
-    { id: 2, origin: 'Paris', destination: 'Tokyo', basePrice: 890, distance: '6194 miles', active: true },
-    { id: 3, origin: 'Dubai', destination: 'Singapore', basePrice: 620, distance: '3255 miles', active: true },
-    { id: 4, origin: 'Los Angeles', destination: 'Sydney', basePrice: 1050, distance: '7488 miles', active: false }
-  ]);
-
-  const [promotions, setPromotions] = useState([
-    { id: 1, code: 'WINTER25', discount: 25, expiryDate: '2025-12-31', active: true, uses: 145 },
-    { id: 2, code: 'EARLY15', discount: 15, expiryDate: '2025-12-15', active: true, uses: 89 },
-    { id: 3, code: 'SAVE20', discount: 20, expiryDate: '2025-11-30', active: false, uses: 234 }
-  ]);
-
-  const [flights, setFlights] = useState([
-    { id: 1, flightNumber: 'TF-101', route: 'New York → London', departureTime: '2025-12-15T10:00:00', status: 'scheduled' },
-    { id: 2, flightNumber: 'TF-205', route: 'Paris → Tokyo', departureTime: '2025-12-20T14:30:00', status: 'scheduled' },
-    { id: 3, flightNumber: 'TF-312', route: 'Dubai → Singapore', departureTime: '2025-12-18T08:00:00', status: 'scheduled' }
-  ]);
-
-  const [tickets, setTickets] = useState([
-    { id: 1, user: 'John Doe', subject: 'Booking Issue', status: 'open', priority: 'high', date: '2025-11-28' },
-    { id: 2, user: 'Jane Smith', subject: 'Refund Request', status: 'in-progress', priority: 'medium', date: '2025-11-27' },
-    { id: 3, user: 'Bob Johnson', subject: 'Flight Change', status: 'resolved', priority: 'low', date: '2025-11-26' }
-  ]);
+  const [routes, setRoutes] = useState([]);
+  const [promotions, setPromotions] = useState([]);
+  const [flights, setFlights] = useState([]);
+  const [policies, setPolicies] = useState([]);
+  const [flightPerformance, setFlightPerformance] = useState([]);
 
   const [newRoute, setNewRoute] = useState({
     origin: '',
     destination: '',
-    basePrice: '',
-    distance: ''
+    distanceKm: '',
+    estimatedDurationMinutes: ''
   });
 
   const [newPromo, setNewPromo] = useState({
     code: '',
-    discount: '',
-    expiryDate: ''
+    description: '',
+    discountType: 'percentage',
+    discountValue: '',
+    minPurchaseAmount: '',
+    maxDiscountAmount: '',
+    validFrom: '',
+    validUntil: '',
+    usageLimit: ''
+  });
+
+  const [newFlight, setNewFlight] = useState({
+    flightNumber: '',
+    origin: '',
+    destination: '',
+    departureTime: '',
+    arrivalTime: '',
+    price: '',
+    totalSeats: '',
+    availableSeats: '',
+    aircraftType: '',
+    airline: ''
+  });
+
+  const [newPolicy, setNewPolicy] = useState({
+    policyName: '',
+    description: '',
+    hoursBeforeDeparture: '',
+    refundPercentage: '',
+    cancellationFee: ''
   });
 
   useEffect(() => {
     if (!user.id || user.role !== 'admin') {
       navigate('/dashboard');
       setToast({ message: 'Access denied. Admin privileges required.', type: 'error' });
+      return;
     }
+    loadData();
   }, []);
 
-  const handleAddRoute = () => {
-    if (!newRoute.origin || !newRoute.destination || !newRoute.basePrice) {
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      await Promise.all([
+        loadRoutes(),
+        loadPromotions(),
+        loadFlights(),
+        loadPolicies(),
+        loadStatistics()
+      ]);
+    } catch (error) {
+      console.error('Error loading data:', error);
+      setToast({ message: 'Error loading data', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadRoutes = async () => {
+    try {
+      const response = await fetch(`${API_URL}/routes`);
+      if (response.ok) {
+        const data = await response.json();
+        setRoutes(data);
+      }
+    } catch (error) {
+      console.error('Error loading routes:', error);
+    }
+  };
+
+  const loadPromotions = async () => {
+    try {
+      const response = await fetch(`${API_URL}/discounts`);
+      if (response.ok) {
+        const data = await response.json();
+        setPromotions(data);
+      }
+    } catch (error) {
+      console.error('Error loading promotions:', error);
+    }
+  };
+
+  const loadFlights = async () => {
+    try {
+      const response = await fetch('http://localhost:8080/api/flights/all');
+      if (response.ok) {
+        const data = await response.json();
+        setFlights(data);
+        setStats(prev => ({ ...prev, activeFlights: data.length }));
+      }
+    } catch (error) {
+      console.error('Error loading flights:', error);
+    }
+  };
+
+  const loadPolicies = async () => {
+    try {
+      const response = await fetch(`${API_URL}/policies/cancellation`);
+      if (response.ok) {
+        const data = await response.json();
+        setPolicies(data);
+      }
+    } catch (error) {
+      console.error('Error loading policies:', error);
+    }
+  };
+
+  const loadStatistics = async () => {
+    try {
+      const endDate = new Date().toISOString();
+      const startDate = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      
+      const response = await fetch(`${API_URL}/statistics/bookings?startDate=${startDate}&endDate=${endDate}`);
+      if (response.ok) {
+        const data = await response.json();
+        setStats(prev => ({
+          ...prev,
+          totalBookings: data.total_bookings || 0,
+          totalRevenue: data.total_revenue || 0
+        }));
+      }
+
+      const perfResponse = await fetch(`${API_URL}/reports/flight-performance`);
+      if (perfResponse.ok) {
+        const perfData = await perfResponse.json();
+        setFlightPerformance(perfData);
+      }
+    } catch (error) {
+      console.error('Error loading statistics:', error);
+    }
+  };
+
+  const handleAddRoute = async () => {
+    if (!newRoute.origin || !newRoute.destination) {
       setToast({ message: 'Please fill all required fields', type: 'error' });
       return;
     }
 
-    const route = {
-      id: routes.length + 1,
-      ...newRoute,
-      basePrice: parseFloat(newRoute.basePrice),
-      active: true
-    };
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/routes`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...newRoute,
+          distanceKm: parseInt(newRoute.distanceKm) || 0,
+          estimatedDurationMinutes: parseInt(newRoute.estimatedDurationMinutes) || 0,
+          isActive: true
+        })
+      });
 
-    setRoutes([...routes, route]);
-    setNewRoute({ origin: '', destination: '', basePrice: '', distance: '' });
-    setToast({ message: 'Route added successfully!', type: 'success' });
+      if (response.ok) {
+        setToast({ message: 'Route added successfully!', type: 'success' });
+        setNewRoute({ origin: '', destination: '', distanceKm: '', estimatedDurationMinutes: '' });
+        await loadRoutes();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error adding route:', error);
+      setToast({ message: 'Error adding route', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleAddPromotion = () => {
-    if (!newPromo.code || !newPromo.discount || !newPromo.expiryDate) {
+  const handleAddPromotion = async () => {
+    if (!newPromo.code || !newPromo.discountValue) {
       setToast({ message: 'Please fill all required fields', type: 'error' });
       return;
     }
 
-    const promo = {
-      id: promotions.length + 1,
-      ...newPromo,
-      discount: parseFloat(newPromo.discount),
-      active: true,
-      uses: 0
-    };
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/discounts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...newPromo,
+          discountValue: parseFloat(newPromo.discountValue),
+          minPurchaseAmount: parseFloat(newPromo.minPurchaseAmount) || 0,
+          maxDiscountAmount: parseFloat(newPromo.maxDiscountAmount) || null,
+          usageLimit: parseInt(newPromo.usageLimit) || null,
+          isActive: true
+        })
+      });
 
-    setPromotions([...promotions, promo]);
-    setNewPromo({ code: '', discount: '', expiryDate: '' });
-    setToast({ message: 'Promotion created successfully!', type: 'success' });
+      if (response.ok) {
+        setToast({ message: 'Promotion added successfully!', type: 'success' });
+        setNewPromo({ code: '', description: '', discountType: 'percentage', discountValue: '', minPurchaseAmount: '', maxDiscountAmount: '', validFrom: '', validUntil: '', usageLimit: '' });
+        await loadPromotions();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error adding promotion:', error);
+      setToast({ message: 'Error adding promotion', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleCancelFlight = (flightId) => {
-    setFlights(flights.map(f => 
-      f.id === flightId ? { ...f, status: 'cancelled' } : f
-    ));
-    setToast({ message: 'Flight cancelled. All passengers will be notified and refunded.', type: 'success' });
+  const handleAddFlight = async () => {
+    if (!newFlight.flightNumber || !newFlight.origin || !newFlight.destination) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/flights`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...newFlight,
+          price: parseFloat(newFlight.price),
+          totalSeats: parseInt(newFlight.totalSeats),
+          availableSeats: parseInt(newFlight.availableSeats)
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Flight added successfully!', type: 'success' });
+        setNewFlight({ flightNumber: '', origin: '', destination: '', departureTime: '', arrivalTime: '', price: '', totalSeats: '', availableSeats: '', aircraftType: '', airline: '' });
+        await loadFlights();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error adding flight:', error);
+      setToast({ message: 'Error adding flight', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleUpdateTicket = (ticketId, newStatus) => {
-    setTickets(tickets.map(t => 
-      t.id === ticketId ? { ...t, status: newStatus } : t
-    ));
-    setToast({ message: 'Ticket status updated', type: 'success' });
+  const handleAddPolicy = async () => {
+    if (!newPolicy.policyName || !newPolicy.hoursBeforeDeparture || !newPolicy.refundPercentage) {
+      setToast({ message: 'Please fill all required fields', type: 'error' });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/policies/cancellation`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Admin-Id': user.id
+        },
+        body: JSON.stringify({
+          ...newPolicy,
+          hoursBeforeDeparture: parseInt(newPolicy.hoursBeforeDeparture),
+          refundPercentage: parseFloat(newPolicy.refundPercentage),
+          cancellationFee: parseFloat(newPolicy.cancellationFee) || 0,
+          isActive: true
+        })
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Policy added successfully!', type: 'success' });
+        setNewPolicy({ policyName: '', description: '', hoursBeforeDeparture: '', refundPercentage: '', cancellationFee: '' });
+        await loadPolicies();
+      } else {
+        const error = await response.text();
+        setToast({ message: `Error: ${error}`, type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error adding policy:', error);
+      setToast({ message: 'Error adding policy', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const tabs = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'routes', label: 'Routes & Pricing' },
-    { id: 'promotions', label: 'Promotions' },
-    { id: 'schedule', label: 'Flight Schedule' },
-    { id: 'support', label: 'Customer Support' }
-  ];
+  const handleDeleteRoute = async (id) => {
+    if (!confirm('Are you sure you want to delete this route?')) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/routes/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Route deleted successfully!', type: 'success' });
+        await loadRoutes();
+      } else {
+        setToast({ message: 'Error deleting route', type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error deleting route:', error);
+      setToast({ message: 'Error deleting route', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeletePromotion = async (id) => {
+    if (!confirm('Are you sure you want to delete this promotion?')) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/discounts/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Promotion deleted successfully!', type: 'success' });
+        await loadPromotions();
+      } else {
+        setToast({ message: 'Error deleting promotion', type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error deleting promotion:', error);
+      setToast({ message: 'Error deleting promotion', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteFlight = async (id) => {
+    if (!confirm('Are you sure you want to delete this flight?')) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/flights/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Flight deleted successfully!', type: 'success' });
+        await loadFlights();
+      } else {
+        setToast({ message: 'Error deleting flight', type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error deleting flight:', error);
+      setToast({ message: 'Error deleting flight', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeletePolicy = async (id) => {
+    if (!confirm('Are you sure you want to delete this policy?')) return;
+
+    setLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/policies/cancellation/${id}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        setToast({ message: 'Policy deleted successfully!', type: 'success' });
+        await loadPolicies();
+      } else {
+        setToast({ message: 'Error deleting policy', type: 'error' });
+      }
+    } catch (error) {
+      console.error('Error deleting policy:', error);
+      setToast({ message: 'Error deleting policy', type: 'error' });
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="flex h-screen bg-gray-50">
@@ -129,58 +421,51 @@ const AdminPanel = () => {
       
       <div className="flex-1 overflow-auto">
         <div className="p-8">
-          <PageHeader
-            title="Admin Panel"
-            subtitle="Manage your ticket system operations"
-          />
-
-          {/* Tabs */}
-          <div className="bg-white border border-gray-200 rounded-lg p-4 mb-8">
-            <div className="flex items-center space-x-2 overflow-x-auto">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`px-6 py-2 rounded-lg font-semibold smooth-transition whitespace-nowrap ${
-                    activeTab === tab.id
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          <PageHeader title="Admin Panel" subtitle="Manage your airline operations" />
+          
+          {/* Tab Navigation */}
+          <div className="bg-white border border-gray-200 rounded-lg p-2 mb-8 flex gap-2 overflow-x-auto">
+            {['overview', 'routes', 'flights', 'promotions', 'policies', 'reports'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-3 rounded-lg font-medium transition-all whitespace-nowrap ${
+                  activeTab === tab
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-600 hover:bg-gray-100'
+                }`}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            ))}
           </div>
 
           {/* Overview Tab */}
           {activeTab === 'overview' && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                 <StatCard
                   title="Total Bookings"
                   value={stats.totalBookings}
                   icon={
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                     </svg>
                   }
                   trend="up"
-                  trendValue="+18%"
+                  trendValue="+12%"
                 />
-                
                 <StatCard
                   title="Total Revenue"
-                  value={`$${(stats.totalRevenue / 1000).toFixed(1)}K`}
+                  value={`$${stats.totalRevenue.toLocaleString()}`}
                   icon={
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
                   }
                   trend="up"
-                  trendValue="+24%"
+                  trendValue="+8%"
                 />
-                
                 <StatCard
                   title="Active Flights"
                   value={stats.activeFlights}
@@ -189,37 +474,61 @@ const AdminPanel = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>
                   }
+                  trend="up"
+                  trendValue="+5%"
                 />
-                
                 <StatCard
-                  title="Total Users"
-                  value={stats.totalUsers}
+                  title="Total Routes"
+                  value={routes.length}
                   icon={
                     <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                     </svg>
                   }
                   trend="up"
-                  trendValue="+12%"
+                  trendValue="+3%"
                 />
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Quick Actions</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {[
-                    { label: 'Add New Route', action: () => setActiveTab('routes') },
-                    { label: 'Create Promotion', action: () => setActiveTab('promotions') },
-                    { label: 'View Support Tickets', action: () => setActiveTab('support') }
-                  ].map((action, index) => (
-                    <button
-                      key={index}
-                      onClick={action.action}
-                      className="p-6 border-2 border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md smooth-transition text-left"
-                    >
-                      <p className="font-bold text-gray-900">{action.label}</p>
-                    </button>
-                  ))}
+                  <button
+                    onClick={() => setActiveTab('routes')}
+                    className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
+                  >
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Manage Routes</h3>
+                    <p className="text-gray-600 text-sm">Add and manage flight routes</p>
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('flights')}
+                    className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
+                  >
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Manage Flights</h3>
+                    <p className="text-gray-600 text-sm">Schedule and update flights</p>
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('promotions')}
+                    className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
+                  >
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Manage Promotions</h3>
+                    <p className="text-gray-600 text-sm">Create and track discount codes</p>
+                  </button>
                 </div>
               </div>
             </div>
@@ -229,53 +538,202 @@ const AdminPanel = () => {
           {activeTab === 'routes' && (
             <div className="space-y-6">
               <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Add New Route</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <h3 className="text-xl font-bold text-gray-900 mb-4">Add New Route</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input
                     type="text"
                     placeholder="Origin City"
                     value={newRoute.origin}
                     onChange={(e) => setNewRoute({ ...newRoute, origin: e.target.value })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <input
                     type="text"
                     placeholder="Destination City"
                     value={newRoute.destination}
                     onChange={(e) => setNewRoute({ ...newRoute, destination: e.target.value })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <input
                     type="number"
-                    placeholder="Base Price ($)"
-                    value={newRoute.basePrice}
-                    onChange={(e) => setNewRoute({ ...newRoute, basePrice: e.target.value })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    placeholder="Distance (km)"
+                    value={newRoute.distanceKm}
+                    onChange={(e) => setNewRoute({ ...newRoute, distanceKm: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <button onClick={handleAddRoute} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold smooth-transition">
-                    Add Route
-                  </button>
+                  <input
+                    type="number"
+                    placeholder="Duration (minutes)"
+                    value={newRoute.estimatedDurationMinutes}
+                    onChange={(e) => setNewRoute({ ...newRoute, estimatedDurationMinutes: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
                 </div>
+                <button
+                  onClick={handleAddRoute}
+                  disabled={loading}
+                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                >
+                  {loading ? 'Adding...' : 'Add Route'}
+                </button>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Existing Routes</h3>
-                <div className="space-y-4">
-                  {routes.map((route) => (
-                    <div key={route.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:border-blue-300 smooth-transition">
-                      <div className="flex-1">
-                        <h4 className="font-bold text-gray-900 text-lg">{route.origin} → {route.destination}</h4>
-                        <p className="text-sm text-gray-600">{route.distance}</p>
-                      </div>
-                      <div className="text-right mr-6">
-                        <p className="text-2xl font-bold text-gray-900">${route.basePrice}</p>
-                        <p className="text-sm text-gray-500">Base Price</p>
-                      </div>
-                      <span className={`px-4 py-2 rounded font-semibold ${route.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
-                        {route.active ? 'Active' : 'Inactive'}
-                      </span>
-                    </div>
-                  ))}
+                <h3 className="text-xl font-bold text-gray-900 mb-4">Existing Routes</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Origin</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Destination</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Distance</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Duration</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {routes.map((route) => (
+                        <tr key={route.id}>
+                          <td className="px-6 py-4 whitespace-nowrap">{route.origin}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{route.destination}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{route.distanceKm} km</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{route.estimatedDurationMinutes} min</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 py-1 rounded-full text-xs ${route.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {route.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeleteRoute(route.id)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Flights Tab */}
+          {activeTab === 'flights' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Add New Flight</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Flight Number"
+                    value={newFlight.flightNumber}
+                    onChange={(e) => setNewFlight({ ...newFlight, flightNumber: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Origin"
+                    value={newFlight.origin}
+                    onChange={(e) => setNewFlight({ ...newFlight, origin: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Destination"
+                    value={newFlight.destination}
+                    onChange={(e) => setNewFlight({ ...newFlight, destination: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="datetime-local"
+                    placeholder="Departure Time"
+                    value={newFlight.departureTime}
+                    onChange={(e) => setNewFlight({ ...newFlight, departureTime: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="datetime-local"
+                    placeholder="Arrival Time"
+                    value={newFlight.arrivalTime}
+                    onChange={(e) => setNewFlight({ ...newFlight, arrivalTime: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Price"
+                    value={newFlight.price}
+                    onChange={(e) => setNewFlight({ ...newFlight, price: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Total Seats"
+                    value={newFlight.totalSeats}
+                    onChange={(e) => setNewFlight({ ...newFlight, totalSeats: e.target.value, availableSeats: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Aircraft Type"
+                    value={newFlight.aircraftType}
+                    onChange={(e) => setNewFlight({ ...newFlight, aircraftType: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Airline"
+                    value={newFlight.airline}
+                    onChange={(e) => setNewFlight({ ...newFlight, airline: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <button
+                  onClick={handleAddFlight}
+                  disabled={loading}
+                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                >
+                  {loading ? 'Adding...' : 'Add Flight'}
+                </button>
+              </div>
+
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Existing Flights</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Flight #</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Route</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Departure</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Price</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Seats</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {flights.map((flight) => (
+                        <tr key={flight.id}>
+                          <td className="px-6 py-4 whitespace-nowrap font-medium">{flight.flightNumber}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{flight.origin} → {flight.destination}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{new Date(flight.departureTime).toLocaleString()}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">${flight.price}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{flight.availableSeats}/{flight.totalSeats}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeleteFlight(flight.id)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
@@ -285,151 +743,264 @@ const AdminPanel = () => {
           {activeTab === 'promotions' && (
             <div className="space-y-6">
               <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Create New Promotion</h3>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <h3 className="text-xl font-bold mb-4">Add New Promotion</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <input
                     type="text"
                     placeholder="Promo Code"
                     value={newPromo.code}
                     onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={newPromo.description}
+                    onChange={(e) => setNewPromo({ ...newPromo, description: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <select
+                    value={newPromo.discountType}
+                    onChange={(e) => setNewPromo({ ...newPromo, discountType: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  >
+                    <option value="percentage">Percentage</option>
+                    <option value="fixed_amount">Fixed Amount</option>
+                  </select>
+                  <input
+                    type="number"
+                    placeholder={newPromo.discountType === 'percentage' ? 'Discount (%)' : 'Discount Amount ($)'}
+                    value={newPromo.discountValue}
+                    onChange={(e) => setNewPromo({ ...newPromo, discountValue: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <input
                     type="number"
-                    placeholder="Discount %"
-                    value={newPromo.discount}
-                    onChange={(e) => setNewPromo({ ...newPromo, discount: e.target.value })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    placeholder="Min Purchase Amount"
+                    value={newPromo.minPurchaseAmount}
+                    onChange={(e) => setNewPromo({ ...newPromo, minPurchaseAmount: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
                   <input
-                    type="date"
-                    value={newPromo.expiryDate}
-                    onChange={(e) => setNewPromo({ ...newPromo, expiryDate: e.target.value })}
-                    className="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
+                    type="number"
+                    placeholder="Max Discount Amount (optional)"
+                    value={newPromo.maxDiscountAmount}
+                    onChange={(e) => setNewPromo({ ...newPromo, maxDiscountAmount: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <button onClick={handleAddPromotion} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold smooth-transition">
-                    Create Promotion
-                  </button>
+                  <input
+                    type="datetime-local"
+                    placeholder="Valid From"
+                    value={newPromo.validFrom}
+                    onChange={(e) => setNewPromo({ ...newPromo, validFrom: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="datetime-local"
+                    placeholder="Valid Until"
+                    value={newPromo.validUntil}
+                    onChange={(e) => setNewPromo({ ...newPromo, validUntil: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Usage Limit (optional)"
+                    value={newPromo.usageLimit}
+                    onChange={(e) => setNewPromo({ ...newPromo, usageLimit: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
                 </div>
+                <button
+                  onClick={handleAddPromotion}
+                  disabled={loading}
+                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                >
+                  {loading ? 'Adding...' : 'Add Promotion'}
+                </button>
               </div>
 
               <div className="bg-white border border-gray-200 rounded-lg p-6">
-                <h3 className="text-xl font-bold text-gray-900 mb-6">Active Promotions</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {promotions.map((promo) => (
-                    <div key={promo.id} className="p-6 border border-gray-200 rounded-lg hover:border-blue-300 smooth-transition">
-                      <div className="flex items-start justify-between mb-4">
-                        <div>
-                          <code className="text-xl font-bold text-blue-600">{promo.code}</code>
-                          <p className="text-sm text-gray-600 mt-1">Expires: {new Date(promo.expiryDate).toLocaleDateString()}</p>
-                        </div>
-                        <span className={`px-3 py-1 rounded text-sm font-semibold ${promo.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}`}>
-                          {promo.active ? 'Active' : 'Expired'}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-3xl font-bold text-gray-900">{promo.discount}%</p>
-                          <p className="text-sm text-gray-500">Discount</p>
-                        </div>
-                        <div className="text-right">
-                          <p className="text-2xl font-bold text-gray-900">{promo.uses}</p>
-                          <p className="text-sm text-gray-500">Times Used</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <h3 className="text-xl font-bold mb-4">Existing Promotions</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Code</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Discount</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Valid Until</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Uses</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {promotions.map((promo) => (
+                        <tr key={promo.id}>
+                          <td className="px-6 py-4 whitespace-nowrap font-mono font-bold">{promo.code}</td>
+                          <td className="px-6 py-4">{promo.description}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            {promo.discount_type === 'percentage' ? `${promo.discount_value}%` : `$${promo.discount_value}`}
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">{new Date(promo.valid_until).toLocaleDateString()}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{promo.times_used || 0}/{promo.usage_limit || '∞'}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 py-1 rounded-full text-xs ${promo.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {promo.is_active ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeletePromotion(promo.id)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Schedule Tab */}
-          {activeTab === 'schedule' && (
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-6">Flight Schedule Management</h3>
-              <div className="space-y-4">
-                {flights.map((flight) => (
-                  <div key={flight.id} className="flex items-center justify-between p-6 border border-gray-200 rounded-lg hover:border-blue-300 smooth-transition">
-                    <div className="flex items-center space-x-6">
-                      <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
-                        <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                        </svg>
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 text-lg">{flight.flightNumber}</h4>
-                        <p className="text-gray-600">{flight.route}</p>
-                        <p className="text-sm text-gray-500">
-                          {new Date(flight.departureTime).toLocaleString('en-US', { 
-                            month: 'short', 
-                            day: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit'
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <span className={`px-4 py-2 rounded font-semibold capitalize ${
-                        flight.status === 'scheduled' ? 'bg-blue-100 text-blue-700' :
-                        flight.status === 'cancelled' ? 'bg-red-100 text-red-700' :
-                        'bg-green-100 text-green-700'
-                      }`}>
-                        {flight.status}
-                      </span>
-                      {flight.status === 'scheduled' && (
-                        <button
-                          onClick={() => handleCancelFlight(flight.id)}
-                          className="px-4 py-2 border-2 border-red-500 text-red-500 rounded-lg font-semibold hover:bg-red-50 smooth-transition"
-                        >
-                          Cancel Flight
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
+          {/* Policies Tab */}
+          {activeTab === 'policies' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Add Cancellation Policy</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <input
+                    type="text"
+                    placeholder="Policy Name"
+                    value={newPolicy.policyName}
+                    onChange={(e) => setNewPolicy({ ...newPolicy, policyName: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Description"
+                    value={newPolicy.description}
+                    onChange={(e) => setNewPolicy({ ...newPolicy, description: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Hours Before Departure"
+                    value={newPolicy.hoursBeforeDeparture}
+                    onChange={(e) => setNewPolicy({ ...newPolicy, hoursBeforeDeparture: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Refund Percentage (0-100)"
+                    value={newPolicy.refundPercentage}
+                    onChange={(e) => setNewPolicy({ ...newPolicy, refundPercentage: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="Cancellation Fee"
+                    value={newPolicy.cancellationFee}
+                    onChange={(e) => setNewPolicy({ ...newPolicy, cancellationFee: e.target.value })}
+                    className="px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+                <button
+                  onClick={handleAddPolicy}
+                  disabled={loading}
+                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                >
+                  {loading ? 'Adding...' : 'Add Policy'}
+                </button>
+              </div>
+
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Existing Policies</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Policy Name</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Description</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Hours Before</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Refund %</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Fee</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {policies.map((policy) => (
+                        <tr key={policy.id}>
+                          <td className="px-6 py-4 whitespace-nowrap font-medium">{policy.policyName}</td>
+                          <td className="px-6 py-4">{policy.description}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{policy.hoursBeforeDeparture}h</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{policy.refundPercentage}%</td>
+                          <td className="px-6 py-4 whitespace-nowrap">${policy.cancellationFee}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <span className={`px-2 py-1 rounded-full text-xs ${policy.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {policy.isActive ? 'Active' : 'Inactive'}
+                            </span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <button
+                              onClick={() => handleDeletePolicy(policy.id)}
+                              className="text-red-600 hover:text-red-800"
+                            >
+                              Delete
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
 
-          {/* Support Tab */}
-          {activeTab === 'support' && (
-            <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-6">Customer Support Tickets</h3>
-              <div className="space-y-4">
-                {tickets.map((ticket) => (
-                  <div key={ticket.id} className="p-6 border border-gray-200 rounded-lg hover:border-blue-300 smooth-transition">
-                    <div className="flex items-start justify-between mb-4">
-                      <div className="flex-1">
-                        <div className="flex items-center space-x-3 mb-2">
-                          <h4 className="font-bold text-gray-900 text-lg">{ticket.subject}</h4>
-                          <span className={`px-3 py-1 rounded text-xs font-semibold ${
-                            ticket.priority === 'high' ? 'bg-red-100 text-red-700' :
-                            ticket.priority === 'medium' ? 'bg-yellow-100 text-yellow-700' :
-                            'bg-green-100 text-green-700'
-                          }`}>
-                            {ticket.priority} priority
-                          </span>
-                        </div>
-                        <p className="text-gray-600">From: {ticket.user}</p>
-                        <p className="text-sm text-gray-500">{new Date(ticket.date).toLocaleDateString()}</p>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <select
-                          value={ticket.status}
-                          onChange={(e) => handleUpdateTicket(ticket.id, e.target.value)}
-                          className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 smooth-transition"
-                        >
-                          <option value="open">Open</option>
-                          <option value="in-progress">In Progress</option>
-                          <option value="resolved">Resolved</option>
-                          <option value="closed">Closed</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+          {/* Reports Tab */}
+          {activeTab === 'reports' && (
+            <div className="space-y-6">
+              <div className="bg-white border border-gray-200 rounded-lg p-6">
+                <h3 className="text-xl font-bold mb-4">Flight Performance Report</h3>
+                <div className="overflow-x-auto">
+                  <table className="w-full">
+                    <thead className="bg-gray-50">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Flight #</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Route</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Occupancy</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Bookings</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Revenue</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                      {flightPerformance.map((flight) => (
+                        <tr key={flight.flight_id}>
+                          <td className="px-6 py-4 whitespace-nowrap font-medium">{flight.flight_number}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">{flight.origin} → {flight.destination}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">
+                            <div className="flex items-center">
+                              <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                <div
+                                  className="bg-blue-600 h-2 rounded-full"
+                                  style={{ width: `${flight.occupancy_rate}%` }}
+                                ></div>
+                              </div>
+                              <span>{flight.occupancy_rate}%</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap">{flight.booking_count}</td>
+                          <td className="px-6 py-4 whitespace-nowrap">${flight.total_revenue?.toLocaleString() || 0}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
