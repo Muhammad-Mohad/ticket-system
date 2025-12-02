@@ -14,6 +14,7 @@ public class Booking {
     private String status;
     private double totalPrice;
     private LocalDateTime bookingDate;
+    private UUID transactionId; // For grouping multiple bookings in one transaction
     private Flight flight;
 
     public Booking() {
@@ -113,6 +114,14 @@ public class Booking {
 
     public void setBookingDate(LocalDateTime bookingDate) {
         this.bookingDate = bookingDate;
+    }
+
+    public UUID getTransactionId() {
+        return transactionId;
+    }
+
+    public void setTransactionId(UUID transactionId) {
+        this.transactionId = transactionId;
     }
 
     public Flight getFlight() {

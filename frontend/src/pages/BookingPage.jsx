@@ -9,12 +9,15 @@ const BookingPage = () => {
   
   const [flight, setFlight] = useState(null);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
-  const [selectedSeat, setSelectedSeat] = useState(null);
-  const [passengerInfo, setPassengerInfo] = useState({
-    name: user.username || '',
-    email: user.email || '',
-    phone: ''
-  });
+  const [selectedSeats, setSelectedSeats] = useState([]); // Changed to array
+  const [passengerCount, setPassengerCount] = useState(1); // Number of passengers
+  const [passengers, setPassengers] = useState([
+    {
+      name: user.username || '',
+      email: user.email || '',
+      phone: ''
+    }
+  ]);
   const [loading, setLoading] = useState(true);
   const [booking, setBooking] = useState(false);
 
@@ -22,6 +25,23 @@ const BookingPage = () => {
     fetchFlightDetails();
     fetchOccupiedSeats();
   }, [flightId]);
+
+  useEffect(() => {
+    // Update passengers array when count changes
+    const newPassengers = [];
+    for (let i = 0; i < passengerCount; i++) {
+      if (passengers[i]) {
+        newPassengers.push(passengers[i]);
+      } else {
+        newPassengers.push({
+          name: i === 0 ? (user.username || '') : '',
+          email: i === 0 ? (user.email || '') : '',
+          phone: ''
+        });
+      }
+    }
+    setPassengers(newPassengers);
+  }, [passengerCount]);
 
   const fetchFlightDetails = async () => {
     try {
@@ -65,61 +85,83 @@ const BookingPage = () => {
   };
 
   const handleSeatClick = (seat) => {
-    if (!occupiedSeats.includes(seat)) {
-      setSelectedSeat(seat);
+    if (occupiedSeats.includes(seat)) return;
+
+    if (selectedSeats.includes(seat)) {
+      // Deselect seat
+      setSelectedSeats(selectedSeats.filter(s => s !== seat));
+    } else {
+      // Select seat (limit to passenger count)
+      if (selectedSeats.length < passengerCount) {
+        setSelectedSeats([...selectedSeats, seat]);
+      } else {
+        alert(`You can only select ${passengerCount} seat(s) for ${passengerCount} passenger(s)`);
+      }
     }
   };
 
-  const handleBooking = async () => {
-    if (!selectedSeat) {
-      alert('Please select a seat');
-      return;
+  const handlePassengerInfoChange = (index, field, value) => {
+    const newPassengers = [...passengers];
+    newPassengers[index][field] = value;
+    setPassengers(newPassengers);
+  };
+
+  const validateBooking = () => {
+    if (selectedSeats.length !== passengerCount) {
+      alert(`Please select ${passengerCount} seat(s) for ${passengerCount} passenger(s)`);
+      return false;
     }
 
-    // Validate passenger info
-    if (!passengerInfo.name || !passengerInfo.email || !passengerInfo.phone) {
-      alert('Please fill in all passenger information');
-      return;
+    for (let i = 0; i < passengers.length; i++) {
+      if (!passengers[i].name || !passengers[i].email || !passengers[i].phone) {
+        alert(`Please fill in all information for Passenger ${i + 1}`);
+        return false;
+      }
     }
+
+    return true;
+  };
+
+  const handleBooking = async () => {
+    if (!validateBooking()) return;
 
     setBooking(true);
     try {
       const now = new Date();
+      const bookingDate = now.toISOString().slice(0, 19); // "2025-12-01T10:25:30"
 
-      // Format for LocalDateTime: "2025-12-01T10:25:00" (ISO format)
-      const bookingDate = now.getFullYear() + '-' +
-                         String(now.getMonth() + 1).padStart(2, '0') + '-' +
-                         String(now.getDate()).padStart(2, '0') + 'T' +
-                         String(now.getHours()).padStart(2, '0') + ':' +
-                         String(now.getMinutes()).padStart(2, '0') + ':' +
-                         String(now.getSeconds()).padStart(2, '0');
-
-      const bookingData = {
-        userId: user.id,  // UUID string
-        flightId: flightId,  // UUID string
-        passengerName: passengerInfo.name,
-        passengerEmail: passengerInfo.email,
-        passengerPhone: passengerInfo.phone,
-        seatNumber: selectedSeat,
+      // Create booking array for bulk booking
+      const bookings = selectedSeats.map((seat, index) => ({
+        userId: user.id,
+        flightId: flightId,
+        passengerName: passengers[index].name,
+        passengerEmail: passengers[index].email,
+        passengerPhone: passengers[index].phone,
+        seatNumber: seat,
         status: 'confirmed',
         totalPrice: flight.price,
-        bookingDate: bookingDate  // Now in ISO format: "2025-12-01T10:25:30"
-      };
+        bookingDate: bookingDate
+      }));
 
-      console.log('Sending booking data:', bookingData);
+      console.log('Sending bulk booking:', bookings);
 
-      const response = await fetch('http://localhost:8080/api/bookings', {
+      // Use bulk booking endpoint
+      const response = await fetch('http://localhost:8080/api/bookings/bulk', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(bookingData),
+        body: JSON.stringify(bookings),
       });
 
       if (response.ok) {
-        const bookingId = await response.text();
-        alert(`Booking successful! Booking ID: ${bookingId}`);
-        navigate('/my-bookings');
+        const result = await response.json();
+        if (result.success) {
+          alert(`Booking successful! ${result.message}\nTransaction ID: ${result.transactionId}`);
+          navigate('/my-bookings');
+        } else {
+          alert(`Booking failed: ${result.error}`);
+        }
       } else {
         const errorText = await response.text();
         alert(`Booking failed: ${errorText}`);
@@ -154,6 +196,8 @@ const BookingPage = () => {
     );
   }
 
+  const totalPrice = flight.price * passengerCount;
+
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -166,10 +210,38 @@ const BookingPage = () => {
 
         <main className="p-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Seat Selection */}
-            <div className="lg:col-span-2">
+            {/* Left Column - Seat Selection & Passenger Info */}
+            <div className="lg:col-span-2 space-y-6">
+              
+              {/* Number of Passengers */}
               <div className="bg-white rounded-lg border border-gray-200 p-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Select Your Seat</h2>
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Number of Passengers</h2>
+                <div className="flex items-center space-x-4">
+                  <label className="text-sm font-medium text-gray-700">Select number of passengers:</label>
+                  <select
+                    value={passengerCount}
+                    onChange={(e) => {
+                      const count = parseInt(e.target.value);
+                      setPassengerCount(count);
+                      setSelectedSeats([]); // Reset seat selection
+                    }}
+                    className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    {[1, 2, 3, 4, 5, 6].map(num => (
+                      <option key={num} value={num}>{num} Passenger{num > 1 ? 's' : ''}</option>
+                    ))}
+                  </select>
+                </div>
+                <p className="text-sm text-gray-500 mt-2">
+                  Please select {passengerCount} seat{passengerCount > 1 ? 's' : ''} below
+                </p>
+              </div>
+
+              {/* Seat Selection */}
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                  Select Seats ({selectedSeats.length}/{passengerCount})
+                </h2>
 
                 <div className="mb-4 flex items-center space-x-6 text-sm">
                   <div className="flex items-center space-x-2">
@@ -189,7 +261,7 @@ const BookingPage = () => {
                 <div className="grid grid-cols-6 gap-3">
                   {generateSeats().map((seat) => {
                     const isOccupied = occupiedSeats.includes(seat);
-                    const isSelected = selectedSeat === seat;
+                    const isSelected = selectedSeats.includes(seat);
 
                     return (
                       <button
@@ -209,47 +281,64 @@ const BookingPage = () => {
                     );
                   })}
                 </div>
+
+                {selectedSeats.length > 0 && (
+                  <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <p className="text-sm font-medium text-blue-900">
+                      Selected Seats: {selectedSeats.join(', ')}
+                    </p>
+                  </div>
+                )}
               </div>
 
               {/* Passenger Information */}
-              <div className="bg-white rounded-lg border border-gray-200 p-6 mt-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Passenger Information</h2>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
-                    <input
-                      type="text"
-                      value={passengerInfo.name}
-                      onChange={(e) => setPassengerInfo({...passengerInfo, name: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
-                    <input
-                      type="email"
-                      value={passengerInfo.email}
-                      onChange={(e) => setPassengerInfo({...passengerInfo, email: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
-                  </div>
-                  <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
-                    <input
-                      type="tel"
-                      value={passengerInfo.phone}
-                      onChange={(e) => setPassengerInfo({...passengerInfo, phone: e.target.value})}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      required
-                    />
+              {passengers.map((passenger, index) => (
+                <div key={index} className="bg-white rounded-lg border border-gray-200 p-6">
+                  <h2 className="text-lg font-semibold text-gray-900 mb-4">
+                    Passenger {index + 1} Information
+                    {selectedSeats[index] && (
+                      <span className="ml-2 text-sm font-normal text-blue-600">
+                        (Seat: {selectedSeats[index]})
+                      </span>
+                    )}
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                      <input
+                        type="text"
+                        value={passenger.name}
+                        onChange={(e) => handlePassengerInfoChange(index, 'name', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Email *</label>
+                      <input
+                        type="email"
+                        value={passenger.email}
+                        onChange={(e) => handlePassengerInfoChange(index, 'email', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
+                    <div className="md:col-span-2">
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                      <input
+                        type="tel"
+                        value={passenger.phone}
+                        onChange={(e) => handlePassengerInfoChange(index, 'phone', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        required
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
+              ))}
             </div>
 
-            {/* Booking Summary */}
+            {/* Right Column - Booking Summary */}
             <div>
               <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-8">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Booking Summary</h2>
@@ -270,25 +359,44 @@ const BookingPage = () => {
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Seat</span>
-                    <span className="font-medium">{selectedSeat || 'Not selected'}</span>
+                    <span className="text-gray-600">Passengers</span>
+                    <span className="font-medium">{passengerCount}</span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Seats</span>
+                    <span className="font-medium">
+                      {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Not selected'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-600">Price per ticket</span>
+                    <span className="font-medium">${flight.price}</span>
                   </div>
                 </div>
 
                 <div className="border-t border-gray-200 pt-4 mb-6">
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Total Price</span>
-                    <span className="text-2xl font-bold text-blue-600">${flight.price}</span>
+                    <span className="text-2xl font-bold text-blue-600">${totalPrice}</span>
                   </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {passengerCount} × ${flight.price}
+                  </p>
                 </div>
 
                 <button
                   onClick={handleBooking}
-                  disabled={!selectedSeat || booking || !passengerInfo.name || !passengerInfo.email || !passengerInfo.phone}
+                  disabled={selectedSeats.length !== passengerCount || booking}
                   className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {booking ? 'Processing...' : 'Confirm Booking'}
+                  {booking ? 'Processing...' : `Confirm Booking (${passengerCount} ticket${passengerCount > 1 ? 's' : ''})`}
                 </button>
+
+                {selectedSeats.length !== passengerCount && (
+                  <p className="text-xs text-red-600 mt-2 text-center">
+                    Please select {passengerCount} seat{passengerCount > 1 ? 's' : ''}
+                  </p>
+                )}
               </div>
             </div>
           </div>

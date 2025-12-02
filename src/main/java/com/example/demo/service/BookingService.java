@@ -8,7 +8,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -52,6 +55,43 @@ public class BookingService {
         flightRepository.updateAvailableSeats(booking.getFlightId(), -1);
 
         return savedBooking.getId();
+    }
+
+    /**
+     * Create multiple bookings in one transaction
+     * All bookings share the same transaction ID
+     */
+    @Transactional
+    public Map<String, Object> createBulkBookings(List<Booking> bookings) {
+        Map<String, Object> result = new HashMap<>();
+        List<UUID> bookingIds = new ArrayList<>();
+        UUID transactionId = UUID.randomUUID();
+
+        try {
+            for (Booking booking : bookings) {
+                // Set transaction ID for all bookings
+                booking.setTransactionId(transactionId);
+
+                // Create individual booking
+                UUID bookingId = createBooking(booking);
+                if (bookingId == null) {
+                    // If any booking fails, rollback all
+                    throw new RuntimeException("Failed to book seat " + booking.getSeatNumber());
+                }
+                bookingIds.add(bookingId);
+            }
+
+            result.put("success", true);
+            result.put("transactionId", transactionId);
+            result.put("bookingIds", bookingIds);
+            result.put("message", "Successfully booked " + bookingIds.size() + " ticket(s)");
+            return result;
+
+        } catch (Exception e) {
+            result.put("success", false);
+            result.put("error", e.getMessage());
+            return result;
+        }
     }
 
     public List<Booking> getUserBookings(UUID userId) {
