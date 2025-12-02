@@ -192,11 +192,59 @@ INSERT INTO flights (flight_number, origin, destination, departure_time, arrival
 ('SK301', 'Chicago', 'Miami', '2025-12-06 09:30:00+00', '2025-12-06 13:00:00+00', 249.99, 150, 150, 'Airbus A320', 'SkyBook Airlines'),
 ('SK302', 'Miami', 'Chicago', '2025-12-06 15:30:00+00', '2025-12-06 19:00:00+00', 249.99, 150, 150, 'Airbus A320', 'SkyBook Airlines'),
 ('SK401', 'San Francisco', 'Tokyo', '2025-12-07 13:00:00+00', '2025-12-08 08:30:00+00', 1299.99, 250, 250, 'Boeing 777', 'SkyBook Airlines'),
-('SK402', 'Tokyo', 'San Francisco', '2025-12-08 11:00:00+00', '2025-12-08 20:30:00+00', 1299.99, 250, 250, 'Boeing 777', 'SkyBook Airlines'),
+('SK402', 'Tokyo', 'San Francisco', '2025-12-08 11:00:00+00', '2025-12-09 06:30:00+00', 1299.99, 250, 250, 'Boeing 777', 'SkyBook Airlines'),
 ('SK501', 'Boston', 'Paris', '2025-12-09 20:00:00+00', '2025-12-10 09:00:00+00', 899.99, 220, 220, 'Boeing 787', 'SkyBook Airlines'),
 ('SK502', 'Paris', 'Boston', '2025-12-10 14:00:00+00', '2025-12-10 16:30:00+00', 899.99, 220, 220, 'Boeing 787', 'SkyBook Airlines')
 ON CONFLICT (flight_number) DO NOTHING;
 
+INSERT INTO users (username, password, email, role)
+VALUES 
+('haider', '123456', 'haider@example.com', 'user'),
+('izen', '123456', 'izen@example.com', 'user')
+ON CONFLICT (username) DO NOTHING;
+
+
+INSERT INTO flights 
+(flight_number, origin, destination, departure_time, arrival_time, price,
+ total_seats, available_seats, aircraft_type, airline)
+VALUES
+('SK601', 'Dubai', 'Singapore', '2025-12-11 09:00:00+00', '2025-12-11 17:00:00+00',
+ 499.99, 180, 180, 'Airbus A350', 'SkyBook Airlines'),
+
+('SK602', 'Singapore', 'Dubai', '2025-12-12 13:00:00+00', '2025-12-12 21:00:00+00',
+ 499.99, 180, 180, 'Airbus A350', 'SkyBook Airlines')
+ON CONFLICT (flight_number) DO NOTHING;
+
+INSERT INTO bookings 
+(user_id, flight_id, passenger_name, passenger_email, passenger_phone, seat_number, status, total_price)
+VALUES
+('97e08fa7-48ff-454a-aa82-1795447636be', '54b724ad-f8dc-479a-8f19-bca54bc868c8',
+ 'John Doe', 'john@example.com', '+1-555-1111', '12A', 'confirmed', 499.99),
+
+('a1aef06a-8974-49e0-9c7e-0002ac4dde70', '2c395702-0ca2-4919-b3b8-4fb472510420',
+ 'Sara Smith', 'sara@example.com', '+1-555-2222', '3C', 'confirmed', 499.99);
+
+
+ INSERT INTO seats (flight_id, seat_number, is_occupied, booking_id)
+VALUES
+('54b724ad-f8dc-479a-8f19-bca54bc868c8', '12A', TRUE,
+ (SELECT id FROM bookings WHERE seat_number = '12A' LIMIT 1)),
+
+('2c395702-0ca2-4919-b3b8-4fb472510420', '3C', TRUE,
+ (SELECT id FROM bookings WHERE seat_number = '3C' LIMIT 1));
+
+
+INSERT INTO password_reset_tokens (user_id, token, expires_at, used)
+VALUES
+('97e08fa7-48ff-454a-aa82-1795447636be', 'reset_token_12345', NOW() + INTERVAL '1 hour', FALSE),
+('a1aef06a-8974-49e0-9c7e-0002ac4dde70', 'reset_token_67890', NOW() + INTERVAL '2 hours', FALSE);
+
+
+
+
+SELECT id FROM users LIMIT 2;
+
+SELECT id FROM flights ORDER BY created_at DESC LIMIT 2
 -- =====================================================
 -- FUNCTIONS AND STORED PROCEDURES
 -- =====================================================

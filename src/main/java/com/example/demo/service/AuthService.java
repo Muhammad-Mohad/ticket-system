@@ -16,10 +16,12 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final JdbcTemplate jdbcTemplate;
+    private final EmailService emailService;
 
-    public AuthService(UserRepository userRepository, JdbcTemplate jdbcTemplate) {
+    public AuthService(UserRepository userRepository, JdbcTemplate jdbcTemplate, EmailService emailService) {
         this.userRepository = userRepository;
         this.jdbcTemplate = jdbcTemplate;
+        this.emailService = emailService;
     }
 
     public User login(String usernameOrEmail, String password) {
@@ -41,7 +43,10 @@ public class AuthService {
         if (userRepository.existsByUsername(user.getUsername()) || userRepository.existsByEmail(user.getEmail())) {
             return false;
         }
-        user.setRole("user");
+        // Allow role to be set from frontend, default to 'user' if null/empty
+        if (user.getRole() == null || user.getRole().trim().isEmpty()) {
+            user.setRole("user");
+        }
         userRepository.save(user);
         return true;
     }
@@ -70,6 +75,17 @@ public class AuthService {
 
             String sql = "INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES (?::uuid, ?, ?)";
             jdbcTemplate.update(sql, user.getId().toString(), token, expiresAt);
+
+            // Send Email
+            String resetLink = "http://localhost:5173/reset-password?token=" + token;
+            String subject = "Password Reset Request";
+            String body = "Hello " + user.getUsername() + ",\n\n" +
+                    "You have requested to reset your password. Click the link below to reset it:\n" +
+                    resetLink + "\n\n" +
+                    "If you did not request this, please ignore this email.\n\n" +
+                    "Best regards,\nTicketFlow Team";
+            
+            emailService.sendEmail(email, subject, body);
 
             return token;
         }

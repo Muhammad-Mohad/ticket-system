@@ -8,7 +8,8 @@ const Signup = () => {
     email: '',
     phoneNumber: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    role: 'user'
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -46,7 +47,7 @@ const Signup = () => {
           email: formData.email,
           phoneNumber: formData.phoneNumber,
           password: formData.password,
-          role: 'user'
+          role: formData.role
         }),
       });
 
@@ -149,6 +150,22 @@ const Signup = () => {
                 placeholder="+1 (555) 000-0000"
                 required
               />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Sign Up As
+              </label>
+              <select
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+              >
+                <option value="user">Customer</option>
+                <option value="support">Support Staff</option>
+                <option value="admin">Admin</option>
+              </select>
             </div>
 
             <div>
