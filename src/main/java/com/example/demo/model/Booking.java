@@ -12,17 +12,23 @@ public class Booking {
     private String passengerPhone;
     private String seatNumber;
     private String status;
-    private double totalPrice;
+    private java.math.BigDecimal totalPrice;
     private LocalDateTime bookingDate;
-    private UUID transactionId; // For grouping multiple bookings in one transaction
+    private UUID transactionId;
     private Flight flight;
+
+    // New fields for payment & pricing
+    private String paymentStatus;
+    private java.math.BigDecimal discountAmount;
+    private String discountCode;
+    private LocalDateTime paymentDeadline;
 
     public Booking() {
     }
 
     public Booking(UUID id, UUID userId, UUID flightId, String passengerName,
             String passengerEmail, String passengerPhone, String seatNumber,
-            String status, double totalPrice, LocalDateTime bookingDate) {
+            String status, java.math.BigDecimal totalPrice, LocalDateTime bookingDate) {
         this.id = id;
         this.userId = userId;
         this.flightId = flightId;
@@ -100,11 +106,11 @@ public class Booking {
         this.status = status;
     }
 
-    public double getTotalPrice() {
+    public java.math.BigDecimal getTotalPrice() {
         return totalPrice;
     }
 
-    public void setTotalPrice(double totalPrice) {
+    public void setTotalPrice(java.math.BigDecimal totalPrice) {
         this.totalPrice = totalPrice;
     }
 
@@ -130,5 +136,37 @@ public class Booking {
 
     public void setFlight(Flight flight) {
         this.flight = flight;
+    }
+
+    public String getPaymentStatus() {
+        return paymentStatus;
+    }
+
+    public void setPaymentStatus(String paymentStatus) {
+        this.paymentStatus = paymentStatus;
+    }
+
+    public java.math.BigDecimal getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(java.math.BigDecimal discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
+    public String getDiscountCode() {
+        return discountCode;
+    }
+
+    public void setDiscountCode(String discountCode) {
+        this.discountCode = discountCode;
+    }
+
+    public LocalDateTime getPaymentDeadline() {
+        return paymentDeadline;
+    }
+
+    public void setPaymentDeadline(LocalDateTime paymentDeadline) {
+        this.paymentDeadline = paymentDeadline;
     }
 }

@@ -25,18 +25,24 @@ public class JdbcFlightRepository implements FlightRepository {
     OffsetDateTime departureODT = rs.getObject("departure_time", OffsetDateTime.class);
     OffsetDateTime arrivalODT = rs.getObject("arrival_time", OffsetDateTime.class);
 
-    return new Flight(
+    Flight flight = new Flight(
         UUID.fromString(rs.getString("id")),
         rs.getString("flight_number"),
         rs.getString("origin"),
         rs.getString("destination"),
         departureODT.toLocalDateTime(),
         arrivalODT.toLocalDateTime(),
-        rs.getDouble("price"),
+        rs.getBigDecimal("price"),
         rs.getInt("total_seats"),
         rs.getInt("available_seats"),
         rs.getString("aircraft_type"),
         rs.getString("airline"));
+
+    flight.setEconomyPrice(rs.getBigDecimal("economy_price"));
+    flight.setBusinessPrice(rs.getBigDecimal("business_price"));
+    flight.setFirstClassPrice(rs.getBigDecimal("first_class_price"));
+
+    return flight;
   };
 
   @Override
@@ -62,9 +68,9 @@ public class JdbcFlightRepository implements FlightRepository {
     if (flight.getId() == null) {
       flight.setId(UUID.randomUUID());
     }
-    String sql = "INSERT INTO flights (id, flight_number, origin, destination, departure_time, arrival_time, price, total_seats, available_seats, aircraft_type, airline) "
+    String sql = "INSERT INTO flights (id, flight_number, origin, destination, departure_time, arrival_time, price, total_seats, available_seats, aircraft_type, airline, economy_price, business_price, first_class_price) "
         +
-        "VALUES (?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        "VALUES (?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     OffsetDateTime departureTime = flight.getDepartureTime().atOffset(java.time.ZoneOffset.UTC);
     OffsetDateTime arrivalTime = flight.getArrivalTime().atOffset(java.time.ZoneOffset.UTC);
 
@@ -79,7 +85,10 @@ public class JdbcFlightRepository implements FlightRepository {
         flight.getTotalSeats(),
         flight.getAvailableSeats(),
         flight.getAircraftType(),
-        flight.getAirline());
+        flight.getAirline(),
+        flight.getEconomyPrice(),
+        flight.getBusinessPrice(),
+        flight.getFirstClassPrice());
     return flight;
   }
 

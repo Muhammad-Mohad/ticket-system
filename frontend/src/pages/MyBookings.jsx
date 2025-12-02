@@ -237,7 +237,11 @@ const MyBookings = () => {
                           <div>
                             <p className="text-sm text-gray-500 mb-1">Total Price</p>
                             <p className="text-2xl font-bold text-gray-900 mb-2">${booking.totalPrice}</p>
-                            <p className="text-xs text-gray-500">Paid via Card</p>
+                            <div className="text-xs text-gray-500">
+                                Payment: <span className={`font-semibold capitalize ${booking.paymentStatus === 'completed' ? 'text-green-600' : 'text-yellow-600'}`}>
+                                    {booking.paymentStatus || 'Pending'}
+                                </span>
+                            </div>
                           </div>
 
                           <div className="space-y-2 mt-4">

@@ -7,6 +7,7 @@ import com.example.demo.repository.FlightRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -43,6 +44,19 @@ public class BookingService {
         // Set booking date if not set
         if (booking.getBookingDate() == null) {
             booking.setBookingDate(LocalDateTime.now());
+        }
+        
+        // Set payment defaults
+        if (booking.getPaymentStatus() == null) {
+            booking.setPaymentStatus("pending");
+        }
+        if (booking.getPaymentDeadline() == null) {
+            booking.setPaymentDeadline(LocalDateTime.now().plusHours(24));
+        }
+        
+        // Calculate price if not set (fallback)
+        if (booking.getTotalPrice() == null) {
+            booking.setTotalPrice(flight.getPrice());
         }
 
         // Save booking
@@ -119,6 +133,7 @@ public class BookingService {
 
         // Update status
         bookingRepository.updateStatus(bookingId, "cancelled");
+        bookingRepository.updatePaymentStatus(bookingId, "cancelled"); // Also update payment status
 
         // Free up the seat
         bookingRepository.freeSeat(booking.getFlightId(), booking.getSeatNumber());
@@ -127,5 +142,20 @@ public class BookingService {
         flightRepository.updateAvailableSeats(booking.getFlightId(), 1);
 
         return true;
+    }
+    
+    public BigDecimal calculateFare(UUID flightId, String seatClass, int passengers) {
+        Flight flight = flightRepository.findById(flightId).orElseThrow(() -> new RuntimeException("Flight not found"));
+        BigDecimal basePrice = flight.getPrice();
+        
+        if ("business".equalsIgnoreCase(seatClass) && flight.getBusinessPrice() != null) {
+            basePrice = flight.getBusinessPrice();
+        } else if ("first".equalsIgnoreCase(seatClass) && flight.getFirstClassPrice() != null) {
+            basePrice = flight.getFirstClassPrice();
+        } else if ("economy".equalsIgnoreCase(seatClass) && flight.getEconomyPrice() != null) {
+            basePrice = flight.getEconomyPrice();
+        }
+        
+        return basePrice.multiply(BigDecimal.valueOf(passengers));
     }
 }

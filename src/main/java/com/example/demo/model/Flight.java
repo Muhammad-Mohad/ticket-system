@@ -10,18 +10,23 @@ public class Flight {
     private String destination;
     private LocalDateTime departureTime;
     private LocalDateTime arrivalTime;
-    private double price;
+    private java.math.BigDecimal price; // Base price (usually economy)
     private int totalSeats;
     private int availableSeats;
     private String aircraftType;
     private String airline;
+
+    // Class-based pricing
+    private java.math.BigDecimal economyPrice;
+    private java.math.BigDecimal businessPrice;
+    private java.math.BigDecimal firstClassPrice;
 
     public Flight() {
     }
 
     public Flight(UUID id, String flightNumber, String origin, String destination,
             LocalDateTime departureTime, LocalDateTime arrivalTime,
-            double price, int totalSeats, int availableSeats,
+            java.math.BigDecimal price, int totalSeats, int availableSeats,
             String aircraftType, String airline) {
         this.id = id;
         this.flightNumber = flightNumber;
@@ -85,11 +90,11 @@ public class Flight {
         this.arrivalTime = arrivalTime;
     }
 
-    public double getPrice() {
+    public java.math.BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(double price) {
+    public void setPrice(java.math.BigDecimal price) {
         this.price = price;
     }
 
@@ -123,6 +128,30 @@ public class Flight {
 
     public void setAirline(String airline) {
         this.airline = airline;
+    }
+
+    public java.math.BigDecimal getEconomyPrice() {
+        return economyPrice;
+    }
+
+    public void setEconomyPrice(java.math.BigDecimal economyPrice) {
+        this.economyPrice = economyPrice;
+    }
+
+    public java.math.BigDecimal getBusinessPrice() {
+        return businessPrice;
+    }
+
+    public void setBusinessPrice(java.math.BigDecimal businessPrice) {
+        this.businessPrice = businessPrice;
+    }
+
+    public java.math.BigDecimal getFirstClassPrice() {
+        return firstClassPrice;
+    }
+
+    public void setFirstClassPrice(java.math.BigDecimal firstClassPrice) {
+        this.firstClassPrice = firstClassPrice;
     }
 
     public String getDuration() {

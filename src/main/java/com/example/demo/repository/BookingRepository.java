@@ -14,6 +14,12 @@ public interface BookingRepository {
 
   void updateStatus(UUID id, String status);
 
+  void updatePaymentStatus(UUID id, String paymentStatus);
+
+  void updatePrice(UUID id, java.math.BigDecimal newPrice);
+
+  void updateDiscountDetails(UUID id, java.math.BigDecimal discountAmount, String discountCode);
+
   boolean isSeatOccupied(UUID flightId, String seatNumber);
 
   void markSeatOccupied(UUID flightId, String seatNumber, UUID bookingId);

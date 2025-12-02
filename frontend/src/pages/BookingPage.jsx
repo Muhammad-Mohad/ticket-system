@@ -9,8 +9,8 @@ const BookingPage = () => {
   
   const [flight, setFlight] = useState(null);
   const [occupiedSeats, setOccupiedSeats] = useState([]);
-  const [selectedSeats, setSelectedSeats] = useState([]); // Changed to array
-  const [passengerCount, setPassengerCount] = useState(1); // Number of passengers
+  const [selectedSeats, setSelectedSeats] = useState([]);
+  const [passengerCount, setPassengerCount] = useState(1);
   const [passengers, setPassengers] = useState([
     {
       name: user.username || '',
@@ -20,6 +20,14 @@ const BookingPage = () => {
   ]);
   const [loading, setLoading] = useState(true);
   const [booking, setBooking] = useState(false);
+  
+  // Payment & Pricing State
+  const [seatClass, setSeatClass] = useState('economy');
+  const [discountCode, setDiscountCode] = useState('');
+  const [discountAmount, setDiscountAmount] = useState(0);
+  const [paymentMethod, setPaymentMethod] = useState('credit_card');
+  const [cardNumber, setCardNumber] = useState('');
+  const [bookingStep, setBookingStep] = useState(1); // 1: Details, 2: Payment
 
   useEffect(() => {
     fetchFlightDetails();
@@ -88,10 +96,8 @@ const BookingPage = () => {
     if (occupiedSeats.includes(seat)) return;
 
     if (selectedSeats.includes(seat)) {
-      // Deselect seat
       setSelectedSeats(selectedSeats.filter(s => s !== seat));
     } else {
-      // Select seat (limit to passenger count)
       if (selectedSeats.length < passengerCount) {
         setSelectedSeats([...selectedSeats, seat]);
       } else {
@@ -118,19 +124,58 @@ const BookingPage = () => {
         return false;
       }
     }
-
     return true;
+  };
+
+  const getBasePrice = () => {
+    if (!flight) return 0;
+    if (seatClass === 'business') return flight.businessPrice || flight.price * 1.5;
+    if (seatClass === 'first') return flight.firstClassPrice || flight.price * 2.5;
+    return flight.economyPrice || flight.price;
+  };
+
+  const baseTotal = getBasePrice() * passengerCount;
+  const finalTotal = Math.max(0, baseTotal - discountAmount);
+
+  const handleApplyDiscount = async () => {
+    if (!discountCode) return;
+    try {
+      const response = await fetch('http://localhost:8080/api/payments/validate-discount', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: discountCode, amount: baseTotal })
+      });
+      const data = await response.json();
+      if (data.valid) {
+        setDiscountAmount(data.discountAmount);
+        alert(`Discount applied: $${data.discountAmount}`);
+      } else {
+        alert('Invalid or expired discount code');
+        setDiscountAmount(0);
+      }
+    } catch (error) {
+      console.error('Error validating discount:', error);
+    }
   };
 
   const handleBooking = async () => {
     if (!validateBooking()) return;
+    if (bookingStep === 1) {
+        setBookingStep(2);
+        return;
+    }
+    
+    if (!cardNumber || cardNumber.length < 16) {
+        alert('Please enter a valid card number');
+        return;
+    }
 
     setBooking(true);
     try {
       const now = new Date();
-      const bookingDate = now.toISOString().slice(0, 19); // "2025-12-01T10:25:30"
+      const bookingDate = now.toISOString().slice(0, 19);
 
-      // Create booking array for bulk booking
+      // 1. Create Bookings
       const bookings = selectedSeats.map((seat, index) => ({
         userId: user.id,
         flightId: flightId,
@@ -139,33 +184,50 @@ const BookingPage = () => {
         passengerPhone: passengers[index].phone,
         seatNumber: seat,
         status: 'confirmed',
-        totalPrice: flight.price,
-        bookingDate: bookingDate
+        totalPrice: getBasePrice(), // Per ticket price
+        bookingDate: bookingDate,
+        paymentStatus: 'pending',
+        discountCode: index === 0 ? discountCode : null, // Apply to first booking for tracking
+        discountAmount: index === 0 ? discountAmount : 0
       }));
 
-      console.log('Sending bulk booking:', bookings);
-
-      // Use bulk booking endpoint
-      const response = await fetch('http://localhost:8080/api/bookings/bulk', {
+      const bookingResponse = await fetch('http://localhost:8080/api/bookings/bulk', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(bookings),
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        if (result.success) {
-          alert(`Booking successful! ${result.message}\nTransaction ID: ${result.transactionId}`);
-          navigate('/my-bookings');
-        } else {
-          alert(`Booking failed: ${result.error}`);
-        }
-      } else {
-        const errorText = await response.text();
-        alert(`Booking failed: ${errorText}`);
+      if (!bookingResponse.ok) {
+        throw new Error('Booking failed');
       }
+
+      const bookingResult = await bookingResponse.json();
+      
+      // 2. Process Payment
+      const firstBookingId = bookingResult.bookingIds[0];
+      
+      const paymentResponse = await fetch('http://localhost:8080/api/payments/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            bookingId: firstBookingId,
+            paymentMethod: paymentMethod,
+            amount: finalTotal,
+            cardLastFour: cardNumber.slice(-4),
+            discountCode: discountCode
+        })
+      });
+      
+      const paymentResult = await paymentResponse.json();
+      
+      if (paymentResponse.ok && paymentResult.paymentStatus === 'completed') {
+          alert(`Booking & Payment Successful!\nTransaction ID: ${paymentResult.transactionId}`);
+          navigate('/my-bookings');
+      } else {
+          alert('Booking created but payment failed. Please retry payment from My Bookings.');
+          navigate('/my-bookings');
+      }
+
     } catch (error) {
       console.error('Error booking:', error);
       alert('Booking failed. Please try again.');
@@ -196,8 +258,6 @@ const BookingPage = () => {
     );
   }
 
-  const totalPrice = flight.price * passengerCount;
-
   return (
     <div className="flex h-screen bg-gray-50">
       <Sidebar />
@@ -210,9 +270,29 @@ const BookingPage = () => {
 
         <main className="p-8">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left Column - Seat Selection & Passenger Info */}
+            {/* Left Column */}
             <div className="lg:col-span-2 space-y-6">
               
+              {/* Class Selection */}
+              <div className="bg-white rounded-lg border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-4">Travel Class</h2>
+                <div className="flex space-x-4">
+                    {['economy', 'business', 'first'].map(cls => (
+                        <button
+                            key={cls}
+                            onClick={() => setSeatClass(cls)}
+                            className={`px-4 py-2 rounded-lg border capitalize ${
+                                seatClass === cls 
+                                ? 'bg-blue-600 text-white border-blue-600' 
+                                : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
+                            }`}
+                        >
+                            {cls}
+                        </button>
+                    ))}
+                </div>
+              </div>
+
               {/* Number of Passengers */}
               <div className="bg-white rounded-lg border border-gray-200 p-6">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Number of Passengers</h2>
@@ -223,7 +303,7 @@ const BookingPage = () => {
                     onChange={(e) => {
                       const count = parseInt(e.target.value);
                       setPassengerCount(count);
-                      setSelectedSeats([]); // Reset seat selection
+                      setSelectedSeats([]);
                     }}
                     className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
@@ -232,9 +312,6 @@ const BookingPage = () => {
                     ))}
                   </select>
                 </div>
-                <p className="text-sm text-gray-500 mt-2">
-                  Please select {passengerCount} seat{passengerCount > 1 ? 's' : ''} below
-                </p>
               </div>
 
               {/* Seat Selection */}
@@ -242,7 +319,6 @@ const BookingPage = () => {
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">
                   Select Seats ({selectedSeats.length}/{passengerCount})
                 </h2>
-
                 <div className="mb-4 flex items-center space-x-6 text-sm">
                   <div className="flex items-center space-x-2">
                     <div className="w-8 h-8 bg-gray-200 rounded border border-gray-300"></div>
@@ -257,12 +333,10 @@ const BookingPage = () => {
                     <span>Occupied</span>
                   </div>
                 </div>
-
                 <div className="grid grid-cols-6 gap-3">
                   {generateSeats().map((seat) => {
                     const isOccupied = occupiedSeats.includes(seat);
                     const isSelected = selectedSeats.includes(seat);
-
                     return (
                       <button
                         key={seat}
@@ -281,14 +355,6 @@ const BookingPage = () => {
                     );
                   })}
                 </div>
-
-                {selectedSeats.length > 0 && (
-                  <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <p className="text-sm font-medium text-blue-900">
-                      Selected Seats: {selectedSeats.join(', ')}
-                    </p>
-                  </div>
-                )}
               </div>
 
               {/* Passenger Information */}
@@ -296,11 +362,6 @@ const BookingPage = () => {
                 <div key={index} className="bg-white rounded-lg border border-gray-200 p-6">
                   <h2 className="text-lg font-semibold text-gray-900 mb-4">
                     Passenger {index + 1} Information
-                    {selectedSeats[index] && (
-                      <span className="ml-2 text-sm font-normal text-blue-600">
-                        (Seat: {selectedSeats[index]})
-                      </span>
-                    )}
                   </h2>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -338,8 +399,8 @@ const BookingPage = () => {
               ))}
             </div>
 
-            {/* Right Column - Booking Summary */}
-            <div>
+            {/* Right Column - Booking Summary & Payment */}
+            <div className="space-y-6">
               <div className="bg-white rounded-lg border border-gray-200 p-6 sticky top-8">
                 <h2 className="text-lg font-semibold text-gray-900 mb-4">Booking Summary</h2>
 
@@ -349,54 +410,102 @@ const BookingPage = () => {
                     <span className="font-medium">{flight.flightNumber}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Route</span>
-                    <span className="font-medium">{flight.origin} → {flight.destination}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Departure</span>
-                    <span className="font-medium">
-                      {new Date(flight.departureTime).toLocaleString()}
-                    </span>
+                    <span className="text-gray-600">Class</span>
+                    <span className="font-medium capitalize">{seatClass}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-gray-600">Passengers</span>
                     <span className="font-medium">{passengerCount}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Seats</span>
-                    <span className="font-medium">
-                      {selectedSeats.length > 0 ? selectedSeats.join(', ') : 'Not selected'}
-                    </span>
+                    <span className="text-gray-600">Base Price</span>
+                    <span className="font-medium">${baseTotal.toFixed(2)}</span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-600">Price per ticket</span>
-                    <span className="font-medium">${flight.price}</span>
-                  </div>
+                  {discountAmount > 0 && (
+                      <div className="flex justify-between text-sm text-green-600">
+                        <span>Discount</span>
+                        <span>-${discountAmount.toFixed(2)}</span>
+                      </div>
+                  )}
                 </div>
 
                 <div className="border-t border-gray-200 pt-4 mb-6">
                   <div className="flex justify-between items-center">
                     <span className="text-gray-600">Total Price</span>
-                    <span className="text-2xl font-bold text-blue-600">${totalPrice}</span>
+                    <span className="text-2xl font-bold text-blue-600">${finalTotal.toFixed(2)}</span>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    {passengerCount} × ${flight.price}
-                  </p>
                 </div>
+                
+                {/* Discount Code */}
+                <div className="mb-6">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Discount Code</label>
+                    <div className="flex space-x-2">
+                        <input 
+                            type="text" 
+                            value={discountCode}
+                            onChange={(e) => setDiscountCode(e.target.value)}
+                            className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                            placeholder="Enter code"
+                        />
+                        <button 
+                            onClick={handleApplyDiscount}
+                            className="px-3 py-2 bg-gray-800 text-white text-sm rounded-lg hover:bg-gray-900"
+                        >
+                            Apply
+                        </button>
+                    </div>
+                </div>
+                
+                {/* Payment Section - Only show if Step 2 */}
+                {bookingStep === 2 && (
+                    <div className="border-t border-gray-200 pt-4 mb-6 animate-fade-in">
+                        <h3 className="text-md font-semibold mb-3">Payment Details</h3>
+                        <div className="space-y-3">
+                            <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">Payment Method</label>
+                                <select 
+                                    value={paymentMethod}
+                                    onChange={(e) => setPaymentMethod(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                >
+                                    <option value="credit_card">Credit Card</option>
+                                    <option value="debit_card">Debit Card</option>
+                                    <option value="mobile_wallet">Mobile Wallet</option>
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-gray-700 mb-1">Card Number</label>
+                                <input 
+                                    type="text" 
+                                    value={cardNumber}
+                                    onChange={(e) => setCardNumber(e.target.value)}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
+                                    placeholder="0000 0000 0000 0000"
+                                    maxLength={19}
+                                />
+                            </div>
+                            <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">Expiry</label>
+                                    <input type="text" placeholder="MM/YY" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium text-gray-700 mb-1">CVC</label>
+                                    <input type="text" placeholder="123" className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
 
                 <button
                   onClick={handleBooking}
                   disabled={selectedSeats.length !== passengerCount || booking}
                   className="w-full py-3 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {booking ? 'Processing...' : `Confirm Booking (${passengerCount} ticket${passengerCount > 1 ? 's' : ''})`}
+                  {booking ? 'Processing...' : bookingStep === 1 ? 'Proceed to Payment' : `Pay $${finalTotal.toFixed(2)}`}
                 </button>
-
-                {selectedSeats.length !== passengerCount && (
-                  <p className="text-xs text-red-600 mt-2 text-center">
-                    Please select {passengerCount} seat{passengerCount > 1 ? 's' : ''}
-                  </p>
-                )}
               </div>
             </div>
           </div>

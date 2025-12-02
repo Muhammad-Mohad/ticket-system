@@ -22,7 +22,7 @@ public class JdbcBookingRepository implements BookingRepository {
   private final RowMapper<Booking> bookingRowMapper = (rs, rowNum) -> {
     OffsetDateTime bookingDateODT = rs.getObject("booking_date", OffsetDateTime.class);
 
-    return new Booking(
+    Booking booking = new Booking(
         UUID.fromString(rs.getString("id")),
         UUID.fromString(rs.getString("user_id")),
         UUID.fromString(rs.getString("flight_id")),
@@ -31,8 +31,24 @@ public class JdbcBookingRepository implements BookingRepository {
         rs.getString("passenger_phone"),
         rs.getString("seat_number"),
         rs.getString("status"),
-        rs.getDouble("total_price"),
-        bookingDateODT.toLocalDateTime());
+        rs.getBigDecimal("total_price"),
+        bookingDateODT != null ? bookingDateODT.toLocalDateTime() : null);
+
+    booking.setPaymentStatus(rs.getString("payment_status"));
+    booking.setDiscountAmount(rs.getBigDecimal("discount_amount"));
+    booking.setDiscountCode(rs.getString("discount_code"));
+
+    OffsetDateTime deadlineODT = rs.getObject("payment_deadline", OffsetDateTime.class);
+    if (deadlineODT != null) {
+      booking.setPaymentDeadline(deadlineODT.toLocalDateTime());
+    }
+
+    String transactionIdStr = rs.getString("transaction_id");
+    if (transactionIdStr != null) {
+      booking.setTransactionId(UUID.fromString(transactionIdStr));
+    }
+
+    return booking;
   };
 
   @Override
@@ -40,11 +56,16 @@ public class JdbcBookingRepository implements BookingRepository {
     if (booking.getId() == null) {
       booking.setId(UUID.randomUUID());
     }
-    String sql = "INSERT INTO bookings (id, user_id, flight_id, passenger_name, passenger_email, passenger_phone, seat_number, status, total_price, booking_date) "
+    String sql = "INSERT INTO bookings (id, user_id, flight_id, passenger_name, passenger_email, passenger_phone, seat_number, status, total_price, booking_date, payment_status, discount_amount, discount_code, payment_deadline, transaction_id) "
         +
-        "VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?)";
+        "VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::uuid)";
 
-    OffsetDateTime bookingDate = booking.getBookingDate().atOffset(java.time.ZoneOffset.UTC);
+    OffsetDateTime bookingDate = booking.getBookingDate() != null
+        ? booking.getBookingDate().atOffset(java.time.ZoneOffset.UTC)
+        : null;
+    OffsetDateTime paymentDeadline = booking.getPaymentDeadline() != null
+        ? booking.getPaymentDeadline().atOffset(java.time.ZoneOffset.UTC)
+        : null;
 
     jdbcTemplate.update(sql,
         booking.getId().toString(),
@@ -56,7 +77,12 @@ public class JdbcBookingRepository implements BookingRepository {
         booking.getSeatNumber(),
         booking.getStatus(),
         booking.getTotalPrice(),
-        bookingDate);
+        bookingDate,
+        booking.getPaymentStatus(),
+        booking.getDiscountAmount(),
+        booking.getDiscountCode(),
+        paymentDeadline,
+        booking.getTransactionId() != null ? booking.getTransactionId().toString() : null);
     return booking;
   }
 
@@ -76,6 +102,24 @@ public class JdbcBookingRepository implements BookingRepository {
   public void updateStatus(UUID id, String status) {
     String sql = "UPDATE bookings SET status = ? WHERE id = ?::uuid";
     jdbcTemplate.update(sql, status, id.toString());
+  }
+
+  @Override
+  public void updatePaymentStatus(UUID id, String paymentStatus) {
+    String sql = "UPDATE bookings SET payment_status = ? WHERE id = ?::uuid";
+    jdbcTemplate.update(sql, paymentStatus, id.toString());
+  }
+
+  @Override
+  public void updatePrice(UUID id, java.math.BigDecimal newPrice) {
+    String sql = "UPDATE bookings SET total_price = ? WHERE id = ?::uuid";
+    jdbcTemplate.update(sql, newPrice, id.toString());
+  }
+
+  @Override
+  public void updateDiscountDetails(UUID id, java.math.BigDecimal discountAmount, String discountCode) {
+    String sql = "UPDATE bookings SET discount_amount = ?, discount_code = ? WHERE id = ?::uuid";
+    jdbcTemplate.update(sql, discountAmount, discountCode, id.toString());
   }
 
   @Override
