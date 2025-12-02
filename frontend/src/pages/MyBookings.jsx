@@ -14,6 +14,10 @@ const MyBookings = () => {
   const [toast, setToast] = useState(null);
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [showCancelModal, setShowCancelModal] = useState(false);
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('credit_card');
+  const [cardNumber, setCardNumber] = useState('');
+  const [processing, setProcessing] = useState(false);
 
   useEffect(() => {
     if (!user.username) {
@@ -72,6 +76,41 @@ const MyBookings = () => {
     setTimeout(() => {
       setToast({ message: 'E-ticket downloaded successfully!', type: 'success' });
     }, 1000);
+  };
+
+  const handlePayNow = async () => {
+    if (!cardNumber || cardNumber.length < 16) {
+      setToast({ message: 'Please enter a valid card number', type: 'error' });
+      return;
+    }
+    setProcessing(true);
+    try {
+      const response = await fetch('http://localhost:8080/api/payments/process', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bookingId: selectedBooking.id,
+          paymentMethod: paymentMethod,
+          amount: selectedBooking.totalPrice,
+          cardLastFour: cardNumber.slice(-4),
+          discountCode: selectedBooking.discountCode || ''
+        })
+      });
+      const result = await response.json();
+      if (response.ok && result.paymentStatus === 'completed') {
+        setToast({ message: 'Payment successful!', type: 'success' });
+        setShowPaymentModal(false);
+        setCardNumber('');
+        fetchBookings();
+      } else {
+        setToast({ message: 'Payment failed. Please try again.', type: 'error' });
+      }
+    } catch (error) {
+      console.error('Payment error:', error);
+      setToast({ message: 'Payment failed. Please try again.', type: 'error' });
+    } finally {
+      setProcessing(false);
+    }
   };
 
   const filteredBookings = bookings.filter(booking => {
@@ -245,7 +284,18 @@ const MyBookings = () => {
                           </div>
 
                           <div className="space-y-2 mt-4">
-                            {booking.status === 'confirmed' && (
+                            {booking.status === 'confirmed' && booking.paymentStatus === 'pending' && (
+                              <button
+                                onClick={() => {
+                                  setSelectedBooking(booking);
+                                  setShowPaymentModal(true);
+                                }}
+                                className="w-full px-4 py-2 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 smooth-transition"
+                              >
+                                Pay Now
+                              </button>
+                            )}
+                            {booking.status === 'confirmed' && booking.paymentStatus === 'completed' && (
                               <>
                                 <button
                                   onClick={() => downloadTicket(booking)}
@@ -300,6 +350,63 @@ const MyBookings = () => {
           )}
         </div>
       </div>
+
+      {showPaymentModal && selectedBooking && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-lg p-8 max-w-md w-full">
+            <h3 className="text-xl font-bold text-gray-900 mb-4">Complete Payment</h3>
+            <p className="text-gray-600 mb-4">Booking ID: {selectedBooking.id}</p>
+            <p className="text-2xl font-bold text-blue-600 mb-6">${selectedBooking.totalPrice}</p>
+            
+            <div className="space-y-4 mb-6">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Payment Method</label>
+                <select 
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                >
+                  <option value="credit_card">Credit Card</option>
+                  <option value="debit_card">Debit Card</option>
+                  <option value="mobile_wallet">Mobile Wallet</option>
+                  <option value="bank_transfer">Bank Transfer</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Card Number</label>
+                <input 
+                  type="text" 
+                  value={cardNumber}
+                  onChange={(e) => setCardNumber(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg"
+                  placeholder="0000 0000 0000 0000"
+                  maxLength={19}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                onClick={handlePayNow}
+                disabled={processing}
+                className="w-full px-6 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 smooth-transition disabled:opacity-50"
+              >
+                {processing ? 'Processing...' : 'Pay Now'}
+              </button>
+              <button
+                onClick={() => {
+                  setShowPaymentModal(false);
+                  setCardNumber('');
+                }}
+                disabled={processing}
+                className="w-full px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 smooth-transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showCancelModal && selectedBooking && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
