@@ -1,9 +1,17 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MapPin, Calendar as CalendarIcon, Users, Plane, Clock, ArrowRight, Search as SearchIcon } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import PageHeader from '../components/PageHeader';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Toast from '../components/Toast';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Input';
+import { Select } from '../components/ui/Select';
+import { DatePicker } from '../components/ui/DatePicker';
+import { Card, CardContent } from '../components/ui/Card';
+import { Badge } from '../components/ui/Badge';
+import { Label } from '../components/ui/Label';
 
 const SearchFlights = () => {
   const navigate = useNavigate();
@@ -141,10 +149,10 @@ const SearchFlights = () => {
   };
 
   const popularRoutes = [
-    { from: 'New York', to: 'London' },
-    { from: 'Paris', to: 'Tokyo' },
-    { from: 'Dubai', to: 'Singapore' },
-    { from: 'Los Angeles', to: 'Sydney' }
+    { from: 'New York', to: 'London', icon: '🇬🇧' },
+    { from: 'Paris', to: 'Tokyo', icon: '🇯🇵' },
+    { from: 'Dubai', to: 'Singapore', icon: '🇸🇬' },
+    { from: 'Los Angeles', to: 'Sydney', icon: '🇦🇺' }
   ];
 
   return (
@@ -158,108 +166,110 @@ const SearchFlights = () => {
             subtitle="Search and book tickets to destinations worldwide"
           />
 
-          {/* Search Form */}
-          <div className="bg-white border border-gray-200 rounded-lg p-6 mb-8">
-            <form onSubmit={handleSearch}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">From</label>
-                  <input
-                    type="text"
-                    name="origin"
-                    value={searchParams.origin}
-                    onChange={handleInputChange}
-                    placeholder="Enter origin city"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                    required
-                  />
+          {/* Enhanced Search Form */}
+          <Card className="mb-8 hover:shadow-lg transition-shadow duration-300">
+            <CardContent className="p-6">
+              <form onSubmit={handleSearch}>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
+                  <div>
+                    <Label required className="mb-2 block">From</Label>
+                    <Input
+                      name="origin"
+                      value={searchParams.origin}
+                      onChange={handleInputChange}
+                      placeholder="Enter origin city"
+                      icon={MapPin}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label required className="mb-2 block">To</Label>
+                    <Input
+                      name="destination"
+                      value={searchParams.destination}
+                      onChange={handleInputChange}
+                      placeholder="Enter destination city"
+                      icon={MapPin}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label required className="mb-2 block">Departure Date</Label>
+                    <DatePicker
+                      name="departureDate"
+                      value={searchParams.departureDate}
+                      onChange={handleInputChange}
+                      min={new Date().toISOString().split('T')[0]}
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="mb-2 block">Return Date (Optional)</Label>
+                    <DatePicker
+                      name="returnDate"
+                      value={searchParams.returnDate}
+                      onChange={handleInputChange}
+                      min={searchParams.departureDate || new Date().toISOString().split('T')[0]}
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="mb-2 block">Passengers</Label>
+                    <Select
+                      name="passengers"
+                      value={searchParams.passengers}
+                      onChange={handleInputChange}
+                      icon={Users}
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
+                        <option key={num} value={num}>{num} {num === 1 ? 'Passenger' : 'Passengers'}</option>
+                      ))}
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label className="mb-2 block">Class</Label>
+                    <Select
+                      name="class"
+                      value={searchParams.class}
+                      onChange={handleInputChange}
+                      icon={Plane}
+                    >
+                      <option value="economy">Economy</option>
+                      <option value="business">Business</option>
+                      <option value="first">First Class</option>
+                    </Select>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">To</label>
-                  <input
-                    type="text"
-                    name="destination"
-                    value={searchParams.destination}
-                    onChange={handleInputChange}
-                    placeholder="Enter destination city"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Departure Date</label>
-                  <input
-                    type="date"
-                    name="departureDate"
-                    value={searchParams.departureDate}
-                    onChange={handleInputChange}
-                    min={new Date().toISOString().split('T')[0]}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Return Date (Optional)</label>
-                  <input
-                    type="date"
-                    name="returnDate"
-                    value={searchParams.returnDate}
-                    onChange={handleInputChange}
-                    min={searchParams.departureDate || new Date().toISOString().split('T')[0]}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Passengers</label>
-                  <select
-                    name="passengers"
-                    value={searchParams.passengers}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                  >
-                    {[1, 2, 3, 4, 5, 6, 7, 8].map(num => (
-                      <option key={num} value={num}>{num} {num === 1 ? 'Passenger' : 'Passengers'}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Class</label>
-                  <select
-                    name="class"
-                    value={searchParams.class}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent smooth-transition"
-                  >
-                    <option value="economy">Economy</option>
-                    <option value="business">Business</option>
-                    <option value="first">First Class</option>
-                  </select>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full md:w-auto px-8 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 smooth-transition disabled:opacity-50"
-              >
-                {loading ? 'Searching...' : 'Search Flights'}
-              </button>
-            </form>
-          </div>
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  size="lg"
+                  className="w-full md:w-auto"
+                >
+                  <SearchIcon className="w-5 h-5" />
+                  {loading ? 'Searching...' : 'Search Flights'}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
 
           {/* Popular Routes */}
           {!searched && (
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">Popular Routes</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <Plane className="w-5 h-5 text-blue-600" />
+                Popular Routes
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 {popularRoutes.map((route, index) => (
-                  <button
+                  <Card
                     key={index}
+                    className="cursor-pointer hover:border-blue-500 hover:shadow-md transition-all duration-200"
                     onClick={() => {
                       setSearchParams(prev => ({
                         ...prev,
@@ -267,11 +277,15 @@ const SearchFlights = () => {
                         destination: route.to
                       }));
                     }}
-                    className="p-4 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md smooth-transition text-left"
                   >
-                    <p className="font-semibold text-gray-900 mb-1">{route.from}</p>
-                    <p className="text-sm text-gray-600">to {route.to}</p>
-                  </button>
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="font-semibold text-gray-900">{route.from}</p>
+                        <ArrowRight className="w-4 h-4 text-gray-400" />
+                      </div>
+                      <p className="text-sm text-gray-600">to {route.to}</p>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
             </div>
@@ -279,9 +293,9 @@ const SearchFlights = () => {
 
           {/* Loading State */}
           {loading && (
-            <div className="bg-white border border-gray-200 rounded-lg p-12">
+            <Card className="p-12">
               <LoadingSpinner size="lg" text="Searching for the best flights..." />
-            </div>
+            </Card>
           )}
 
           {/* Search Results */}
@@ -291,91 +305,101 @@ const SearchFlights = () => {
                 <h2 className="text-xl font-bold text-gray-900">
                   {flights.length} {flights.length === 1 ? 'Flight' : 'Flights'} Found
                 </h2>
-                <select className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <Select className="w-48">
                   <option value="price">Price (Low to High)</option>
                   <option value="duration">Duration</option>
                   <option value="departure">Departure Time</option>
-                </select>
+                </Select>
               </div>
 
               {flights.length === 0 ? (
-                <div className="bg-white border border-gray-200 rounded-lg p-12 text-center">
+                <Card className="p-12 text-center">
                   <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
-                    <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
+                    <Plane className="w-8 h-8 text-gray-400" />
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">No flights found</h3>
                   <p className="text-gray-600 mb-6">Try adjusting your search criteria</p>
-                  <button onClick={() => setSearched(false)} className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">
+                  <Button onClick={() => setSearched(false)}>
                     New Search
-                  </button>
-                </div>
+                  </Button>
+                </Card>
               ) : (
                 <div className="space-y-4">
                   {flights.map((flight) => (
-                    <div
+                    <Card
                       key={flight.id}
-                      className="bg-white border border-gray-200 rounded-lg p-6 hover:border-blue-300 hover:shadow-md smooth-transition"
+                      className="hover:border-blue-300 hover:shadow-lg transition-all duration-200"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-4 mb-4">
-                            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
-                              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                              </svg>
-                            </div>
-                            <div>
-                              <h3 className="text-lg font-bold text-gray-900">{flight.airline}</h3>
-                              <p className="text-gray-600 text-sm">{flight.flightNumber} • {flight.aircraft}</p>
-                            </div>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-8">
-                            <div>
-                              <p className="text-2xl font-bold text-gray-900">{formatTime(flight.departureTime)}</p>
-                              <p className="text-gray-600 font-semibold">{flight.origin}</p>
-                              <p className="text-sm text-gray-500">{formatDate(flight.departureTime)}</p>
-                            </div>
-
-                            <div className="text-center">
-                              <p className="text-sm text-gray-500 mb-2">{flight.duration}</p>
-                              <div className="relative">
-                                <div className="h-0.5 bg-gray-300"></div>
-                                <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-6 h-6 bg-blue-600 rounded-full"></div>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-4 mb-4">
+                              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center text-white shadow-md">
+                                <Plane className="w-6 h-6" />
                               </div>
-                              <p className="text-sm text-gray-500 mt-2">Direct</p>
+                              <div>
+                                <h3 className="text-lg font-bold text-gray-900">{flight.airline}</h3>
+                                <p className="text-gray-600 text-sm flex items-center gap-2">
+                                  {flight.flightNumber} • {flight.aircraft}
+                                </p>
+                              </div>
                             </div>
 
-                            <div className="text-right">
-                              <p className="text-2xl font-bold text-gray-900">{formatTime(flight.arrivalTime)}</p>
-                              <p className="text-gray-600 font-semibold">{flight.destination}</p>
-                              <p className="text-sm text-gray-500">{formatDate(flight.arrivalTime)}</p>
+                            <div className="grid grid-cols-3 gap-8">
+                              <div>
+                                <p className="text-2xl font-bold text-gray-900">{formatTime(flight.departureTime)}</p>
+                                <p className="text-gray-600 font-semibold">{flight.origin}</p>
+                                <p className="text-sm text-gray-500">{formatDate(flight.departureTime)}</p>
+                              </div>
+
+                              <div className="text-center">
+                                <p className="text-sm text-gray-500 mb-2 flex items-center justify-center gap-1">
+                                  <Clock className="w-4 h-4" />
+                                  {flight.duration}
+                                </p>
+                                <div className="relative">
+                                  <div className="h-0.5 bg-gray-300"></div>
+                                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                    <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center shadow-md">
+                                      <Plane className="w-3 h-3 text-white rotate-90" />
+                                    </div>
+                                  </div>
+                                </div>
+                                <p className="text-sm text-gray-500 mt-2">Direct</p>
+                              </div>
+
+                              <div className="text-right">
+                                <p className="text-2xl font-bold text-gray-900">{formatTime(flight.arrivalTime)}</p>
+                                <p className="text-gray-600 font-semibold">{flight.destination}</p>
+                                <p className="text-sm text-gray-500">{formatDate(flight.arrivalTime)}</p>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 flex items-center gap-3">
+                              <Badge variant="secondary">
+                                {flight.availableSeats} seats available
+                              </Badge>
+                              <Badge variant="default" className="capitalize">
+                                {flight.class}
+                              </Badge>
                             </div>
                           </div>
 
-                          <div className="mt-4 flex items-center space-x-4 text-sm text-gray-600">
-                            <span>{flight.availableSeats} seats available</span>
-                            <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded font-semibold capitalize">
-                              {flight.class}
-                            </span>
+                          <div className="ml-8 text-right flex flex-col items-end">
+                            <p className="text-sm text-gray-500 mb-1">Starting from</p>
+                            <p className="text-3xl font-bold text-gray-900 mb-4">${flight.price}</p>
+                            <Button
+                              onClick={() => navigate(`/booking/${flight.id}`)}
+                              size="lg"
+                            >
+                              Select Flight
+                              <ArrowRight className="w-5 h-5" />
+                            </Button>
+                            <p className="text-xs text-gray-500 mt-2">Taxes included</p>
                           </div>
                         </div>
-
-                        <div className="ml-8 text-right">
-                          <p className="text-sm text-gray-500 mb-1">Starting from</p>
-                          <p className="text-3xl font-bold text-gray-900 mb-4">${flight.price}</p>
-                          <button
-                            onClick={() => navigate(`/booking/${flight.id}`)}
-                            className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold smooth-transition"
-                          >
-                            Select Flight
-                          </button>
-                          <p className="text-xs text-gray-500 mt-2">Taxes included</p>
-                        </div>
-                      </div>
-                    </div>
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
               )}
@@ -390,3 +414,4 @@ const SearchFlights = () => {
 };
 
 export default SearchFlights;
+
