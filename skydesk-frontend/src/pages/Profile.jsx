@@ -115,10 +115,11 @@ const Profile = () => {
         setIsEditing(false);
         setToast({ message: 'Profile updated successfully!', type: 'success' });
       } else {
-        throw new Error('Failed to update');
+        const errorData = await response.text();
+        throw new Error(errorData || 'Failed to update');
       }
     } catch (error) {
-      setToast({ message: 'Failed to update profile', type: 'error' });
+      setToast({ message: error.message || 'Failed to update profile', type: 'error' });
     }
     setLoading(false);
   };
@@ -134,14 +135,35 @@ const Profile = () => {
       return;
     }
 
+    if (!passwordData.currentPassword) {
+      setToast({ message: 'Please enter your current password', type: 'error' });
+      return;
+    }
+
     setLoading(true);
     try {
-      // TODO: Implement password change API
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-      setToast({ message: 'Password changed successfully!', type: 'success' });
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/change-password-by-id`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          userId: user.id,
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        }),
+      });
+
+      if (response.ok) {
+        setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setToast({ message: 'Password changed successfully!', type: 'success' });
+      } else {
+        const error = await response.json();
+        setToast({ message: error.error || 'Failed to change password', type: 'error' });
+      }
     } catch (error) {
-      setToast({ message: 'Failed to change password', type: 'error' });
+      console.error('Password change error:', error);
+      setToast({ message: 'Failed to connect to server', type: 'error' });
     }
     setLoading(false);
   };

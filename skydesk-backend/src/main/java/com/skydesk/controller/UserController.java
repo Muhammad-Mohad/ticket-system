@@ -66,7 +66,18 @@ public class UserController {
         if (updatedUser.getGender() != null) {
           existingUser.setGender(updatedUser.getGender());
         }
-        // Username and Role are usually restricted or handled separately
+        // Allow username updates
+        if (updatedUser.getUsername() != null && !updatedUser.getUsername().trim().isEmpty()) {
+          String newUsername = updatedUser.getUsername().trim();
+          if (!newUsername.equals(existingUser.getUsername())) {
+            if (userRepository.existsByUsername(newUsername)) {
+              return ResponseEntity.badRequest().body("Username already taken");
+            }
+            existingUser.setUsername(newUsername);
+          }
+        }
+
+        // Note: Role updates should be handled through admin endpoints
 
         userRepository.update(existingUser);
         return ResponseEntity.ok(existingUser);
