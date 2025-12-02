@@ -100,8 +100,18 @@ const Sidebar = () => {
     <div className="h-screen w-64 bg-gradient-to-br from-blue-600 to-blue-800 text-white flex flex-col">
       {/* Logo Section */}
       <div className="p-6 border-b border-blue-500">
-        <h1 className="text-2xl font-bold text-white">TicketFlow</h1>
-        <p className="text-xs text-blue-100 mt-1">Travel Made Easy</p>
+        <div className="flex items-center space-x-3">
+          {/* Airplane Icon */}
+          <div className="bg-white/10 p-2 rounded-lg backdrop-blur-sm">
+            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+            </svg>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-white tracking-tight">SkyDesk</h1>
+            <p className="text-xs text-blue-100 mt-0.5">Your Travel Companion</p>
+          </div>
+        </div>
       </div>
 
       {/* User Profile Section */}

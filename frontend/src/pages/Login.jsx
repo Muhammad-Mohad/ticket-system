@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
 
 // ------------------------------
 // FIX: Modal moved OUTSIDE Login
@@ -111,12 +112,17 @@ const Login = () => {
       if (response.ok) {
         const user = await response.json();
         localStorage.setItem('user', JSON.stringify(user));
-        navigate('/dashboard');
+        toast.success(`Welcome back, ${user.username}! 🎉`);
+        setTimeout(() => navigate('/dashboard'), 500);
       } else {
-        setError('Invalid username or password');
+        const errorMsg = 'Invalid username or password';
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err) {
-      setError('Failed to connect to server. Please ensure the backend is running.');
+      const errorMsg = 'Failed to connect to server. Please ensure the backend is running.';
+      setError(errorMsg);
+      toast.error(errorMsg);
     } finally {
       setLoading(false);
     }
@@ -143,14 +149,18 @@ const Login = () => {
       const data = await response.json();
 
       if (response.ok) {
-        setForgotPasswordMessage('Password reset instructions have been sent to your email. Please check your inbox.');
+        const successMsg = 'Password reset instructions have been sent to your email. Please check your inbox.';
+        setForgotPasswordMessage(successMsg);
+        toast.success('Reset link sent! Check your email 📧');
         setForgotPasswordEmail('');
         setTimeout(() => {
           setShowForgotPassword(false);
           setForgotPasswordMessage('');
         }, 3000);
       } else {
-        setForgotPasswordMessage(data.error || 'Failed to send reset instructions. Please try again.');
+        const errorMsg = data.error || 'Failed to send reset instructions. Please try again.';
+        setForgotPasswordMessage(errorMsg);
+        toast.error(errorMsg);
       }
     } catch (err) {
       setForgotPasswordMessage('Failed to connect to server. Please try again later.');
@@ -163,13 +173,52 @@ const Login = () => {
     <>
       <div className="min-h-screen flex bg-gray-50">
 
-        <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 to-blue-800 p-12 flex-col justify-between">
-          <div>
-            <h1 className="text-4xl font-bold text-white mb-4">TicketFlow</h1>
-            <p className="text-blue-100 text-lg">Your trusted ticket reservation platform</p>
+        <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 p-12 flex-col justify-between relative overflow-hidden">
+          {/* Decorative elements */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute bottom-0 left-0 w-96 h-96 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2"></div>
+          
+          <div className="relative z-10">
+            <div className="flex items-center space-x-3 mb-6">
+              <div className="bg-white/10 p-3 rounded-xl backdrop-blur-sm">
+                <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                </svg>
+              </div>
+              <div>
+                <h1 className="text-4xl font-bold text-white tracking-tight">SkyDesk</h1>
+                <p className="text-blue-100 text-sm mt-1">Your Travel Companion</p>
+              </div>
+            </div>
+            <p className="text-blue-100 text-lg leading-relaxed">
+              Experience seamless flight booking with our trusted platform. Your journey begins here.
+            </p>
+            
+            {/* Feature highlights */}
+            <div className="mt-12 space-y-4">
+              <div className="flex items-center space-x-3 text-white/90">
+                <svg className="w-5 h-5 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>Instant booking confirmation</span>
+              </div>
+              <div className="flex items-center space-x-3 text-white/90">
+                <svg className="w-5 h-5 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>Secure payment processing</span>
+              </div>
+              <div className="flex items-center space-x-3 text-white/90">
+                <svg className="w-5 h-5 text-blue-300" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                </svg>
+                <span>24/7 customer support</span>
+              </div>
+            </div>
           </div>
-          <div className="text-white/80 text-sm">
-            <p>© 2025 TicketFlow. All rights reserved.</p>
+          
+          <div className="text-white/60 text-sm relative z-10">
+            <p>© 2025 SkyDesk. All rights reserved.</p>
           </div>
         </div>
 
