@@ -1,15 +1,6 @@
--- =====================================================
--- SUPABASE DATABASE SCHEMA FOR TICKET SYSTEM
--- =====================================================
--- This file contains the complete database schema for the ticket booking system
--- Run this in your Supabase SQL Editor to set up the database
 
--- Enable UUID extension
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
--- =====================================================
--- USERS TABLE
--- =====================================================
 CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     username VARCHAR(255) UNIQUE NOT NULL,
@@ -19,14 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
-
--- Create index on email for faster lookups
 CREATE INDEX idx_users_email ON users(email);
 CREATE INDEX idx_users_username ON users(username);
-
--- =====================================================
--- FLIGHTS TABLE
--- =====================================================
 CREATE TABLE IF NOT EXISTS flights (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     flight_number VARCHAR(50) NOT NULL UNIQUE,
@@ -47,14 +32,11 @@ CREATE TABLE IF NOT EXISTS flights (
     CONSTRAINT check_times CHECK (arrival_time > departure_time)
 );
 
--- Create indexes for common queries
+
 CREATE INDEX idx_flights_route ON flights(origin, destination);
 CREATE INDEX idx_flights_departure ON flights(departure_time);
 CREATE INDEX idx_flights_number ON flights(flight_number);
 
--- =====================================================
--- BOOKINGS TABLE
--- =====================================================
 CREATE TABLE IF NOT EXISTS bookings (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -71,15 +53,11 @@ CREATE TABLE IF NOT EXISTS bookings (
     CONSTRAINT check_booking_price CHECK (total_price >= 0)
 );
 
--- Create indexes for common queries
 CREATE INDEX idx_bookings_user ON bookings(user_id);
 CREATE INDEX idx_bookings_flight ON bookings(flight_id);
 CREATE INDEX idx_bookings_status ON bookings(status);
 CREATE INDEX idx_bookings_date ON bookings(booking_date);
 
--- =====================================================
--- SEATS TABLE
--- =====================================================
 CREATE TABLE IF NOT EXISTS seats (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     flight_id UUID NOT NULL REFERENCES flights(id) ON DELETE CASCADE,
@@ -91,13 +69,9 @@ CREATE TABLE IF NOT EXISTS seats (
     UNIQUE(flight_id, seat_number)
 );
 
--- Create indexes
 CREATE INDEX idx_seats_flight ON seats(flight_id);
 CREATE INDEX idx_seats_booking ON seats(booking_id);
 
--- =====================================================
--- PASSWORD RESET TOKENS TABLE
--- =====================================================
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
     id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -107,15 +81,10 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Create indexes
 CREATE INDEX idx_password_reset_token ON password_reset_tokens(token);
 CREATE INDEX idx_password_reset_expires ON password_reset_tokens(expires_at);
 CREATE INDEX idx_password_reset_user ON password_reset_tokens(user_id);
 
--- =====================================================
--- TRIGGERS FOR UPDATED_AT
--- =====================================================
--- Function to update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
 BEGIN
@@ -124,7 +93,6 @@ BEGIN
 END;
 $$ language 'plpgsql';
 
--- Create triggers for all tables
 CREATE TRIGGER update_users_updated_at BEFORE UPDATE ON users
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
@@ -137,10 +105,6 @@ CREATE TRIGGER update_bookings_updated_at BEFORE UPDATE ON bookings
 CREATE TRIGGER update_seats_updated_at BEFORE UPDATE ON seats
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
--- =====================================================
--- ROW LEVEL SECURITY (RLS) POLICIES
--- =====================================================
--- Enable RLS on all tables
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE flights ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
@@ -175,10 +139,6 @@ CREATE POLICY "Users can update own bookings" ON bookings
 CREATE POLICY "Anyone can view seats" ON seats
     FOR SELECT USING (true);
 
--- =====================================================
--- SEED DATA
--- =====================================================
--- Insert default admin user
 INSERT INTO users (username, password, email, role) 
 VALUES ('admin', 'admin123', 'admin@skybook.com', 'admin')
 ON CONFLICT (username) DO NOTHING;
@@ -245,11 +205,7 @@ VALUES
 SELECT id FROM users LIMIT 2;
 
 SELECT id FROM flights ORDER BY created_at DESC LIMIT 2
--- =====================================================
--- FUNCTIONS AND STORED PROCEDURES
--- =====================================================
 
--- Function to check seat availability
 CREATE OR REPLACE FUNCTION check_seat_availability(
     p_flight_id UUID,
     p_seat_number VARCHAR
@@ -354,9 +310,6 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- =====================================================
--- VIEWS FOR COMMON QUERIES
--- =====================================================
 
 -- View for booking details with flight information
 CREATE OR REPLACE VIEW booking_details AS
@@ -400,9 +353,7 @@ SELECT
 FROM flights f
 WHERE f.status = 'scheduled' AND f.available_seats > 0;
 
--- =====================================================
 -- CLEANUP FUNCTION FOR EXPIRED TOKENS
--- =====================================================
 CREATE OR REPLACE FUNCTION cleanup_expired_tokens()
 RETURNS INTEGER AS $$
 DECLARE
@@ -416,9 +367,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- =====================================================
+
 -- COMMENTS FOR DOCUMENTATION
--- =====================================================
 COMMENT ON TABLE users IS 'Stores user account information';
 COMMENT ON TABLE flights IS 'Stores flight schedule and availability information';
 COMMENT ON TABLE bookings IS 'Stores booking/reservation information';
@@ -443,10 +393,6 @@ ADD COLUMN IF NOT EXISTS gender VARCHAR(20);
 COMMENT ON TABLE users IS 'Stores user account information including detailed profile data';
 
 
--- =====================================================
--- BOOKING SYSTEM ENHANCEMENTS
--- =====================================================
-
 -- Add seat_class column to seats table
 ALTER TABLE seats ADD COLUMN IF NOT EXISTS seat_class VARCHAR(20) DEFAULT 'economy';
 
@@ -466,7 +412,6 @@ COMMENT ON COLUMN flights.class_config IS 'JSON configuration for available clas
 COMMENT ON COLUMN bookings.transaction_id IS 'Groups multiple bookings made in one transaction';
 COMMENT ON COLUMN bookings.passenger_count IS 'Number of passengers in this booking';
 
-=====================================================
 -- This schema supports ONE booking ID per reservation (transaction)
 -- Multiple seats are stored as an array in a single booking record
 
@@ -524,12 +469,6 @@ FROM bookings b
 LEFT JOIN flights f ON b.flight_id = f.id
 LEFT JOIN users u ON b.user_id = u.id;
 
--- Done!
-
-
--- =====================================================
--- REVERT BOOKING SYSTEM SCHEMA UPDATES
--- =====================================================
 -- This script reverts the changes made by the previous migration
 -- and restores the original schema
 
@@ -580,10 +519,7 @@ LEFT JOIN users u ON b.user_id = u.id;
 
 -- Done! Database schema has been reverted to original state.
 
-
--- =====================================================
 -- PAYMENT & PRICING SYSTEM SCHEMA
--- =====================================================
 
 -- Create payments table
 CREATE TABLE IF NOT EXISTS payments (
@@ -685,17 +621,8 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Done!
 
-
-- =====================================================
 -- ADMIN & MANAGEMENT SYSTEM SCHEMA
--- Requirements 19-23
--- =====================================================
-
--- =====================================================
--- REQUIREMENT 19: Route, Schedule & Price Management
--- =====================================================
 
 -- Add audit columns to flights table for tracking changes
 ALTER TABLE flights ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES users(id);
@@ -729,9 +656,6 @@ CREATE TABLE IF NOT EXISTS price_history (
     changed_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- =====================================================
--- REQUIREMENT 20: Real-time Seat Availability Management
--- =====================================================
 
 -- Add admin management columns to seats table
 ALTER TABLE seats ADD COLUMN IF NOT EXISTS is_blocked BOOLEAN DEFAULT false;
@@ -751,9 +675,6 @@ CREATE TABLE IF NOT EXISTS seat_availability_log (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- =====================================================
--- REQUIREMENT 21: Booking Statistics & Reports
--- =====================================================
 
 -- Create booking_statistics view for quick reporting
 CREATE OR REPLACE VIEW booking_statistics AS
@@ -801,9 +722,6 @@ LEFT JOIN bookings b ON f.id = b.flight_id AND b.status = 'confirmed'
 GROUP BY f.origin, f.destination
 ORDER BY total_revenue DESC;
 
--- =====================================================
--- REQUIREMENT 22: Cancellation & Refund Policies
--- =====================================================
 
 -- Create cancellation_policies table
 CREATE TABLE IF NOT EXISTS cancellation_policies (
@@ -843,10 +761,6 @@ CREATE TABLE IF NOT EXISTS refunds (
 -- Add policy reference to bookings
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS cancellation_policy_id UUID REFERENCES cancellation_policies(id);
 
--- =====================================================
--- REQUIREMENT 23: Promotional Codes & Discounts Management
--- =====================================================
-
 -- Enhance discount_codes table (already exists, adding admin columns)
 ALTER TABLE discount_codes ADD COLUMN IF NOT EXISTS created_by UUID REFERENCES users(id);
 ALTER TABLE discount_codes ADD COLUMN IF NOT EXISTS updated_by UUID REFERENCES users(id);
@@ -871,9 +785,6 @@ CREATE TABLE IF NOT EXISTS promotional_campaigns (
 -- Link discount codes to campaigns
 ALTER TABLE discount_codes ADD COLUMN IF NOT EXISTS campaign_id UUID REFERENCES promotional_campaigns(id);
 
--- =====================================================
--- INDEXES FOR PERFORMANCE
--- =====================================================
 
 CREATE INDEX IF NOT EXISTS idx_flights_created_by ON flights(created_by);
 CREATE INDEX IF NOT EXISTS idx_flights_is_active ON flights(is_active);
@@ -885,9 +796,6 @@ CREATE INDEX IF NOT EXISTS idx_refunds_booking ON refunds(booking_id);
 CREATE INDEX IF NOT EXISTS idx_refunds_status ON refunds(refund_status);
 CREATE INDEX IF NOT EXISTS idx_discount_campaign ON discount_codes(campaign_id);
 
--- =====================================================
--- COMMENTS FOR DOCUMENTATION
--- =====================================================
 
 COMMENT ON TABLE routes IS 'Manages flight routes between cities';
 COMMENT ON TABLE price_history IS 'Tracks all price changes for flights';
@@ -901,9 +809,6 @@ COMMENT ON COLUMN seats.is_blocked IS 'Admin-blocked seats (maintenance, VIP hol
 COMMENT ON COLUMN discount_codes.applicable_routes IS 'Route patterns this code applies to (e.g., ["LAH-DXB", "ISB-*"])';
 COMMENT ON COLUMN discount_codes.max_uses_per_user IS 'Maximum times a single user can use this code';
 
--- =====================================================
--- SAMPLE DATA
--- =====================================================
 
 -- Insert default cancellation policies
 INSERT INTO cancellation_policies (policy_name, description, hours_before_departure, refund_percentage, cancellation_fee, is_active)
@@ -914,9 +819,6 @@ VALUES
     ('Non-Refundable', 'No refund allowed', 0, 0.00, 0, true)
 ON CONFLICT (policy_name) DO NOTHING;
 
--- =====================================================
--- HELPER FUNCTIONS
--- =====================================================
 
 -- Function to calculate refund amount based on policy
 CREATE OR REPLACE FUNCTION calculate_refund_amount(
@@ -1001,3 +903,61 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Done!
+
+-- Notifications table
+CREATE TABLE IF NOT EXISTS notifications (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  type VARCHAR(50) NOT NULL, -- 'reminder', 'schedule_change', 'cancellation', 'general'
+  title VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  booking_id UUID REFERENCES bookings(id) ON DELETE SET NULL,
+  is_read BOOLEAN DEFAULT FALSE,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_notifications_user ON notifications(user_id);
+CREATE INDEX idx_notifications_read ON notifications(user_id, is_read);
+
+-- Support tickets table
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  subject VARCHAR(255) NOT NULL,
+  message TEXT NOT NULL,
+  status VARCHAR(50) DEFAULT 'open', -- 'open', 'in_progress', 'resolved', 'closed'
+  priority VARCHAR(50) DEFAULT 'medium', -- 'low', 'medium', 'high'
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_support_tickets_user ON support_tickets(user_id);
+CREATE INDEX idx_support_tickets_status ON support_tickets(status);
+
+-- Function to send departure reminders (run daily)
+CREATE OR REPLACE FUNCTION send_departure_reminders()
+RETURNS void AS $$
+BEGIN
+  INSERT INTO notifications (user_id, type, title, message, booking_id)
+  SELECT 
+    b.user_id,
+    'reminder',
+    'Flight Departure Reminder',
+    'Your flight ' || f.flight_number || ' from ' || f.origin || ' to ' || f.destination || 
+    ' departs in 24 hours on ' || TO_CHAR(f.departure_time, 'Mon DD, YYYY at HH24:MI'),
+    b.id
+  FROM bookings b
+  JOIN flights f ON b.flight_id = f.id
+  WHERE b.status = 'confirmed'
+    AND b.payment_status = 'completed'
+    AND f.departure_time BETWEEN NOW() + INTERVAL '23 hours' AND NOW() + INTERVAL '25 hours'
+    AND NOT EXISTS (
+      SELECT 1 FROM notifications n 
+      WHERE n.booking_id = b.id 
+      AND n.type = 'reminder'
+      AND n.created_at > NOW() - INTERVAL '2 days'
+    );
+END;
+$$ LANGUAGE plpgsql;

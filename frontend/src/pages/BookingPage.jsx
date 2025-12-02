@@ -101,7 +101,7 @@ const BookingPage = () => {
       if (selectedSeats.length < passengerCount) {
         setSelectedSeats([...selectedSeats, seat]);
       } else {
-        alert(`You can only select ${passengerCount} seat(s) for ${passengerCount} passenger(s)`);
+        setToast({ message: `You can only select ${passengerCount} seat(s)`, type: 'error' });
       }
     }
   };
@@ -114,13 +114,13 @@ const BookingPage = () => {
 
   const validateBooking = () => {
     if (selectedSeats.length !== passengerCount) {
-      alert(`Please select ${passengerCount} seat(s) for ${passengerCount} passenger(s)`);
+      setToast({ message: `Please select ${passengerCount} seat(s)`, type: 'error' });
       return false;
     }
 
     for (let i = 0; i < passengers.length; i++) {
       if (!passengers[i].name || !passengers[i].email || !passengers[i].phone) {
-        alert(`Please fill in all information for Passenger ${i + 1}`);
+        setToast({ message: `Please fill in all information for Passenger ${i + 1}`, type: 'error' });
         return false;
       }
     }
@@ -148,9 +148,9 @@ const BookingPage = () => {
       const data = await response.json();
       if (data.valid) {
         setDiscountAmount(data.discountAmount);
-        alert(`Discount applied: $${data.discountAmount}`);
+        setToast({ message: `Discount applied: $${data.discountAmount}`, type: 'success' });
       } else {
-        alert('Invalid or expired discount code');
+        setToast({ message: 'Invalid or expired discount code', type: 'error' });
         setDiscountAmount(0);
       }
     } catch (error) {
@@ -166,7 +166,7 @@ const BookingPage = () => {
     }
     
     if (!cardNumber || cardNumber.length < 16) {
-        alert('Please enter a valid card number');
+        setToast({ message: 'Please enter a valid card number', type: 'error' });
         return;
     }
 
@@ -221,16 +221,16 @@ const BookingPage = () => {
       const paymentResult = await paymentResponse.json();
       
       if (paymentResponse.ok && paymentResult.paymentStatus === 'completed') {
-          alert(`Booking & Payment Successful!\nTransaction ID: ${paymentResult.transactionId}`);
+          setToast({ message: 'Booking & Payment Successful!', type: 'success' });
           navigate('/my-bookings');
       } else {
-          alert('Booking created but payment failed. Please retry payment from My Bookings.');
+          setToast({ message: 'Payment failed. Please retry from My Bookings.', type: 'error' });
           navigate('/my-bookings');
       }
 
     } catch (error) {
       console.error('Error booking:', error);
-      alert('Booking failed. Please try again.');
+      setToast({ message: 'Booking failed. Please try again.', type: 'error' });
     } finally {
       setBooking(false);
     }

@@ -52,7 +52,6 @@ const Signup = () => {
       });
 
       if (response.ok) {
-        alert('Account created successfully! Please login.');
         navigate('/login');
       } else {
         setError('Registration failed. Username or email might already be taken.');
