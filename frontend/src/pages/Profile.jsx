@@ -39,9 +39,29 @@ const Profile = () => {
   });
 
   useEffect(() => {
-    if (!user.id) {
+    const storedUser = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!storedUser.id) {
       navigate('/login');
+      return;
     }
+    
+    // Fetch fresh user data
+    fetch(`http://localhost:8080/api/users/${storedUser.id}`)
+      .then(res => res.json())
+      .then(data => {
+        setUser(data);
+        setFormData({
+          username: data.username || '',
+          email: data.email || '',
+          phone: data.phoneNumber || '',
+          address: data.address || '',
+          city: data.city || '',
+          country: data.country || '',
+          dateOfBirth: data.dateOfBirth || '',
+          gender: data.gender || ''
+        });
+      })
+      .catch(err => console.error('Failed to fetch user profile', err));
   }, []);
 
   const handleInputChange = (e) => {
@@ -70,13 +90,33 @@ const Profile = () => {
   const handleSaveProfile = async () => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-      
-      const updatedUser = { ...user, ...formData };
-      localStorage.setItem('user', JSON.stringify(updatedUser));
-      setUser(updatedUser);
-      setIsEditing(false);
-      setToast({ message: 'Profile updated successfully!', type: 'success' });
+      const response = await fetch(`http://localhost:8080/api/users/${user.id}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...user,
+          username: formData.username,
+          email: formData.email,
+          phoneNumber: formData.phone, // Map phone to phoneNumber
+          address: formData.address,
+          city: formData.city,
+          country: formData.country,
+          dateOfBirth: formData.dateOfBirth,
+          gender: formData.gender
+        }),
+      });
+
+      if (response.ok) {
+        const updatedUser = await response.json();
+        localStorage.setItem('user', JSON.stringify(updatedUser));
+        setUser(updatedUser);
+        setIsEditing(false);
+        setToast({ message: 'Profile updated successfully!', type: 'success' });
+      } else {
+        throw new Error('Failed to update');
+      }
     } catch (error) {
       setToast({ message: 'Failed to update profile', type: 'error' });
     }
@@ -96,6 +136,7 @@ const Profile = () => {
 
     setLoading(true);
     try {
+      // TODO: Implement password change API
       await new Promise(resolve => setTimeout(resolve, 1500));
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setToast({ message: 'Password changed successfully!', type: 'success' });
@@ -304,7 +345,7 @@ const Profile = () => {
                       setFormData({
                         username: user.username || '',
                         email: user.email || '',
-                        phone: user.phone || '',
+                        phone: user.phoneNumber || '',
                         address: user.address || '',
                         city: user.city || '',
                         country: user.country || '',
