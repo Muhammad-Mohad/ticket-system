@@ -45,7 +45,7 @@ public class BookingService {
         if (booking.getBookingDate() == null) {
             booking.setBookingDate(LocalDateTime.now());
         }
-        
+
         // Set payment defaults
         if (booking.getPaymentStatus() == null) {
             booking.setPaymentStatus("pending");
@@ -53,7 +53,7 @@ public class BookingService {
         if (booking.getPaymentDeadline() == null) {
             booking.setPaymentDeadline(LocalDateTime.now().plusHours(24));
         }
-        
+
         // Calculate price if not set (fallback)
         if (booking.getTotalPrice() == null) {
             booking.setTotalPrice(flight.getPrice());
@@ -143,11 +143,11 @@ public class BookingService {
 
         return true;
     }
-    
+
     public BigDecimal calculateFare(UUID flightId, String seatClass, int passengers) {
         Flight flight = flightRepository.findById(flightId).orElseThrow(() -> new RuntimeException("Flight not found"));
         BigDecimal basePrice = flight.getPrice();
-        
+
         if ("business".equalsIgnoreCase(seatClass) && flight.getBusinessPrice() != null) {
             basePrice = flight.getBusinessPrice();
         } else if ("first".equalsIgnoreCase(seatClass) && flight.getFirstClassPrice() != null) {
@@ -155,7 +155,39 @@ public class BookingService {
         } else if ("economy".equalsIgnoreCase(seatClass) && flight.getEconomyPrice() != null) {
             basePrice = flight.getEconomyPrice();
         }
-        
+
         return basePrice.multiply(BigDecimal.valueOf(passengers));
+    }
+
+    /**
+     * Get flight details formatted for email
+     */
+    public String getFlightDetailsForEmail(UUID flightId) {
+        try {
+            Flight flight = flightRepository.findById(flightId).orElse(null);
+            if (flight == null) {
+                return "FLIGHT DETAILS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nFlight information not available\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+            }
+
+            return String.format(
+                    "FLIGHT DETAILS\n" +
+                            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+                            "Flight Number: %s\n" +
+                            "Airline: %s\n" +
+                            "Route: %s → %s\n" +
+                            "Departure: %s\n" +
+                            "Arrival: %s\n" +
+                            "Aircraft: %s\n" +
+                            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n",
+                    flight.getFlightNumber(),
+                    flight.getAirline(),
+                    flight.getOrigin(),
+                    flight.getDestination(),
+                    flight.getDepartureTime() != null ? flight.getDepartureTime().toString() : "TBD",
+                    flight.getArrivalTime() != null ? flight.getArrivalTime().toString() : "TBD",
+                    flight.getAircraftType() != null ? flight.getAircraftType() : "N/A");
+        } catch (Exception e) {
+            return "FLIGHT DETAILS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nError loading flight information\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n";
+        }
     }
 }

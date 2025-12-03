@@ -142,12 +142,64 @@ public class PaymentService {
   }
 
   private void sendConfirmationEmail(Booking booking) {
-    String subject = "Booking Confirmation - " + booking.getId();
-    String body = "Dear " + booking.getPassengerName() + ",\n\n" +
-        "Your booking has been confirmed!\n" +
-        "Booking ID: " + booking.getId() + "\n" +
-        "Seat: " + booking.getSeatNumber() + "\n\n" +
-        "Thank you for choosing TicketFlow.";
-    emailService.sendEmail(booking.getPassengerEmail(), subject, body);
+    try {
+      // Fetch flight details for the email
+      String flightDetails = bookingService.getFlightDetailsForEmail(booking.getFlightId());
+
+      String subject = "✈️ Payment Confirmed - Your Flight is Booked!";
+      String body = String.format(
+          "Dear %s,\n\n" +
+              "🎉 Great news! Your payment has been successfully processed and your flight is confirmed!\n\n" +
+              "BOOKING CONFIRMATION\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+              "Booking ID: %s\n" +
+              "Confirmation Code: %s\n" +
+              "Booking Date: %s\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+              "PASSENGER DETAILS\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+              "Name: %s\n" +
+              "Email: %s\n" +
+              "Phone: %s\n" +
+              "Seat Number: %s\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+              "%s\n" +
+              "PAYMENT DETAILS\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
+              "Total Amount Paid: $%.2f USD\n" +
+              "%s" +
+              "Payment Status: ✅ CONFIRMED\n" +
+              "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
+              "IMPORTANT INFORMATION:\n" +
+              "• Please arrive at the airport at least 2 hours before departure\n" +
+              "• Bring a valid government-issued photo ID\n" +
+              "• Check-in opens 24 hours before departure\n" +
+              "• Baggage allowance: 1 carry-on + 1 checked bag\n\n" +
+              "Need to make changes? Visit our website or contact support.\n\n" +
+              "Thank you for choosing SkyDesk Airlines!\n" +
+              "Have a wonderful flight! ✈️\n\n" +
+              "Best regards,\n" +
+              "SkyDesk Airlines Team\n" +
+              "support@skydesk.com | +1-800-SKYDESK",
+          booking.getPassengerName(),
+          booking.getId(),
+          booking.getId().toString().substring(0, 8).toUpperCase(),
+          booking.getBookingDate() != null ? booking.getBookingDate().toString() : "N/A",
+          booking.getPassengerName(),
+          booking.getPassengerEmail(),
+          booking.getPassengerPhone(),
+          booking.getSeatNumber(),
+          flightDetails,
+          booking.getTotalPrice(),
+          booking.getDiscountAmount() != null && booking.getDiscountAmount().compareTo(java.math.BigDecimal.ZERO) > 0
+              ? String.format("Discount Applied (%s): -$%.2f\n", booking.getDiscountCode(), booking.getDiscountAmount())
+              : "");
+
+      emailService.sendEmail(booking.getPassengerEmail(), subject, body);
+      System.out.println("Payment confirmation email sent to: " + booking.getPassengerEmail());
+    } catch (Exception e) {
+      System.err.println("Error sending confirmation email: " + e.getMessage());
+      // Don't fail the payment if email fails
+    }
   }
 }

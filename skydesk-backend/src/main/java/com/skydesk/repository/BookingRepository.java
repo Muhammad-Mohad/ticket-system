@@ -27,4 +27,6 @@ public interface BookingRepository {
   void freeSeat(UUID flightId, String seatNumber);
 
   List<String> getOccupiedSeats(UUID flightId);
+
+  List<Booking> findUnpaidBookingsPastDeadline(java.time.LocalDateTime currentTime);
 }

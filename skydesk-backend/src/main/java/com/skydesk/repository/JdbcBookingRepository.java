@@ -148,4 +148,15 @@ public class JdbcBookingRepository implements BookingRepository {
     String sql = "SELECT seat_number FROM seats WHERE flight_id = ?::uuid AND is_occupied = true";
     return jdbcTemplate.queryForList(sql, String.class, flightId.toString());
   }
+
+  @Override
+  public List<Booking> findUnpaidBookingsPastDeadline(java.time.LocalDateTime currentTime) {
+    String sql = "SELECT * FROM bookings WHERE payment_status = 'pending' " +
+        "AND payment_deadline < ? " +
+        "AND status != 'cancelled' " +
+        "ORDER BY payment_deadline ASC";
+
+    OffsetDateTime currentTimeODT = currentTime.atOffset(java.time.ZoneOffset.UTC);
+    return jdbcTemplate.query(sql, bookingRowMapper, currentTimeODT);
+  }
 }
