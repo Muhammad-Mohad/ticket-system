@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/payments")
-@CrossOrigin(origins = "http://localhost:5173") // Allow frontend access
+@CrossOrigin(origins = "http://localhost:5173")
 public class PaymentController {
 
   private final PaymentService paymentService;
@@ -35,13 +35,8 @@ public class PaymentController {
       UUID bookingId = UUID.fromString(bookingIdStr);
       BigDecimal amount = new BigDecimal(amountStr);
 
-      // Apply discount if provided
       if (discountCode != null && !discountCode.isEmpty()) {
         paymentService.applyDiscount(bookingId, discountCode);
-        // Re-fetch booking to get updated price if needed, or trust the frontend sent
-        // the discounted amount
-        // Ideally backend should recalculate, but for simplicity we trust the amount
-        // for now or check
       }
 
       Payment payment = paymentService.processPayment(bookingId, paymentMethod, amount, cardLastFour);

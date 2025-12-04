@@ -41,7 +41,6 @@ public class UserController {
       if (userOpt.isPresent()) {
         User existingUser = userOpt.get();
 
-        // Update fields if provided
         if (updatedUser.getFullName() != null) {
           existingUser.setFullName(updatedUser.getFullName());
         }
@@ -76,8 +75,6 @@ public class UserController {
             existingUser.setUsername(newUsername);
           }
         }
-
-        // Note: Role updates should be handled through admin endpoints
 
         userRepository.update(existingUser);
         return ResponseEntity.ok(existingUser);

@@ -3,10 +3,6 @@ package com.skydesk.model.base;
 import java.time.LocalDate;
 import java.util.UUID;
 
-/**
- * Abstract base class for all person-related entities
- * Demonstrates: Abstraction, Inheritance, Encapsulation
- */
 public abstract class Person extends BaseEntity {
   private String fullName;
   private String email;
@@ -25,7 +21,6 @@ public abstract class Person extends BaseEntity {
     super(id);
   }
 
-  // Getters and Setters with validation (Encapsulation)
   public String getFullName() {
     return fullName;
   }
@@ -96,16 +91,8 @@ public abstract class Person extends BaseEntity {
     this.gender = gender;
   }
 
-  /**
-   * Abstract method for role-specific behavior
-   * Demonstrates: Abstraction, Polymorphism
-   */
   public abstract String getRole();
 
-  /**
-   * Abstract method for permission checking
-   * Demonstrates: Abstraction, Polymorphism
-   */
   public abstract boolean hasPermission(String permission);
 
   @Override

@@ -21,9 +21,6 @@ public class BookingController {
         this.bookingService = bookingService;
     }
 
-    /**
-     * Create a single booking
-     */
     @PostMapping
     public ResponseEntity<?> createBooking(@RequestBody Booking booking) {
         try {
@@ -41,9 +38,6 @@ public class BookingController {
         }
     }
 
-    /**
-     * Create multiple bookings in one transaction
-     */
     @PostMapping("/bulk")
     public ResponseEntity<?> createBulkBookings(@RequestBody List<Booking> bookings) {
         try {
@@ -58,17 +52,11 @@ public class BookingController {
         }
     }
 
-    /**
-     * Get all bookings for a user
-     */
     @GetMapping("/user/{userId}")
     public List<Booking> getUserBookings(@PathVariable UUID userId) {
         return bookingService.getUserBookings(userId);
     }
 
-    /**
-     * Get a specific booking by ID
-     */
     @GetMapping("/{id}")
     public ResponseEntity<?> getBookingById(@PathVariable UUID id) {
         Booking booking = bookingService.getBookingById(id);
@@ -79,9 +67,6 @@ public class BookingController {
         }
     }
 
-    /**
-     * Cancel a booking
-     */
     @PostMapping("/{id}/cancel")
     public ResponseEntity<?> cancelBooking(@PathVariable UUID id) {
         if (bookingService.cancelBooking(id)) {

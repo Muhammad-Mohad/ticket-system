@@ -8,7 +8,7 @@ public class Seat {
   private String seatNumber;
   private boolean isOccupied;
   private UUID bookingId;
-  private String seatClass; // economy, business, first
+  private String seatClass;
 
   public Seat() {
   }

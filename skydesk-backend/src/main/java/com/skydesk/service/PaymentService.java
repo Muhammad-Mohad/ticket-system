@@ -21,7 +21,7 @@ public class PaymentService {
   private final BookingRepository bookingRepository;
   private final DiscountCodeRepository discountCodeRepository;
   private final EmailService emailService;
-  private final BookingService bookingService; // To get booking details
+  private final BookingService bookingService;
 
   public PaymentService(PaymentRepository paymentRepository,
       BookingRepository bookingRepository,
@@ -37,7 +37,6 @@ public class PaymentService {
 
   @Transactional
   public Payment processPayment(UUID bookingId, String paymentMethod, BigDecimal amount, String cardLastFour) {
-    // 1. Validate Booking
     Booking booking = bookingService.getBookingById(bookingId);
     if (booking == null) {
       throw new RuntimeException("Booking not found");
@@ -47,10 +46,8 @@ public class PaymentService {
       throw new RuntimeException("Booking is already paid");
     }
 
-    // 2. Simulate Payment Gateway
     boolean paymentSuccess = simulatePaymentGateway(amount, paymentMethod);
 
-    // 3. Create Payment Record
     Payment payment = new Payment();
     payment.setBookingId(bookingId);
     payment.setTransactionId(UUID.randomUUID());
@@ -64,11 +61,8 @@ public class PaymentService {
       payment.setPaymentStatus("completed");
       payment.setPaymentGatewayResponse("{\"status\": \"success\", \"message\": \"Transaction approved\"}");
 
-      // 4. Update Booking
       bookingRepository.updateStatus(bookingId, "confirmed");
       bookingRepository.updatePaymentStatus(bookingId, "completed");
-
-      // 5. Send Confirmation Email
       sendConfirmationEmail(booking);
 
     } else {
@@ -118,7 +112,6 @@ public class PaymentService {
 
     BigDecimal discount = calculateDiscount(code, booking.getTotalPrice());
     if (discount.compareTo(BigDecimal.ZERO) > 0) {
-      // Update booking price
       BigDecimal newPrice = booking.getTotalPrice().subtract(discount);
       if (newPrice.compareTo(BigDecimal.ZERO) < 0)
         newPrice = BigDecimal.ZERO;
@@ -137,19 +130,17 @@ public class PaymentService {
   }
 
   private boolean simulatePaymentGateway(BigDecimal amount, String method) {
-    // Simulate 90% success rate
     return Math.random() < 0.9;
   }
 
   private void sendConfirmationEmail(Booking booking) {
     try {
-      // Fetch flight details for the email
       String flightDetails = bookingService.getFlightDetailsForEmail(booking.getFlightId());
 
-      String subject = "✈️ Payment Confirmed - Your Flight is Booked!";
+      String subject = "Payment Confirmed - Your Flight is Booked!";
       String body = String.format(
           "Dear %s,\n\n" +
-              "🎉 Great news! Your payment has been successfully processed and your flight is confirmed!\n\n" +
+              "Great news! Your payment has been successfully processed and your flight is confirmed!\n\n" +
               "BOOKING CONFIRMATION\n" +
               "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
               "Booking ID: %s\n" +
@@ -168,7 +159,7 @@ public class PaymentService {
               "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n" +
               "Total Amount Paid: $%.2f USD\n" +
               "%s" +
-              "Payment Status: ✅ CONFIRMED\n" +
+              "Payment Status: CONFIRMED\n" +
               "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n" +
               "IMPORTANT INFORMATION:\n" +
               "• Please arrive at the airport at least 2 hours before departure\n" +
@@ -177,7 +168,7 @@ public class PaymentService {
               "• Baggage allowance: 1 carry-on + 1 checked bag\n\n" +
               "Need to make changes? Visit our website or contact support.\n\n" +
               "Thank you for choosing SkyDesk Airlines!\n" +
-              "Have a wonderful flight! ✈️\n\n" +
+              "Have a wonderful flight! \n\n" +
               "Best regards,\n" +
               "SkyDesk Airlines Team\n" +
               "support@skydesk.com | +1-800-SKYDESK",
@@ -199,7 +190,7 @@ public class PaymentService {
       System.out.println("Payment confirmation email sent to: " + booking.getPassengerEmail());
     } catch (Exception e) {
       System.err.println("Error sending confirmation email: " + e.getMessage());
-      // Don't fail the payment if email fails
+
     }
   }
 }

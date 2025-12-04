@@ -3,10 +3,6 @@ package com.skydesk.service.strategy;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Percentage-based discount strategy
- * Demonstrates: Polymorphism, Strategy Pattern, Encapsulation
- */
 public class PercentageDiscountStrategy implements DiscountStrategy {
 
   @Override
@@ -14,14 +10,10 @@ public class PercentageDiscountStrategy implements DiscountStrategy {
     if (originalAmount == null || discountValue == null) {
       return BigDecimal.ZERO;
     }
-
-    // Validate percentage range (0-100)
     if (discountValue.compareTo(BigDecimal.ZERO) < 0 ||
         discountValue.compareTo(new BigDecimal("100")) > 0) {
       throw new IllegalArgumentException("Discount percentage must be between 0 and 100");
     }
-
-    // Calculate percentage discount
     BigDecimal percentage = discountValue.divide(new BigDecimal("100"), 4, RoundingMode.HALF_UP);
     return originalAmount.multiply(percentage).setScale(2, RoundingMode.HALF_UP);
   }
@@ -49,8 +41,6 @@ public class PercentageDiscountStrategy implements DiscountStrategy {
     if (maxDiscountAmount == null) {
       return calculatedDiscount;
     }
-
-    // Return the smaller of calculated discount and max discount
     return calculatedDiscount.min(maxDiscountAmount);
   }
 }

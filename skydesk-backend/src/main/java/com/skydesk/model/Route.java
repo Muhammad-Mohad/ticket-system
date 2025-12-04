@@ -27,7 +27,6 @@ public class Route {
     this.isActive = isActive;
   }
 
-  // Getters and Setters
   public UUID getId() {
     return id;
   }

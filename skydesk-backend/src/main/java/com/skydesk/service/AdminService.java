@@ -20,10 +20,6 @@ public class AdminService {
     this.jdbcTemplate = jdbcTemplate;
   }
 
-  // =====================================================
-  // Route, Schedule & Price Management
-  // =====================================================
-
   public List<Route> getAllRoutes() {
     String sql = "SELECT * FROM routes ORDER BY origin, destination";
     return jdbcTemplate.query(sql, (rs, rowNum) -> {
@@ -157,10 +153,6 @@ public class AdminService {
     return true;
   }
 
-  // =====================================================
-  // REQUIREMENT 20: Real-time Seat Availability Management
-  // =====================================================
-
   public Map<String, Object> getSeatAvailability(UUID flightId) {
     String sql = "SELECT total_seats, available_seats, " +
         "(SELECT COUNT(*) FROM seats WHERE flight_id = ?::uuid AND is_blocked = true) as blocked_seats " +
@@ -192,10 +184,6 @@ public class AdminService {
     return jdbcTemplate.update(sql, newAvailableSeats, adminId.toString(), flightId.toString()) > 0;
   }
 
-  // =====================================================
-  // REQUIREMENT 21: Booking Statistics & Reports
-  // =====================================================
-
   public Map<String, Object> getBookingStatistics(String startDate, String endDate) {
     String sql = "SELECT * FROM get_booking_stats(?::timestamp with time zone, ?::timestamp with time zone)";
     return jdbcTemplate.queryForMap(sql, startDate, endDate);
@@ -216,10 +204,6 @@ public class AdminService {
         "ORDER BY booking_day DESC";
     return jdbcTemplate.queryForList(sql);
   }
-
-  // =====================================================
-  // REQUIREMENT 22: Cancellation & Refund Policies
-  // =====================================================
 
   public List<CancellationPolicy> getAllCancellationPolicies() {
     String sql = "SELECT * FROM cancellation_policies ORDER BY hours_before_departure";
@@ -301,10 +285,6 @@ public class AdminService {
     refundCalc.put("refundId", refundId);
     return refundCalc;
   }
-
-  // =====================================================
-  // REQUIREMENT 23: Promotional Codes & Discounts
-  // =====================================================
 
   public List<Map<String, Object>> getAllDiscounts() {
     String sql = "SELECT * FROM discount_codes ORDER BY created_at DESC";

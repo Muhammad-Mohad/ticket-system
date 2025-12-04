@@ -7,16 +7,8 @@ import com.skydesk.model.users.Admin;
 import com.skydesk.model.users.Customer;
 import com.skydesk.model.users.SupportAgent;
 
-/**
- * Adapter class to convert between old User model and new Person hierarchy
- * Demonstrates: Adapter Pattern, Polymorphism, Encapsulation
- */
 public class UserAdapter {
 
-  /**
-   * Convert old User model to new Person hierarchy
-   * Demonstrates: Adapter Pattern, Polymorphism
-   */
   public static Person toPersonModel(User user) {
     if (user == null) {
       return null;
@@ -30,8 +22,6 @@ public class UserAdapter {
         user.getPassword(),
         user.getEmail(),
         user.getFullName());
-
-    // Set additional common properties
     person.setPhoneNumber(user.getPhoneNumber());
     person.setAddress(user.getAddress());
     person.setCity(user.getCity());
@@ -42,10 +32,6 @@ public class UserAdapter {
     return person;
   }
 
-  /**
-   * Convert Person hierarchy back to old User model
-   * Demonstrates: Adapter Pattern, Polymorphism
-   */
   public static User toUserModel(Person person) {
     if (person == null) {
       return null;
@@ -63,7 +49,6 @@ public class UserAdapter {
     user.setGender(person.getGender());
     user.setRole(person.getRole().toLowerCase());
 
-    // Extract role-specific properties using polymorphism
     if (person instanceof Customer) {
       Customer customer = (Customer) person;
       user.setUsername(customer.getUsername());
@@ -81,10 +66,6 @@ public class UserAdapter {
     return user;
   }
 
-  /**
-   * Normalize role string to standard format
-   * Demonstrates: Encapsulation
-   */
   private static String normalizeRole(String role) {
     if (role == null || role.trim().isEmpty()) {
       return "CUSTOMER";
@@ -92,7 +73,6 @@ public class UserAdapter {
 
     role = role.toUpperCase();
 
-    // Map various role names to standard ones
     switch (role) {
       case "USER":
       case "CUSTOMER":
@@ -109,19 +89,11 @@ public class UserAdapter {
     }
   }
 
-  /**
-   * Check if user has specific permission
-   * Demonstrates: Polymorphism
-   */
   public static boolean hasPermission(User user, String permission) {
     Person person = toPersonModel(user);
     return person != null && person.hasPermission(permission);
   }
 
-  /**
-   * Validate user data
-   * Demonstrates: Polymorphism
-   */
   public static boolean validateUser(User user) {
     Person person = toPersonModel(user);
     return person != null && person.validate();

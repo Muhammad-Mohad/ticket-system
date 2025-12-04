@@ -10,11 +10,11 @@ public class SupportTicket {
   private String email;
   private String subject;
   private String message;
-  private String status; // 'open', 'in_progress', 'resolved', 'closed'
-  private String priority; // 'low', 'medium', 'high'
-  private String category; // 'booking', 'payment', 'flight', 'account', 'general'
+  private String status;
+  private String priority;
+  private String category;
   private UUID assignedTo;
-  private String assignedToName; // For display purposes
+  private String assignedToName;
   private LocalDateTime assignedAt;
   private UUID resolvedBy;
   private LocalDateTime resolvedAt;

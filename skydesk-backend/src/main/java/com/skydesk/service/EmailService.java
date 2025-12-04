@@ -17,7 +17,7 @@ public class EmailService {
       message.setTo(to);
       message.setSubject(subject);
       message.setText(body);
-      message.setFrom("noreply@ticketflow.com"); // Or your configured email
+      message.setFrom("noreply@ticketflow.com");
 
       mailSender.send(message);
       System.out.println("Email sent successfully to " + to);

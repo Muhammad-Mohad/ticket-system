@@ -21,7 +21,6 @@ public class SupportService {
     this.emailService = emailService;
   }
 
-  // Customer creates ticket
   public SupportTicket createTicket(SupportTicket ticket) {
     if (ticket.getId() == null)
       ticket.setId(UUID.randomUUID());
@@ -41,7 +40,6 @@ public class SupportService {
         ticket.getPriority() != null ? ticket.getPriority() : "medium",
         ticket.getCategory() != null ? ticket.getCategory() : "general");
 
-    // Send confirmation email
     emailService.sendEmail(ticket.getEmail(),
         "Support Ticket Created - " + ticket.getSubject(),
         "Dear " + ticket.getName() + ",\n\nYour support ticket has been created.\n\nTicket ID: " + ticket.getId() +
@@ -50,7 +48,6 @@ public class SupportService {
     return ticket;
   }
 
-  // Get user's tickets
   public List<SupportTicket> getUserTickets(UUID userId) {
     String sql = "SELECT st.*, u.username as assigned_to_name " +
         "FROM support_tickets st " +
@@ -60,7 +57,6 @@ public class SupportService {
     return jdbcTemplate.query(sql, (rs, rowNum) -> mapTicket(rs), userId.toString());
   }
 
-  // Get all tickets (Admin view)
   public List<SupportTicket> getAllTickets() {
     String sql = "SELECT st.*, u.username as assigned_to_name " +
         "FROM support_tickets st " +
@@ -82,7 +78,6 @@ public class SupportService {
     return jdbcTemplate.query(sql, (rs, rowNum) -> mapTicket(rs));
   }
 
-  // Get tickets assigned to support staff
   public List<SupportTicket> getAssignedTickets(UUID staffId) {
     String sql = "SELECT st.*, u.username as assigned_to_name " +
         "FROM support_tickets st " +
@@ -93,7 +88,6 @@ public class SupportService {
     return jdbcTemplate.query(sql, (rs, rowNum) -> mapTicket(rs), staffId.toString());
   }
 
-  // Get unassigned tickets
   public List<SupportTicket> getUnassignedTickets() {
     String sql = "SELECT st.*, u.username as assigned_to_name " +
         "FROM support_tickets st " +
@@ -110,7 +104,6 @@ public class SupportService {
     return jdbcTemplate.query(sql, (rs, rowNum) -> mapTicket(rs));
   }
 
-  // Admin assigns ticket to support staff
   public SupportTicket assignTicket(UUID ticketId, UUID staffId) {
     String sql = "UPDATE support_tickets " +
         "SET assigned_to = ?, assigned_at = CURRENT_TIMESTAMP, status = 'in_progress', updated_at = CURRENT_TIMESTAMP "
@@ -122,7 +115,6 @@ public class SupportService {
     return getTicketById(ticketId);
   }
 
-  // Auto-assign ticket using database function
   public SupportTicket autoAssignTicket(UUID ticketId) {
     String sql = "SELECT auto_assign_ticket(?::uuid)";
     UUID assignedStaffId = jdbcTemplate.queryForObject(sql, UUID.class, ticketId.toString());
@@ -133,7 +125,6 @@ public class SupportService {
     return null;
   }
 
-  // Support staff resolves ticket
   public SupportTicket resolveTicket(UUID ticketId, UUID resolvedBy, String resolutionNotes) {
     String sql = "SELECT resolve_ticket(?::uuid, ?::uuid, ?)";
     jdbcTemplate.queryForObject(sql, Boolean.class, ticketId.toString(), resolvedBy.toString(), resolutionNotes);
@@ -141,7 +132,6 @@ public class SupportService {
     return getTicketById(ticketId);
   }
 
-  // Update ticket status
   public SupportTicket updateTicketStatus(UUID ticketId, String status) {
     String sql = "UPDATE support_tickets SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?::uuid";
     jdbcTemplate.update(sql, status, ticketId.toString());
@@ -149,7 +139,6 @@ public class SupportService {
     return getTicketById(ticketId);
   }
 
-  // Get ticket by ID
   public SupportTicket getTicketById(UUID ticketId) {
     String sql = "SELECT st.*, u.username as assigned_to_name " +
         "FROM support_tickets st " +
@@ -160,7 +149,6 @@ public class SupportService {
     return tickets.isEmpty() ? null : tickets.get(0);
   }
 
-  // Add response to ticket
   public TicketResponse addResponse(TicketResponse response) {
     if (response.getId() == null)
       response.setId(UUID.randomUUID());
@@ -178,7 +166,6 @@ public class SupportService {
     return response;
   }
 
-  // Get responses for a ticket
   public List<TicketResponse> getTicketResponses(UUID ticketId, boolean includeInternal) {
     String sql = "SELECT tr.*, u.username as user_name, u.role as user_role " +
         "FROM ticket_responses tr " +
@@ -207,7 +194,6 @@ public class SupportService {
     }, ticketId.toString());
   }
 
-  // Get all support staff
   public List<User> getSupportStaff() {
     String sql = "SELECT id, username, email, role FROM users WHERE role = 'support'";
 
@@ -221,21 +207,18 @@ public class SupportService {
     });
   }
 
-  // Get ticket statistics
   public Map<String, Object> getTicketStatistics() {
     String sql = "SELECT * FROM ticket_statistics";
 
     return jdbcTemplate.queryForMap(sql);
   }
 
-  // Get support staff workload
   public List<Map<String, Object>> getSupportStaffWorkload() {
     String sql = "SELECT * FROM support_staff_workload ORDER BY active_tickets DESC";
 
     return jdbcTemplate.queryForList(sql);
   }
 
-  // Helper method to map ResultSet to SupportTicket
   private SupportTicket mapTicket(java.sql.ResultSet rs) throws java.sql.SQLException {
     SupportTicket t = new SupportTicket();
     t.setId(UUID.fromString(rs.getString("id")));

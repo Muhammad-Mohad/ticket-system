@@ -28,25 +28,20 @@ public class BookingService {
 
     @Transactional
     public UUID createBooking(Booking booking) {
-        // Check if seat is available
         if (bookingRepository.isSeatOccupied(booking.getFlightId(), booking.getSeatNumber())) {
             System.out.println("Seat " + booking.getSeatNumber() + " is already occupied");
             return null;
         }
-
-        // Check if flight exists and has available seats
         Flight flight = flightRepository.findById(booking.getFlightId()).orElse(null);
         if (flight == null || flight.getAvailableSeats() <= 0) {
             System.out.println("Flight not found or no seats available");
             return null;
         }
 
-        // Set booking date if not set
         if (booking.getBookingDate() == null) {
             booking.setBookingDate(LocalDateTime.now());
         }
 
-        // Set payment defaults
         if (booking.getPaymentStatus() == null) {
             booking.setPaymentStatus("pending");
         }
@@ -54,27 +49,19 @@ public class BookingService {
             booking.setPaymentDeadline(LocalDateTime.now().plusHours(24));
         }
 
-        // Calculate price if not set (fallback)
         if (booking.getTotalPrice() == null) {
             booking.setTotalPrice(flight.getPrice());
         }
 
-        // Save booking
         Booking savedBooking = bookingRepository.save(booking);
 
-        // Mark seat as occupied
         bookingRepository.markSeatOccupied(booking.getFlightId(), booking.getSeatNumber(), savedBooking.getId());
 
-        // Update available seats
         flightRepository.updateAvailableSeats(booking.getFlightId(), -1);
 
         return savedBooking.getId();
     }
 
-    /**
-     * Create multiple bookings in one transaction
-     * All bookings share the same transaction ID
-     */
     @Transactional
     public Map<String, Object> createBulkBookings(List<Booking> bookings) {
         Map<String, Object> result = new HashMap<>();
@@ -83,13 +70,11 @@ public class BookingService {
 
         try {
             for (Booking booking : bookings) {
-                // Set transaction ID for all bookings
+
                 booking.setTransactionId(transactionId);
 
-                // Create individual booking
                 UUID bookingId = createBooking(booking);
                 if (bookingId == null) {
-                    // If any booking fails, rollback all
                     throw new RuntimeException("Failed to book seat " + booking.getSeatNumber());
                 }
                 bookingIds.add(bookingId);
@@ -111,7 +96,6 @@ public class BookingService {
     public List<Booking> getUserBookings(UUID userId) {
         List<Booking> bookings = bookingRepository.findByUserId(userId);
 
-        // Populate flight details for each booking
         for (Booking booking : bookings) {
             Flight flight = flightRepository.findById(booking.getFlightId()).orElse(null);
             booking.setFlight(flight);
@@ -131,14 +115,11 @@ public class BookingService {
             return false;
         }
 
-        // Update status
         bookingRepository.updateStatus(bookingId, "cancelled");
-        bookingRepository.updatePaymentStatus(bookingId, "cancelled"); // Also update payment status
+        bookingRepository.updatePaymentStatus(bookingId, "cancelled");
 
-        // Free up the seat
         bookingRepository.freeSeat(booking.getFlightId(), booking.getSeatNumber());
 
-        // Update available seats
         flightRepository.updateAvailableSeats(booking.getFlightId(), 1);
 
         return true;
@@ -159,9 +140,6 @@ public class BookingService {
         return basePrice.multiply(BigDecimal.valueOf(passengers));
     }
 
-    /**
-     * Get flight details formatted for email
-     */
     public String getFlightDetailsForEmail(UUID flightId) {
         try {
             Flight flight = flightRepository.findById(flightId).orElse(null);

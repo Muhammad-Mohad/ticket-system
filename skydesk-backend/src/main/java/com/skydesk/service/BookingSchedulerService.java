@@ -20,11 +20,7 @@ public class BookingSchedulerService {
     this.emailService = emailService;
   }
 
-  /**
-   * Automatically cancel bookings that haven't been paid within the deadline
-   * Runs every 5 minutes
-   */
-  @Scheduled(fixedRate = 300000) // 5 minutes in milliseconds
+  @Scheduled(fixedRate = 300000)
   @Transactional
   public void cancelUnpaidBookings() {
     try {
@@ -41,11 +37,9 @@ public class BookingSchedulerService {
 
       for (Booking booking : unpaidBookings) {
         try {
-          // Update booking status to cancelled
           bookingRepository.updateStatus(booking.getId(), "cancelled");
           bookingRepository.updatePaymentStatus(booking.getId(), "expired");
 
-          // Send cancellation email to customer
           sendCancellationEmail(booking);
 
           System.out.println("Cancelled booking: " + booking.getId() + " for passenger: " + booking.getPassengerName());
@@ -58,9 +52,6 @@ public class BookingSchedulerService {
     }
   }
 
-  /**
-   * Send cancellation notification email
-   */
   private void sendCancellationEmail(Booking booking) {
     String subject = "Booking Cancelled - Payment Not Received";
     String body = String.format(

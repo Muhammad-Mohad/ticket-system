@@ -13,17 +13,17 @@ public class ScheduledTasks {
     this.jdbcTemplate = jdbcTemplate;
   }
 
-  @Scheduled(fixedRate = 60000) // Check every minute
+  @Scheduled(fixedRate = 60000)
   public void cancelUnpaidBookings() {
     try {
       jdbcTemplate.execute("SELECT cancel_unpaid_bookings()");
-      // System.out.println("Ran auto-cancellation task");
+
     } catch (Exception e) {
       System.err.println("Error running auto-cancellation task: " + e.getMessage());
     }
   }
 
-  @Scheduled(cron = "0 0 9 * * *") // Run daily at 9 AM
+  @Scheduled(cron = "0 0 9 * * *")
   public void sendDepartureReminders() {
     try {
       jdbcTemplate.execute("SELECT send_departure_reminders()");

@@ -8,7 +8,7 @@ public class DiscountCode {
   private UUID id;
   private String code;
   private String description;
-  private String discountType; // percentage, fixed_amount
+  private String discountType;
   private BigDecimal discountValue;
   private BigDecimal minPurchaseAmount;
   private BigDecimal maxDiscountAmount;

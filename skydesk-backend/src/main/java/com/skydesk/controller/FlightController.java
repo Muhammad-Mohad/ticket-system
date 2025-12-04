@@ -44,17 +44,11 @@ public class FlightController {
     return flightService.getOccupiedSeats(id);
   }
 
-  /**
-   * Get all seats for a flight with occupancy status
-   */
   @GetMapping("/{id}/seats")
   public List<Seat> getFlightSeats(@PathVariable UUID id) {
     return seatService.getFlightSeats(id);
   }
 
-  /**
-   * Get available seats for a flight
-   */
   @GetMapping("/{id}/seats/available")
   public List<Seat> getAvailableSeats(@PathVariable UUID id,
       @RequestParam(required = false) String seatClass) {
@@ -64,9 +58,6 @@ public class FlightController {
     return seatService.getAvailableSeats(id);
   }
 
-  /**
-   * Check if a specific seat is available
-   */
   @GetMapping("/{id}/seats/{seatNumber}/available")
   public boolean isSeatAvailable(@PathVariable UUID id, @PathVariable String seatNumber) {
     return seatService.isSeatAvailable(id, seatNumber);

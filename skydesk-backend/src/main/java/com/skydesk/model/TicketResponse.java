@@ -7,16 +7,15 @@ public class TicketResponse {
   private UUID id;
   private UUID ticketId;
   private UUID userId;
-  private String userName; // For display
-  private String userRole; // For display
+  private String userName;
+  private String userRole;
   private String message;
-  private boolean isInternal; // Internal notes only visible to staff
+  private boolean isInternal;
   private LocalDateTime createdAt;
 
   public TicketResponse() {
   }
 
-  // Getters and Setters
   public UUID getId() {
     return id;
   }

@@ -7,32 +7,12 @@ import com.skydesk.model.users.SupportAgent;
 
 import java.util.UUID;
 
-/**
- * Factory class for creating user objects
- * Demonstrates: Factory Pattern, Polymorphism, Encapsulation
- */
 public class UserFactory {
-
-  /**
-   * Create user based on role
-   * Demonstrates: Factory Pattern, Polymorphism
-   * 
-   * @param role     User role (CUSTOMER, ADMIN, SUPPORT)
-   * @param username Username
-   * @param password Password
-   * @param email    Email address
-   * @param fullName Full name
-   * @return Person object (polymorphic return type)
-   */
   public static Person createUser(String role, String username, String password,
       String email, String fullName) {
     return createUser(null, role, username, password, email, fullName);
   }
 
-  /**
-   * Create user with specific ID
-   * Demonstrates: Factory Pattern, Polymorphism
-   */
   public static Person createUser(UUID id, String role, String username, String password,
       String email, String fullName) {
     Person user;
@@ -54,11 +34,8 @@ public class UserFactory {
         throw new IllegalArgumentException("Invalid role: " + role);
     }
 
-    // Set common properties
     user.setFullName(fullName);
     user.setEmail(email);
-
-    // Set role-specific properties using polymorphism
     if (user instanceof Customer) {
       Customer customer = (Customer) user;
       customer.setUsername(username);
@@ -76,10 +53,6 @@ public class UserFactory {
     return user;
   }
 
-  /**
-   * Create customer with additional properties
-   * Demonstrates: Factory Pattern, Encapsulation
-   */
   public static Customer createCustomer(String username, String password, String email,
       String fullName, String phoneNumber) {
     Customer customer = new Customer();
@@ -91,10 +64,6 @@ public class UserFactory {
     return customer;
   }
 
-  /**
-   * Create admin with access level
-   * Demonstrates: Factory Pattern, Encapsulation
-   */
   public static Admin createAdmin(String username, String password, String email,
       String fullName, String department, int accessLevel) {
     Admin admin = new Admin();
@@ -107,10 +76,6 @@ public class UserFactory {
     return admin;
   }
 
-  /**
-   * Create support agent with specialization
-   * Demonstrates: Factory Pattern, Encapsulation
-   */
   public static SupportAgent createSupportAgent(String username, String password, String email,
       String fullName, String specialization) {
     SupportAgent agent = new SupportAgent();
@@ -122,10 +87,6 @@ public class UserFactory {
     return agent;
   }
 
-  /**
-   * Validate user creation parameters
-   * Demonstrates: Encapsulation
-   */
   private static boolean validateUserParameters(String username, String password,
       String email, String fullName) {
     return username != null && !username.trim().isEmpty() &&

@@ -1,9 +1,5 @@
 package com.skydesk.service.strategy;
 
-/**
- * Push notification strategy
- * Demonstrates: Polymorphism, Strategy Pattern, Encapsulation
- */
 public class PushNotificationStrategy implements NotificationStrategy {
 
   @Override
@@ -36,20 +32,13 @@ public class PushNotificationStrategy implements NotificationStrategy {
 
   @Override
   public boolean isChannelAvailable() {
-    // Simulate checking push notification service availability
     return true;
   }
 
-  /**
-   * Simulate push notification sending
-   * Demonstrates: Encapsulation
-   */
   private boolean simulatePushNotification(String deviceToken, String title, String body) {
     System.out.println("Sending push notification to device: " + deviceToken.substring(0, 8) + "...");
     System.out.println("Title: " + title);
     System.out.println("Body: " + body);
-
-    // Simulate 95% success rate
     return Math.random() < 0.95;
   }
 }

@@ -10,13 +10,12 @@ public class Flight {
     private String destination;
     private LocalDateTime departureTime;
     private LocalDateTime arrivalTime;
-    private java.math.BigDecimal price; // Base price (usually economy)
+    private java.math.BigDecimal price;
     private int totalSeats;
     private int availableSeats;
     private String aircraftType;
     private String airline;
 
-    // Class-based pricing
     private java.math.BigDecimal economyPrice;
     private java.math.BigDecimal businessPrice;
     private java.math.BigDecimal firstClassPrice;
@@ -41,7 +40,6 @@ public class Flight {
         this.airline = airline;
     }
 
-    // Getters and Setters
     public UUID getId() {
         return id;
     }

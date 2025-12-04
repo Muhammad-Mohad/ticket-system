@@ -3,10 +3,6 @@ package com.skydesk.service.strategy;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Payment details container
- * Demonstrates: Encapsulation
- */
 public class PaymentDetails {
   private final Map<String, String> details;
 
@@ -27,6 +23,6 @@ public class PaymentDetails {
   }
 
   public Map<String, String> getAllDetails() {
-    return new HashMap<>(details); // Return copy for encapsulation
+    return new HashMap<>(details);
   }
 }

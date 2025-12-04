@@ -22,30 +22,17 @@ public class AdminController {
     this.adminService = adminService;
   }
 
-  // =====================================================
-  // REQUIREMENT 19: Route, Schedule & Price Management
-  // =====================================================
-
-  /**
-   * Get all routes
-   */
   @GetMapping("/routes")
   public List<Route> getAllRoutes() {
     return adminService.getAllRoutes();
   }
 
-  /**
-   * Add a new route
-   */
   @PostMapping("/routes")
   public ResponseEntity<?> addRoute(@RequestBody Route route, @RequestHeader("Admin-Id") UUID adminId) {
     Route created = adminService.addRoute(route, adminId);
     return ResponseEntity.ok(created);
   }
 
-  /**
-   * Update a route
-   */
   @PutMapping("/routes/{id}")
   public ResponseEntity<?> updateRoute(@PathVariable UUID id, @RequestBody Route route,
       @RequestHeader("Admin-Id") UUID adminId) {
@@ -57,9 +44,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Delete a route
-   */
   @DeleteMapping("/routes/{id}")
   public ResponseEntity<?> deleteRoute(@PathVariable UUID id) {
     if (adminService.deleteRoute(id)) {
@@ -68,18 +52,12 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Add a new flight
-   */
   @PostMapping("/flights")
   public ResponseEntity<?> addFlight(@RequestBody Flight flight, @RequestHeader("Admin-Id") UUID adminId) {
     Flight created = adminService.addFlight(flight, adminId);
     return ResponseEntity.ok(created);
   }
 
-  /**
-   * Update flight details
-   */
   @PutMapping("/flights/{id}")
   public ResponseEntity<?> updateFlight(@PathVariable UUID id, @RequestBody Flight flight,
       @RequestHeader("Admin-Id") UUID adminId) {
@@ -91,9 +69,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Delete a flight
-   */
   @DeleteMapping("/flights/{id}")
   public ResponseEntity<?> deleteFlight(@PathVariable UUID id) {
     if (adminService.deleteFlight(id)) {
@@ -102,9 +77,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Update flight price
-   */
   @PutMapping("/flights/{id}/price")
   public ResponseEntity<?> updateFlightPrice(
       @PathVariable UUID id,
@@ -117,22 +89,12 @@ public class AdminController {
     return ResponseEntity.badRequest().body("Failed to update price");
   }
 
-  // =====================================================
-  // REQUIREMENT 20: Real-time Seat Availability Management
-  // =====================================================
-
-  /**
-   * Get seat availability for a flight
-   */
   @GetMapping("/flights/{flightId}/seats/availability")
   public ResponseEntity<?> getSeatAvailability(@PathVariable UUID flightId) {
     Map<String, Object> availability = adminService.getSeatAvailability(flightId);
     return ResponseEntity.ok(availability);
   }
 
-  /**
-   * Block a seat
-   */
   @PostMapping("/flights/{flightId}/seats/{seatNumber}/block")
   public ResponseEntity<?> blockSeat(
       @PathVariable UUID flightId,
@@ -145,9 +107,6 @@ public class AdminController {
     return ResponseEntity.badRequest().body("Failed to block seat");
   }
 
-  /**
-   * Unblock a seat
-   */
   @PostMapping("/flights/{flightId}/seats/{seatNumber}/unblock")
   public ResponseEntity<?> unblockSeat(
       @PathVariable UUID flightId,
@@ -159,9 +118,6 @@ public class AdminController {
     return ResponseEntity.badRequest().body("Failed to unblock seat");
   }
 
-  /**
-   * Update seat availability count manually
-   */
   @PutMapping("/flights/{flightId}/seats/availability")
   public ResponseEntity<?> updateSeatAvailability(
       @PathVariable UUID flightId,
@@ -173,13 +129,6 @@ public class AdminController {
     return ResponseEntity.badRequest().body("Failed to update availability");
   }
 
-  // =====================================================
-  // REQUIREMENT 21: Booking Statistics & Reports
-  // =====================================================
-
-  /**
-   * Get booking statistics for a date range
-   */
   @GetMapping("/statistics/bookings")
   public ResponseEntity<?> getBookingStatistics(
       @RequestParam String startDate,
@@ -188,27 +137,18 @@ public class AdminController {
     return ResponseEntity.ok(stats);
   }
 
-  /**
-   * Get flight performance report
-   */
   @GetMapping("/reports/flight-performance")
   public ResponseEntity<?> getFlightPerformance() {
     List<Map<String, Object>> performance = adminService.getFlightPerformance();
     return ResponseEntity.ok(performance);
   }
 
-  /**
-   * Get revenue by route
-   */
   @GetMapping("/reports/revenue-by-route")
   public ResponseEntity<?> getRevenueByRoute() {
     List<Map<String, Object>> revenue = adminService.getRevenueByRoute();
     return ResponseEntity.ok(revenue);
   }
 
-  /**
-   * Get daily booking statistics
-   */
   @GetMapping("/reports/daily-bookings")
   public ResponseEntity<?> getDailyBookings(@RequestParam(required = false) Integer days) {
     int daysToFetch = days != null ? days : 30;
@@ -216,21 +156,11 @@ public class AdminController {
     return ResponseEntity.ok(dailyStats);
   }
 
-  // =====================================================
-  // REQUIREMENT 22: Cancellation & Refund Policies
-  // =====================================================
-
-  /**
-   * Get all cancellation policies
-   */
   @GetMapping("/policies/cancellation")
   public List<CancellationPolicy> getAllCancellationPolicies() {
     return adminService.getAllCancellationPolicies();
   }
 
-  /**
-   * Add a new cancellation policy
-   */
   @PostMapping("/policies/cancellation")
   public ResponseEntity<?> addCancellationPolicy(
       @RequestBody CancellationPolicy policy,
@@ -239,9 +169,6 @@ public class AdminController {
     return ResponseEntity.ok(created);
   }
 
-  /**
-   * Update a cancellation policy
-   */
   @PutMapping("/policies/cancellation/{id}")
   public ResponseEntity<?> updateCancellationPolicy(
       @PathVariable UUID id,
@@ -255,9 +182,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Delete a cancellation policy
-   */
   @DeleteMapping("/policies/cancellation/{id}")
   public ResponseEntity<?> deleteCancellationPolicy(@PathVariable UUID id) {
     if (adminService.deleteCancellationPolicy(id)) {
@@ -266,9 +190,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Process a refund request
-   */
   @PostMapping("/refunds/{bookingId}/process")
   public ResponseEntity<?> processRefund(
       @PathVariable UUID bookingId,
@@ -281,22 +202,12 @@ public class AdminController {
     return ResponseEntity.badRequest().body("Failed to process refund");
   }
 
-  // =====================================================
-  // REQUIREMENT 23: Promotional Codes & Discounts
-  // =====================================================
-
-  /**
-   * Get all discount codes
-   */
   @GetMapping("/discounts")
   public ResponseEntity<?> getAllDiscounts() {
     List<Map<String, Object>> discounts = adminService.getAllDiscounts();
     return ResponseEntity.ok(discounts);
   }
 
-  /**
-   * Add a new discount code
-   */
   @PostMapping("/discounts")
   public ResponseEntity<?> addDiscount(
       @RequestBody Map<String, Object> discountData,
@@ -305,9 +216,6 @@ public class AdminController {
     return ResponseEntity.ok(created);
   }
 
-  /**
-   * Update a discount code
-   */
   @PutMapping("/discounts/{id}")
   public ResponseEntity<?> updateDiscount(
       @PathVariable UUID id,
@@ -321,9 +229,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Delete a discount code
-   */
   @DeleteMapping("/discounts/{id}")
   public ResponseEntity<?> deleteDiscount(@PathVariable UUID id) {
     if (adminService.deleteDiscount(id)) {
@@ -332,9 +237,6 @@ public class AdminController {
     return ResponseEntity.notFound().build();
   }
 
-  /**
-   * Get discount usage statistics
-   */
   @GetMapping("/discounts/{id}/statistics")
   public ResponseEntity<?> getDiscountStatistics(@PathVariable UUID id) {
     Map<String, Object> stats = adminService.getDiscountStatistics(id);
