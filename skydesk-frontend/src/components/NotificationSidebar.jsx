@@ -69,7 +69,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
 
         {notifications.length > 0 && (
           <div className="px-6 py-3 border-b border-gray-200">
-            <button onClick={markAllAsRead} className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+            <button onClick={markAllAsRead} className="text-sm text-blue-500 hover:text-blue-600 font-medium">
               Mark all as read
             </button>
           </div>
@@ -78,7 +78,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
         <div className="flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center h-full">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
             </div>
           ) : notifications.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-gray-500">
@@ -100,7 +100,7 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-semibold text-gray-900">{notif.title}</h3>
-                        {!notif.read && <span className="w-2 h-2 bg-blue-600 rounded-full"></span>}
+                        {!notif.read && <span className="w-2 h-2 bg-blue-500 rounded-full"></span>}
                       </div>
                       <p className="text-sm text-gray-600 mt-1">{notif.message}</p>
                       <p className="text-xs text-gray-400 mt-2">
@@ -119,3 +119,4 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
 };
 
 export default NotificationSidebar;
+

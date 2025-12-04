@@ -591,7 +591,7 @@ const AdminPanel = () => {
                 onClick={() => setActiveTab(tab)}
                 className={`px-6 py-3 rounded-lg font-medium transition-all whitespace-nowrap ${
                   activeTab === tab
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-500 text-white'
                     : 'text-gray-600 hover:bg-gray-100'
                 }`}
               >
@@ -657,7 +657,7 @@ const AdminPanel = () => {
                     onClick={() => setActiveTab('routes')}
                     className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
                   >
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-500 mb-4">
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
                       </svg>
@@ -669,7 +669,7 @@ const AdminPanel = () => {
                     onClick={() => setActiveTab('flights')}
                     className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
                   >
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-500 mb-4">
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                       </svg>
@@ -681,7 +681,7 @@ const AdminPanel = () => {
                     onClick={() => setActiveTab('promotions')}
                     className="p-6 bg-white border border-gray-200 rounded-lg hover:border-blue-500 hover:shadow-md transition-all text-left"
                   >
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600 mb-4">
+                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-500 mb-4">
                       <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                       </svg>
@@ -732,7 +732,7 @@ const AdminPanel = () => {
                 <button
                   onClick={handleAddRoute}
                   disabled={loading}
-                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                  className="mt-4 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold transition-all disabled:opacity-50"
                 >
                   {loading ? 'Adding...' : 'Add Route'}
                 </button>
@@ -767,7 +767,7 @@ const AdminPanel = () => {
                           <td className="px-6 py-4 whitespace-nowrap space-x-2">
                             <button
                               onClick={() => setEditingRoute(route)}
-                              className="text-blue-600 hover:text-blue-800 font-medium"
+                              className="text-blue-500 hover:text-blue-600 font-medium"
                             >
                               Edit
                             </button>
@@ -860,7 +860,7 @@ const AdminPanel = () => {
                 <button
                   onClick={handleAddFlight}
                   disabled={loading}
-                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                  className="mt-4 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold transition-all disabled:opacity-50"
                 >
                   {loading ? 'Adding...' : 'Add Flight'}
                 </button>
@@ -891,7 +891,7 @@ const AdminPanel = () => {
                           <td className="px-6 py-4 whitespace-nowrap space-x-2">
                             <button
                               onClick={() => setEditingFlight(flight)}
-                              className="text-blue-600 hover:text-blue-800 font-medium"
+                              className="text-blue-500 hover:text-blue-600 font-medium"
                             >
                               Edit
                             </button>
@@ -985,7 +985,7 @@ const AdminPanel = () => {
                 <button
                   onClick={handleAddPromotion}
                   disabled={loading}
-                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                  className="mt-4 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold transition-all disabled:opacity-50"
                 >
                   {loading ? 'Adding...' : 'Add Promotion'}
                 </button>
@@ -1024,7 +1024,7 @@ const AdminPanel = () => {
                           <td className="px-6 py-4 whitespace-nowrap space-x-2">
                             <button
                               onClick={() => setEditingPromo(promo)}
-                              className="text-blue-600 hover:text-blue-800 font-medium"
+                              className="text-blue-500 hover:text-blue-600 font-medium"
                             >
                               Edit
                             </button>
@@ -1089,7 +1089,7 @@ const AdminPanel = () => {
                 <button
                   onClick={handleAddPolicy}
                   disabled={loading}
-                  className="mt-4 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold transition-all disabled:opacity-50"
+                  className="mt-4 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold transition-all disabled:opacity-50"
                 >
                   {loading ? 'Adding...' : 'Add Policy'}
                 </button>
@@ -1126,7 +1126,7 @@ const AdminPanel = () => {
                           <td className="px-6 py-4 whitespace-nowrap space-x-2">
                             <button
                               onClick={() => setEditingPolicy(policy)}
-                              className="text-blue-600 hover:text-blue-800 font-medium"
+                              className="text-blue-500 hover:text-blue-600 font-medium"
                             >
                               Edit
                             </button>
@@ -1171,7 +1171,7 @@ const AdminPanel = () => {
                             <div className="flex items-center">
                               <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
                                 <div
-                                  className="bg-blue-600 h-2 rounded-full"
+                                  className="bg-blue-500 h-2 rounded-full"
                                   style={{ width: `${flight.occupancy_rate}%` }}
                                 ></div>
                               </div>
@@ -1230,7 +1230,7 @@ const AdminPanel = () => {
               <button
                 onClick={handleUpdateRoute}
                 disabled={loading}
-                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+                className="flex-1 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Update Route'}
               </button>
@@ -1317,7 +1317,7 @@ const AdminPanel = () => {
               <button
                 onClick={handleUpdateFlight}
                 disabled={loading}
-                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+                className="flex-1 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Update Flight'}
               </button>
@@ -1405,7 +1405,7 @@ const AdminPanel = () => {
               <button
                 onClick={handleUpdatePromotion}
                 disabled={loading}
-                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+                className="flex-1 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Update Promotion'}
               </button>
@@ -1466,7 +1466,7 @@ const AdminPanel = () => {
               <button
                 onClick={handleUpdatePolicy}
                 disabled={loading}
-                className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold disabled:opacity-50"
+                className="flex-1 px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 font-semibold disabled:opacity-50"
               >
                 {loading ? 'Updating...' : 'Update Policy'}
               </button>
@@ -1487,3 +1487,4 @@ const AdminPanel = () => {
 };
 
 export default AdminPanel;
+

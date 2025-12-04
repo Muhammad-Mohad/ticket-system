@@ -1,47 +1,78 @@
-import React from 'react';
-import { ChevronDown } from 'lucide-react';
-import { cn } from '../../utils/cn';
+import React, { useState, useRef, useEffect } from 'react';
+import { ChevronDown, Check } from 'lucide-react';
 
-const Select = React.forwardRef(({ 
-  className,
-  children,
-  error,
-  icon: Icon,
-  ...props 
-}, ref) => {
+const Select = ({ label, value, onChange, options, placeholder = 'Select option', icon: Icon, disabled = false }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const selectedOption = options.find(opt => opt.value === value);
+
   return (
-    <div className="relative">
-      {Icon && (
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none z-10">
-          <Icon className="h-5 w-5" />
-        </div>
+    <div className="relative" ref={dropdownRef}>
+      {label && (
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          {Icon && <Icon className="w-4 h-4 inline mr-1" />}
+          {label}
+        </label>
       )}
-      <select
-        className={cn(
-          'flex h-11 w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm',
-          'transition-all duration-200 appearance-none cursor-pointer',
-          'focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent',
-          'disabled:cursor-not-allowed disabled:opacity-50 disabled:bg-gray-50',
-          error && 'border-red-500 focus:ring-red-500',
-          Icon && 'pl-10',
-          'pr-10',
-          className
-        )}
-        ref={ref}
-        {...props}
+      
+      <button
+        type="button"
+        onClick={() => !disabled && setIsOpen(!isOpen)}
+        disabled={disabled}
+        className={`w-full px-4 py-3 bg-white border rounded-lg flex items-center justify-between transition-all ${
+          isOpen 
+            ? 'border-blue-500 ring-2 ring-blue-100' 
+            : 'border-gray-300 hover:border-blue-400'
+        } ${disabled ? 'bg-gray-50 cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
       >
-        {children}
-      </select>
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-        <ChevronDown className="h-5 w-5" />
-      </div>
-      {error && (
-        <p className="mt-1.5 text-sm text-red-600">{error}</p>
+        <span className={`block truncate ${!selectedOption ? 'text-gray-500' : 'text-gray-900'}`}>
+          {selectedOption ? selectedOption.label : placeholder}
+        </span>
+        <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${isOpen ? 'transform rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && (
+        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-auto animate-fade-in">
+          {options.length > 0 ? (
+            <div className="py-1">
+              {options.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => {
+                    onChange(option.value);
+                    setIsOpen(false);
+                  }}
+                  className={`w-full px-4 py-2 text-left flex items-center justify-between hover:bg-blue-50 transition-colors ${
+                    value === option.value ? 'bg-blue-50 text-blue-600 font-medium' : 'text-gray-700'
+                  }`}
+                >
+                  <span className="block truncate">{option.label}</span>
+                  {value === option.value && <Check className="w-4 h-4" />}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="px-4 py-3 text-sm text-gray-500 text-center">
+              No options available
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
-});
+};
 
-Select.displayName = 'Select';
-
-export { Select };
+export default Select;

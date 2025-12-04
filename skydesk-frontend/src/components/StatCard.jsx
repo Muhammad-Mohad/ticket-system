@@ -22,7 +22,7 @@ const StatCard = ({ title, value, icon, trend, trendValue }) => {
             </div>
           )}
         </div>
-        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-600">
+        <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-blue-500">
           {icon}
         </div>
       </div>
@@ -31,3 +31,4 @@ const StatCard = ({ title, value, icon, trend, trendValue }) => {
 };
 
 export default StatCard;
+

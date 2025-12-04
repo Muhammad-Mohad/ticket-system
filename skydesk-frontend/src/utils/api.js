@@ -125,3 +125,4 @@ export default {
   flight: flightAPI,
   booking: bookingAPI,
 };
+

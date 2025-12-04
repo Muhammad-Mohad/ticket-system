@@ -97,13 +97,13 @@ const Sidebar = () => {
   }
 
   return (
-    <div className="h-screen w-64 bg-gradient-to-br from-blue-600 to-blue-800 text-white flex flex-col">
+    <div className="h-screen w-64 bg-blue-500 text-white flex flex-col shadow-lg">
       {/* Logo Section */}
-      <div className="p-6 border-b border-blue-500">
+      <div className="p-6 border-b border-blue-400">
         <div className="flex items-center space-x-3">
           {/* Airplane Icon */}
-          <div className="bg-white/10 p-2 rounded-lg backdrop-blur-sm">
-            <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <div className="bg-white p-2 rounded-lg shadow-md">
+            <svg className="w-6 h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
           </div>
@@ -115,20 +115,20 @@ const Sidebar = () => {
       </div>
 
       {/* User Profile Section */}
-      <div className="p-6 border-b border-blue-500">
+      <div className="p-6 border-b border-blue-400">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center space-x-3">
-            <div className="h-10 w-10 rounded-full bg-blue-500 flex items-center justify-center text-lg font-semibold">
+            <div className="h-10 w-10 rounded-full bg-white text-blue-500 flex items-center justify-center text-lg font-semibold">
               {user.username ? user.username[0].toUpperCase() : 'U'}
             </div>
             <div className="flex-1 min-w-0">
               <h3 className="font-semibold text-white text-sm truncate">{user.username || 'User'}</h3>
-              <p className="text-xs text-blue-200 truncate">{user.email || 'user@example.com'}</p>
+              <p className="text-xs text-blue-100 truncate">{user.email || 'user@example.com'}</p>
             </div>
           </div>
           <button 
             onClick={() => setShowNotifications(true)}
-            className="relative p-2 hover:bg-blue-700 rounded-lg transition-colors"
+            className="relative p-2 hover:bg-blue-500 rounded-lg transition-colors"
           >
             <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -148,10 +148,10 @@ const Sidebar = () => {
           <Link
             key={item.path}
             to={item.path}
-            className={`flex items-center space-x-3 px-4 py-3 rounded-lg smooth-transition ${
+            className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
               location.pathname === item.path
-                ? 'bg-blue-700 text-white font-medium'
-                : 'text-blue-100 hover:bg-blue-700'
+                ? 'bg-blue-500 text-white font-medium shadow-md'
+                : 'text-blue-50 hover:bg-blue-500 hover:text-white'
             }`}
           >
             {item.icon}
@@ -161,10 +161,10 @@ const Sidebar = () => {
       </nav>
       
       {/* Logout Button */}
-      <div className="p-4 border-t border-blue-500">
+      <div className="p-4 border-t border-blue-400">
         <button 
           onClick={handleLogout}
-          className="flex items-center space-x-3 px-4 py-3 w-full rounded-lg text-blue-100 hover:bg-blue-700 smooth-transition"
+          className="flex items-center space-x-3 px-4 py-3 w-full rounded-lg text-blue-50 hover:bg-blue-500 hover:text-white transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -183,3 +183,4 @@ const Sidebar = () => {
 };
 
 export default Sidebar;
+

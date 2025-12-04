@@ -114,7 +114,7 @@ const Support = () => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+                  className="w-full py-3 bg-blue-500 text-white font-semibold rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50"
                 >
                   {loading ? 'Submitting...' : 'Submit Ticket'}
                 </button>
@@ -129,3 +129,4 @@ const Support = () => {
 };
 
 export default Support;
+
