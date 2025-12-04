@@ -11,8 +11,8 @@ const LoadingSpinner = ({ size = 'md', text = 'Loading...' }) => {
   return (
     <div className="flex flex-col items-center justify-center p-8">
       <div className={`${sizeClasses[size]} relative`}>
-        <div className="absolute inset-0 rounded-full border-4 border-purple-200"></div>
-        <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-purple-600 animate-spin"></div>
+        <div className="absolute inset-0 rounded-full border-4 border-blue-200"></div>
+        <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-blue-600 animate-spin"></div>
       </div>
       {text && <p className="mt-4 text-white/80 font-medium">{text}</p>}
     </div>

@@ -1,319 +1,364 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plane, Shield, Clock, CreditCard, Users, MapPin, CheckCircle, Star } from 'lucide-react';
+import { Plane, Shield, Clock, CreditCard, Users, MapPin, ArrowRight, TrendingUp, Search, Calendar, Globe } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
+import Select from '../components/ui/Select';
+import LoadingSpinner from '../components/LoadingSpinner';
 
 const Home = () => {
   const navigate = useNavigate();
+  const [flights, setFlights] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    activeFlights: 0,
+    destinations: 0,
+    totalRoutes: 0
+  });
+  const [trendingDestinations, setTrendingDestinations] = useState([]);
 
-  const features = [
-    {
-      icon: Plane,
-      title: 'Easy Flight Booking',
-      description: 'Search and book flights to destinations worldwide with just a few clicks',
-      color: 'bg-blue-500'
-    },
-    {
-      icon: Shield,
-      title: 'Secure Payments',
-      description: 'Your transactions are protected with industry-standard encryption',
-      color: 'bg-blue-400'
-    },
-    {
-      icon: Clock,
-      title: 'Real-time Updates',
-      description: 'Get instant notifications about flight status and schedule changes',
-      color: 'bg-blue-500'
-    },
-    {
-      icon: CreditCard,
-      title: 'Flexible Payment',
-      description: 'Multiple payment options including credit cards, debit cards, and wallets',
-      color: 'bg-blue-400'
-    },
-    {
-      icon: Users,
-      title: '24/7 Support',
-      description: 'Our customer support team is always ready to help you',
-      color: 'bg-blue-500'
-    },
-    {
-      icon: MapPin,
-      title: 'Global Coverage',
-      description: 'Access to thousands of flights across hundreds of destinations',
-      color: 'bg-blue-400'
+  // Search State
+  const [origin, setOrigin] = useState('');
+  const [destination, setDestination] = useState('');
+  const [date, setDate] = useState('');
+  const [origins, setOrigins] = useState([]);
+  const [destinations, setDestinations] = useState([]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/flights/all`);
+      if (response.ok) {
+        const data = await response.json();
+        setFlights(data);
+        
+        // Process Real Data
+        const uniqueOrigins = [...new Set(data.map(f => f.origin))];
+        const uniqueDestinations = [...new Set(data.map(f => f.destination))];
+        const uniqueRoutes = new Set(data.map(f => `${f.origin}-${f.destination}`));
+        
+        setOrigins(uniqueOrigins);
+        setDestinations(uniqueDestinations);
+        
+        setStats({
+          activeFlights: data.length,
+          destinations: uniqueDestinations.length,
+          totalRoutes: uniqueRoutes.size
+        });
+
+        // Calculate Trending Destinations (by frequency)
+        const destCounts = {};
+        data.forEach(f => {
+          destCounts[f.destination] = (destCounts[f.destination] || 0) + 1;
+        });
+        
+        const sortedDest = Object.entries(destCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(([city, count]) => ({
+            city,
+            count,
+            image: getCityImage(city),
+            price: Math.min(...data.filter(f => f.destination === city).map(f => f.price))
+          }));
+        
+        setTrendingDestinations(sortedDest);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    } finally {
+      setLoading(false);
     }
-  ];
+  };
 
-  const stats = [
-    { number: '500+', label: 'Daily Flights' },
-    { number: '50K+', label: 'Happy Customers' },
-    { number: '100+', label: 'Destinations' },
-    { number: '24/7', label: 'Support' }
-  ];
+  const getCityImage = (city) => {
+    // Conceptual mapping for demo purposes (using high-quality Unsplash images)
+    const images = {
+      'New York': 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&q=80',
+      'London': 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=800&q=80',
+      'Paris': 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=800&q=80',
+      'Dubai': 'https://images.unsplash.com/photo-1512453979798-5ea936a7d40c?w=800&q=80',
+      'Tokyo': 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800&q=80',
+      'Singapore': 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&q=80'
+    };
+    return images[city] || 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&q=80';
+  };
+
+  const handleAction = (callback) => {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!user.id) {
+      navigate('/login');
+    } else {
+      callback();
+    }
+  };
+
+  const handleSearch = () => {
+    handleAction(() => {
+      navigate('/search', { state: { origin, destination, date } });
+    });
+  };
+
+  if (loading) {
+    return <LoadingSpinner size="xl" text="Preparing your journey..." />;
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Navigation Bar */}
-      <nav className="bg-white shadow-sm sticky top-0 z-50">
+    <div className="min-h-screen bg-gray-50 font-sans">
+      {/* Navbar */}
+      <nav className="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center shadow-md">
-                <Plane className="w-6 h-6 text-white" />
+          <div className="flex justify-between items-center h-20">
+            <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate('/')}>
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+                <Plane className="w-6 h-6 text-white transform -rotate-45" />
               </div>
-              <span className="text-2xl font-bold text-blue-500">
+              <span className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-blue-400">
                 SkyDesk
               </span>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-8">
+              <a href="#features" className="text-gray-600 hover:text-blue-500 font-medium transition-colors">Features</a>
+              <a href="#destinations" className="text-gray-600 hover:text-blue-500 font-medium transition-colors">Destinations</a>
               <Button 
                 variant="outline" 
                 onClick={() => navigate('/login')}
-                className="border-blue-500 text-blue-500 hover:bg-blue-50"
+                className="border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
               >
-                Login
+                Sign In
               </Button>
               <Button 
                 onClick={() => navigate('/signup')}
-                className="bg-blue-500 hover:bg-blue-500 text-white shadow-md"
+                className="bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-200"
               >
-                Sign Up
+                Get Started
               </Button>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            <div>
-              <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-                Your Journey Begins with
-                <span className="text-blue-500"> SkyDesk</span>
-              </h1>
-              <p className="text-xl text-gray-600 mb-8 leading-relaxed">
-                Book flights to your dream destinations with ease. Experience seamless travel planning, 
-                secure payments, and exceptional customer service.
-              </p>
-              <div className="flex flex-wrap gap-4">
-                <Button 
-                  size="lg"
-                  onClick={() => navigate('/signup')}
-                  className="bg-blue-500 hover:bg-blue-500 text-white shadow-lg px-8"
-                >
-                  Get Started
-                  <Plane className="w-5 h-5 ml-2" />
-                </Button>
-                <Button 
-                  size="lg"
-                  variant="outline"
-                  onClick={() => navigate('/login')}
-                  className="border-2 border-blue-500 text-blue-500 hover:bg-blue-50 px-8"
-                >
-                  Explore Flights
-                </Button>
-              </div>
-              <div className="mt-8 flex items-center gap-6">
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-gray-600">No Booking Fees</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span className="text-gray-600">Instant Confirmation</span>
-                </div>
-              </div>
-            </div>
-            <div className="relative">
-              <img 
-                src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&q=80" 
-                alt="Airplane flying" 
-                className="rounded-2xl shadow-2xl"
-              />
-            </div>
-          </div>
+      {/* Hero Section with Parallax Effect */}
+      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-600 via-blue-500 to-blue-400">
+        {/* Background Image */}
+        <div className="absolute inset-0 z-0">
+          <div 
+            className="w-full h-full bg-cover bg-center bg-no-repeat opacity-20"
+            style={{
+              backgroundImage: "url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=1920&q=80')"
+            }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-blue-900/60 via-blue-800/40 to-transparent"></div>
         </div>
-      </section>
 
-      {/* Stats Section */}
-      <section className="bg-blue-500 py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="text-4xl md:text-5xl font-bold text-white mb-2">{stat.number}</div>
-                <div className="text-blue-100 text-sm md:text-base">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Why Choose SkyDesk?
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              We provide everything you need for a smooth and hassle-free travel experience
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+          <div className="text-center mb-12">
+            <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight drop-shadow-lg">
+              Elevate Your <br/>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-white">Travel Experience</span>
+            </h1>
+            <p className="text-xl text-blue-50 max-w-2xl mx-auto font-light leading-relaxed drop-shadow-md">
+              Discover a world of possibilities with SkyDesk. Seamless booking, real-time updates, and premium service for the modern traveler.
             </p>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, index) => (
-              <Card 
-                key={index} 
-                className="hover:shadow-xl transition-all duration-300 border border-gray-200 bg-white hover:-translate-y-2"
-              >
-                <CardContent className="p-6">
-                  <div className={`w-14 h-14 ${feature.color} rounded-xl flex items-center justify-center mb-4 shadow-md`}>
-                    <feature.icon className="w-7 h-7 text-white" />
-                  </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">{feature.title}</h3>
-                  <p className="text-gray-600 leading-relaxed">{feature.description}</p>
-                </CardContent>
-              </Card>
-            ))}
+
+          {/* Glassmorphism Search Card */}
+          <div className="max-w-4xl mx-auto bg-white/90 backdrop-blur-xl rounded-2xl p-6 shadow-2xl border border-white/50 transform hover:scale-[1.01] transition-all duration-300">
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              <div className="md:col-span-1">
+                <Select
+                  label="From"
+                  value={origin}
+                  onChange={setOrigin}
+                  options={origins.map(o => ({ value: o, label: o }))}
+                  placeholder="Origin"
+                  icon={MapPin}
+                />
+              </div>
+              <div className="md:col-span-1">
+                <Select
+                  label="To"
+                  value={destination}
+                  onChange={setDestination}
+                  options={destinations.map(d => ({ value: d, label: d }))}
+                  placeholder="Destination"
+                  icon={MapPin}
+                />
+              </div>
+              <div className="md:col-span-1">
+                <label className="block text-sm font-medium text-gray-700 mb-2">Departure</label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <input
+                    type="date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
+                  />
+                </div>
+              </div>
+              <div className="md:col-span-1 flex items-end">
+                <button
+                  onClick={handleSearch}
+                  className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-lg shadow-blue-200 transition-all flex items-center justify-center gap-2 h-[50px]"
+                >
+                  <Search className="w-5 h-5" />
+                  Search
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Stats */}
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+            <div className="backdrop-blur-sm bg-white/10 rounded-xl p-4 border border-white/20">
+              <div className="text-3xl font-bold mb-1">{stats.activeFlights}</div>
+              <div className="text-blue-100 text-sm">Active Flights</div>
+            </div>
+            <div className="backdrop-blur-sm bg-white/10 rounded-xl p-4 border border-white/20">
+              <div className="text-3xl font-bold mb-1">{stats.destinations}</div>
+              <div className="text-blue-100 text-sm">Global Destinations</div>
+            </div>
+            <div className="backdrop-blur-sm bg-white/10 rounded-xl p-4 border border-white/20">
+              <div className="text-3xl font-bold mb-1">{stats.totalRoutes}</div>
+              <div className="text-blue-100 text-sm">Unique Routes</div>
+            </div>
+            <div className="backdrop-blur-sm bg-white/10 rounded-xl p-4 border border-white/20">
+              <div className="text-3xl font-bold mb-1">24/7</div>
+              <div className="text-blue-100 text-sm">Premium Support</div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Testimonials Section */}
-      <section className="bg-gray-50 py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              What Our Customers Say
-            </h2>
-            <p className="text-xl text-gray-600">
-              Join thousands of satisfied travelers
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                name: 'Sarah Johnson',
-                role: 'Frequent Traveler',
-                comment: 'SkyDesk made booking my international flights so easy! The interface is intuitive and the prices are competitive.',
-                avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80'
-              },
-              {
-                name: 'Michael Chen',
-                role: 'Business Executive',
-                comment: 'I use SkyDesk for all my business trips. The booking process is quick and the customer support is excellent.',
-                avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80'
-              },
-              {
-                name: 'Emily Rodriguez',
-                role: 'Travel Blogger',
-                comment: 'As someone who travels constantly, SkyDesk has become my go-to platform. Reliable, fast, and user-friendly!',
-                avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80'
-              }
-            ].map((testimonial, index) => (
-              <Card key={index} className="bg-white border border-gray-200 shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-1 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                    ))}
-                  </div>
-                  <p className="text-gray-600 mb-6 italic">"{testimonial.comment}"</p>
-                  <div className="flex items-center gap-3">
-                    <img 
-                      src={testimonial.avatar} 
-                      alt={testimonial.name}
-                      className="w-12 h-12 rounded-full object-cover"
-                    />
-                    <div>
-                      <div className="font-semibold text-gray-900">{testimonial.name}</div>
-                      <div className="text-sm text-gray-500">{testimonial.role}</div>
+      {/* Trending Destinations (Real Data) */}
+      {trendingDestinations.length > 0 && (
+        <section id="destinations" className="py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex justify-between items-end mb-12">
+              <div>
+                <h2 className="text-4xl font-bold text-gray-900 mb-4">Trending Now</h2>
+                <p className="text-xl text-gray-600">Most popular destinations booked by our travelers</p>
+              </div>
+              <Button variant="outline" onClick={() => handleAction(() => navigate('/search'))} className="hidden md:flex gap-2">
+                View All Flights <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {trendingDestinations.map((dest, index) => (
+                <div 
+                  key={index}
+                  className="group relative h-[400px] rounded-2xl overflow-hidden shadow-xl cursor-pointer"
+                  onClick={() => {
+                    handleAction(() => {
+                      setDestination(dest.city);
+                      navigate('/search', { state: { destination: dest.city } });
+                    });
+                  }}
+                >
+                  <img 
+                    src={dest.image} 
+                    alt={dest.city}
+                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-100 transition-opacity"></div>
+                  <div className="absolute bottom-0 left-0 right-0 p-8 transform translate-y-2 group-hover:translate-y-0 transition-transform">
+                    <h3 className="text-3xl font-bold text-white mb-2">{dest.city}</h3>
+                    <div className="flex justify-between items-center text-white/90">
+                      <span className="flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-blue-400" />
+                        {dest.count} Flights Available
+                      </span>
+                      <span className="text-xl font-bold text-blue-400">
+                        from ${dest.price}
+                      </span>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
-      {/* CTA Section */}
-      <section className="bg-blue-500 py-20">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold text-white mb-6">
-            Ready to Start Your Journey?
-          </h2>
-          <p className="text-xl text-blue-100 mb-8">
-            Join thousands of travelers who trust SkyDesk for their flight bookings
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
-            <Button 
-              size="lg"
-              onClick={() => navigate('/signup')}
-              className="bg-white text-blue-500 hover:bg-gray-100 shadow-xl px-8"
-            >
-              Create Free Account
-            </Button>
-            <Button 
-              size="lg"
-              variant="outline"
-              onClick={() => navigate('/login')}
-              className="border-2 border-white text-white hover:bg-blue-500 px-8"
-            >
-              Sign In
-            </Button>
+      {/* Features Grid */}
+      <section id="features" className="py-24 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Why Fly With SkyDesk?</h2>
+            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+              We combine cutting-edge technology with premium service to redefine your travel experience.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+            {[
+              {
+                icon: Shield,
+                title: 'Bank-Grade Security',
+                desc: 'Your transactions are protected by industry-leading encryption standards.'
+              },
+              {
+                icon: Clock,
+                title: 'Real-Time Updates',
+                desc: 'Get instant notifications about gate changes, delays, and boarding times.'
+              },
+              {
+                icon: Globe,
+                title: 'Global Connectivity',
+                desc: 'Access flights from over 500 airlines reaching every corner of the globe.'
+              }
+            ].map((feature, idx) => (
+              <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:shadow-xl transition-all duration-300 group">
+                <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300">
+                  <feature.icon className="w-8 h-8 text-blue-600 group-hover:text-white transition-colors duration-300" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-3">{feature.title}</h3>
+                <p className="text-gray-600 leading-relaxed">{feature.desc}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-12">
+      <footer className="bg-gray-900 text-white py-16 border-t border-gray-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-            <div>
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-blue-500 rounded-lg flex items-center justify-center">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-12">
+            <div className="col-span-1 md:col-span-2">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
                   <Plane className="w-6 h-6 text-white" />
                 </div>
-                <span className="text-xl font-bold text-white">SkyDesk</span>
+                <span className="text-2xl font-bold">SkyDesk</span>
               </div>
-              <p className="text-gray-400">
-                Your trusted partner for seamless flight bookings worldwide.
+              <p className="text-gray-400 max-w-sm leading-relaxed">
+                Your trusted partner for seamless flight bookings. We connect you to the world with comfort, safety, and style.
               </p>
             </div>
             <div>
-              <h3 className="text-white font-semibold mb-4">Quick Links</h3>
-              <ul className="space-y-2">
-                <li><a href="#" className="hover:text-white transition-colors">About Us</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Careers</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Press</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Blog</a></li>
+              <h4 className="text-lg font-bold mb-6">Platform</h4>
+              <ul className="space-y-4 text-gray-400">
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Search Flights</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Destinations</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Mobile App</a></li>
               </ul>
             </div>
             <div>
-              <h3 className="text-white font-semibold mb-4">Support</h3>
-              <ul className="space-y-2">
-                <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">FAQs</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="text-white font-semibold mb-4">Contact</h3>
-              <ul className="space-y-2 text-gray-400">
-                <li>Email: support@skydesk.com</li>
-                <li>Phone: +1 (555) 123-4567</li>
-                <li>Address: 123 Sky Street, Cloud City</li>
+              <h4 className="text-lg font-bold mb-6">Support</h4>
+              <ul className="space-y-4 text-gray-400">
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Help Center</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Contact Us</a></li>
+                <li><a href="#" className="hover:text-blue-400 transition-colors">Privacy Policy</a></li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-            <p>&copy; 2025 SkyDesk. All rights reserved.</p>
+          <div className="mt-16 pt-8 border-t border-gray-800 text-center text-gray-500 text-sm">
+            &copy; {new Date().getFullYear()} SkyDesk Inc. All rights reserved.
           </div>
         </div>
       </footer>
@@ -322,4 +367,3 @@ const Home = () => {
 };
 
 export default Home;
-

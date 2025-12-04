@@ -50,7 +50,7 @@ const ResetPassword = () => {
       if (response.ok) {
         const successMsg = 'Password reset successfully! Redirecting to login...';
         setMessage(successMsg);
-        toast.success('Password reset successfully! 🎉');
+        toast.success('Password reset successfully!');
         setTimeout(() => {
           navigate('/login');
         }, 2000);

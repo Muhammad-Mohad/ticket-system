@@ -961,3 +961,33 @@ BEGIN
     );
 END;
 $$ LANGUAGE plpgsql;
+
+
+-- Create a function to handle new user signups
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger AS $$
+BEGIN
+  INSERT INTO public.users (id, email, username, role, password)
+  VALUES (
+    new.id,
+    new.email,
+    new.raw_user_meta_data->>'username',
+    COALESCE(new.raw_user_meta_data->>'role', 'user'),
+    'supabase_managed' -- Placeholder for password since we use Supabase Auth
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN new;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Create the trigger
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE PROCEDURE public.handle_new_user();
+
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+
+DROP FUNCTION IF EXISTS public.handle_new_user();
+

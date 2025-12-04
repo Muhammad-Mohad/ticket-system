@@ -110,7 +110,7 @@ const Login = () => {
       if (response.ok) {
         const user = await response.json();
         localStorage.setItem('user', JSON.stringify(user));
-        toast.success(`Welcome back, ${user.username}! 🎉`);
+        toast.success(`Welcome back, ${user.username}!`);
         setTimeout(() => navigate('/dashboard'), 500);
       } else {
         const errorMsg = 'Invalid username or password';
@@ -149,7 +149,7 @@ const Login = () => {
       if (response.ok) {
         const successMsg = 'Password reset instructions have been sent to your email. Please check your inbox.';
         setForgotPasswordMessage(successMsg);
-        toast.success('Reset link sent! Check your email 📧');
+        toast.success('Reset link sent! Check your email');
         setForgotPasswordEmail('');
         setTimeout(() => {
           setShowForgotPassword(false);

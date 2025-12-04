@@ -59,7 +59,7 @@ const Signup = () => {
       });
 
       if (response.ok) {
-        toast.success('Account created successfully! Welcome to SkyDesk 🎉');
+        toast.success('Account created successfully! Welcome to SkyDesk');
         setTimeout(() => navigate('/login'), 1000);
       } else {
         const errorMsg = 'Registration failed. Username or email might already be taken.';

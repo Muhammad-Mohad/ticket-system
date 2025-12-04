@@ -44,7 +44,7 @@ const Select = ({ label, value, onChange, options, placeholder = 'Select option'
       </button>
 
       {isOpen && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-auto animate-fade-in">
+        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-60 overflow-auto fade-in">
           {options.length > 0 ? (
             <div className="py-1">
               {options.map((option) => (

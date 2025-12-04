@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Clock, Calendar, XCircle, Bell } from 'lucide-react';
 
 const NotificationSidebar = ({ isOpen, onClose, userId }) => {
   const [notifications, setNotifications] = useState([]);
@@ -45,10 +46,10 @@ const NotificationSidebar = ({ isOpen, onClose, userId }) => {
 
   const getIcon = (type) => {
     switch(type) {
-      case 'reminder': return '⏰';
-      case 'schedule_change': return '📅';
-      case 'cancellation': return '❌';
-      default: return '📢';
+      case 'reminder': return <Clock className="w-6 h-6 text-yellow-500" />;
+      case 'schedule_change': return <Calendar className="w-6 h-6 text-blue-500" />;
+      case 'cancellation': return <XCircle className="w-6 h-6 text-red-500" />;
+      default: return <Bell className="w-6 h-6 text-gray-500" />;
     }
   };
 

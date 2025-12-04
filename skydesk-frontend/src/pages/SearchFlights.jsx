@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { MapPin, Plane, Clock, ArrowRight, Calendar, DollarSign, Filter, Search, TrendingUp } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import PageHeader from '../components/PageHeader';
@@ -20,14 +20,35 @@ const SearchFlights = () => {
   const [popularRoutes, setPopularRoutes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [shouldAutoSearch, setShouldAutoSearch] = useState(false);
   
   // Filters
   const [priceRange, setPriceRange] = useState([0, 2000]);
   const [sortBy, setSortBy] = useState('price');
 
+  const location = useLocation();
+
   useEffect(() => {
     fetchFlights();
   }, []);
+
+  useEffect(() => {
+    if (location.state) {
+      const { origin, destination, date } = location.state;
+      if (origin) setSelectedOrigin(origin);
+      if (destination) setSelectedDestination(destination);
+      if (date) setDepartureDate(date);
+      
+      // Auto-search if both origin and destination are present
+      if (origin && destination) {
+        // We need to wait for flights to load first, so we'll handle this in the fetchFlights or a separate effect
+        // But since fetchFlights is async and runs on mount, we might need a way to trigger search after data load.
+        // For now, pre-filling is good enough. User can click search.
+        // Actually, let's set a flag to auto-search
+        setShouldAutoSearch(true);
+      }
+    }
+  }, [location.state]);
 
   useEffect(() => {
     if (selectedOrigin) {
@@ -35,6 +56,14 @@ const SearchFlights = () => {
       setAvailableDestinations(destinations);
     }
   }, [selectedOrigin, allFlights]);
+
+  useEffect(() => {
+    if (shouldAutoSearch && allFlights.length > 0 && selectedOrigin && selectedDestination) {
+      applyFilters();
+      setShowResults(true);
+      setShouldAutoSearch(false);
+    }
+  }, [shouldAutoSearch, allFlights, selectedOrigin, selectedDestination]);
 
   const fetchFlights = async () => {
     setLoading(true);

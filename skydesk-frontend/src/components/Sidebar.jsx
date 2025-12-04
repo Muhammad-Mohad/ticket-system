@@ -148,10 +148,10 @@ const Sidebar = () => {
           <Link
             key={item.path}
             to={item.path}
-            className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors ${
+            className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 ${
               location.pathname === item.path
-                ? 'bg-blue-500 text-white font-medium shadow-md'
-                : 'text-blue-50 hover:bg-blue-500 hover:text-white'
+                ? 'bg-white text-blue-600 font-bold shadow-lg transform scale-105'
+                : 'text-blue-100 hover:bg-blue-600 hover:text-white hover:pl-5'
             }`}
           >
             {item.icon}
