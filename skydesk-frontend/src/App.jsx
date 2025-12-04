@@ -12,6 +12,7 @@ import Profile from './pages/Profile';
 import AdminPanel from './pages/AdminPanel';
 import ResetPassword from './pages/ResetPassword';
 import Support from './pages/Support';
+import SupportStaffDashboard from './pages/SupportStaffDashboard';
 
 function App() {
   return (
@@ -53,6 +54,7 @@ function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/support" element={<Support />} />
         <Route path="/admin" element={<AdminPanel />} />
+        <Route path="/support-staff" element={<SupportStaffDashboard />} />
         <Route path="/reset-password" element={<ResetPassword />} />
       </Routes>
     </Router>

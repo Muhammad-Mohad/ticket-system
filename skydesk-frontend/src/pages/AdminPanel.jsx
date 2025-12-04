@@ -15,7 +15,11 @@ import {
   Users,
   DollarSign,
   TrendingUp,
-  Calendar
+  Calendar,
+  Ticket,
+  UserCheck,
+  Clock,
+  CheckCircle2
 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import PageHeader from '../components/PageHeader';
@@ -43,6 +47,8 @@ const AdminPanel = () => {
   const [flights, setFlights] = useState([]);
   const [policies, setPolicies] = useState([]);
   const [flightPerformance, setFlightPerformance] = useState([]);
+  const [tickets, setTickets] = useState([]);
+  const [supportStaff, setSupportStaff] = useState([]);
 
   // Form States
   const [newRoute, setNewRoute] = useState({
@@ -85,7 +91,9 @@ const AdminPanel = () => {
         loadPromotions(),
         loadFlights(),
         loadPolicies(),
-        loadStatistics()
+        loadStatistics(),
+        loadTickets(),
+        loadSupportStaff()
       ]);
     } catch (error) {
       console.error('Error loading data:', error);
@@ -230,6 +238,52 @@ const AdminPanel = () => {
     setLoading(false);
   };
 
+  const loadTickets = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/support/admin/tickets`);
+      if (response.ok) {
+        const data = await response.json();
+        setTickets(data);
+      }
+    } catch (error) { console.error('Error loading tickets:', error); }
+  };
+
+  const loadSupportStaff = async () => {
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/support/admin/staff`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Support staff loaded:', data);
+        setSupportStaff(data);
+      } else {
+        console.error('Failed to load support staff:', await response.text());
+      }
+    } catch (error) { console.error('Error loading support staff:', error); }
+  };
+
+  const handleAssignTicket = async (ticketId, staffId) => {
+    if (!staffId) return;
+    console.log('Assigning ticket:', ticketId, 'to staff:', staffId);
+    try {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/support/admin/tickets/${ticketId}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ staffId })
+      });
+      if (response.ok) {
+        setToast({ message: 'Ticket assigned successfully!', type: 'success' });
+        loadTickets();
+      } else {
+        const error = await response.text();
+        console.error('Assignment failed:', error);
+        setToast({ message: 'Failed to assign ticket: ' + error, type: 'error' });
+      }
+    } catch (error) { 
+      console.error('Error:', error);
+      setToast({ message: 'Failed to assign ticket', type: 'error' }); 
+    }
+  };
+
   const StatCard = ({ title, value, icon, trend, color }) => (
     <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all">
       <div className="flex items-center justify-between mb-4">
@@ -297,6 +351,7 @@ const AdminPanel = () => {
               { id: 'promotions', label: 'Promotions', icon: Tag },
               { id: 'policies', label: 'Policies', icon: Shield },
               { id: 'reports', label: 'Reports', icon: FileText },
+              { id: 'tickets', label: 'Support Tickets', icon: Ticket },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -738,6 +793,42 @@ const AdminPanel = () => {
                       </table>
                     </div>
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* Support Tickets Tab */}
+            {activeTab === 'tickets' && (
+              <div className="space-y-6">
+                <div className="flex justify-between items-center">
+                  <h2 className="text-2xl font-bold text-gray-900">Support Tickets</h2>
+                  <button onClick={loadTickets} className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Refresh</button>
+                </div>
+                <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                  <table className="w-full">
+                    <thead className="bg-gray-50 border-b">
+                      <tr>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Subject</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Priority</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Assigned To</th>
+                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y">
+                      {tickets.map((ticket) => (
+                        <tr key={ticket.id} className="hover:bg-gray-50">
+                          <td className="px-6 py-4 text-sm font-medium">{ticket.subject}</td>
+                          <td className="px-6 py-4 text-sm">{ticket.name}</td>
+                          <td className="px-6 py-4"><span className={`px-2 py-1 text-xs rounded-full ${ticket.priority === 'high' ? 'bg-red-100 text-red-700' : ticket.priority === 'medium' ? 'bg-orange-100 text-orange-700' : 'bg-blue-100 text-blue-700'}`}>{ticket.priority}</span></td>
+                          <td className="px-6 py-4"><span className={`px-2 py-1 text-xs rounded-full ${ticket.status === 'open' ? 'bg-yellow-100 text-yellow-700' : ticket.status === 'in_progress' ? 'bg-blue-100 text-blue-700' : 'bg-green-100 text-green-700'}`}>{ticket.status.replace('_', ' ')}</span></td>
+                          <td className="px-6 py-4 text-sm">{ticket.assignedToName || 'Unassigned'}</td>
+                          <td className="px-6 py-4">{!ticket.assignedTo && (<select onChange={(e) => handleAssignTicket(ticket.id, e.target.value)} className="text-sm border rounded px-2 py-1" defaultValue=""><option value="" disabled>Assign...</option>{supportStaff.map((staff) => (<option key={staff.id} value={staff.id}>{staff.username}</option>))}</select>)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}

@@ -4,6 +4,7 @@ import { User, Mail, Phone, MapPin, Calendar, Globe, Shield, Bell, CreditCard, C
 import Sidebar from '../components/Sidebar';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/ui/Select';
+import DatePicker from '../components/ui/DatePicker';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -326,18 +327,13 @@ const Profile = () => {
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">Date of Birth</label>
-                      <div className="relative">
-                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                        <input
-                          type="date"
-                          name="dateOfBirth"
-                          value={formData.dateOfBirth}
-                          onChange={handleInputChange}
-                          disabled={!isEditing}
-                          className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-50 disabled:text-gray-500"
-                        />
-                      </div>
+                      <DatePicker
+                        label="Date of Birth"
+                        name="dateOfBirth"
+                        value={formData.dateOfBirth}
+                        onChange={handleInputChange}
+                        disabled={!isEditing}
+                      />
                     </div>
 
                     <div>

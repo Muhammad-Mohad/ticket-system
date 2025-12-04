@@ -4,6 +4,7 @@ import { Plane, Shield, Clock, CreditCard, Users, MapPin, ArrowRight, TrendingUp
 import { Button } from '../components/ui/Button';
 import { Card, CardContent } from '../components/ui/Card';
 import Select from '../components/ui/Select';
+import DatePicker from '../components/ui/DatePicker';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 const Home = () => {
@@ -189,16 +190,11 @@ const Home = () => {
                 />
               </div>
               <div className="md:col-span-1">
-                <label className="block text-sm font-medium text-gray-700 mb-2">Departure</label>
-                <div className="relative">
-                  <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <input
-                    type="date"
-                    value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-all"
-                  />
-                </div>
+                <DatePicker
+                  label="Departure"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
               </div>
               <div className="md:col-span-1 flex items-end">
                 <button

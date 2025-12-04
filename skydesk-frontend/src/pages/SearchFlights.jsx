@@ -5,6 +5,7 @@ import Sidebar from '../components/Sidebar';
 import PageHeader from '../components/PageHeader';
 import LoadingSpinner from '../components/LoadingSpinner';
 import Select from '../components/ui/Select';
+import DatePicker from '../components/ui/DatePicker';
 import toast from 'react-hot-toast';
 
 const SearchFlights = () => {
@@ -251,15 +252,10 @@ const SearchFlights = () => {
 
               {/* Departure Date */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  <Calendar className="w-4 h-4 inline mr-1" />
-                  Departure (Optional)
-                </label>
-                <input
-                  type="date"
+                <DatePicker
+                  label="Departure (Optional)"
                   value={departureDate}
                   onChange={(e) => setDepartureDate(e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
